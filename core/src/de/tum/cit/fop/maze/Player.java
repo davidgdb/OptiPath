@@ -5,21 +5,18 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class Player extends Character {
+    private boolean hasKey = false;
+    private int lives = 3;
+    private float damageCooldown = 0f;
 
     public Player(float startX, float startY, TextureRegion texture) {
         super(startX, startY, texture);
-        this.speed = 120f; // Player moves slightly faster
+        this.speed = 120f;
     }
 
-    /**
-     * Updates position based on Input and Wall Collision.
-     */
     public void update(float delta, MazeMap map) {
         float moveAmount = speed * delta;
-
-        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) {
-            moveAmount *= 1.8f;
-        }
+        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) moveAmount *= 1.7f;
 
         float newX = position.x;
         float newY = position.y;
@@ -27,18 +24,34 @@ public class Player extends Character {
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) newX -= moveAmount;
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) newX += moveAmount;
 
-        if (!checkCollision(newX, position.y, map)) {
-            position.x = newX;
-        }
+        if (!checkCollision(newX, position.y, map)) position.x = newX;
 
         if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) newY -= moveAmount;
         if (Gdx.input.isKeyPressed(Input.Keys.UP)) newY += moveAmount;
 
-        if (!checkCollision(position.x, newY, map)) {
-            position.y = newY;
-        }
+        if (!checkCollision(position.x, newY, map)) position.y = newY;
 
         super.update(delta);
+        handleInteractions(delta, map);
+    }
+
+    private void handleInteractions(float delta, MazeMap map) {
+        if (damageCooldown > 0) damageCooldown -= delta;
+
+        // check center of player
+        int tileX = (int) ((position.x + 8) / 16);
+        int tileY = (int) ((position.y + 8) / 16);
+        int type = map.getType(tileX, tileY);
+
+        if (type == MazeMap.KEY) {
+            hasKey = true;
+            map.updateTile(tileX, tileY, MazeMap.FLOOR);
+        }
+
+        if (type == MazeMap.TRAP && damageCooldown <= 0) {
+            lives--;
+            damageCooldown = 1.0f;
+        }
     }
 
     private boolean checkCollision(float x, float y, MazeMap map) {
@@ -46,19 +59,26 @@ public class Player extends Character {
         float hitY = y + 2;
         float size = 12;
 
-        if (isWall(hitX, hitY, map)) return true;
-        if (isWall(hitX + size, hitY, map)) return true;
-        if (isWall(hitX, hitY + size, map)) return true;
-        if (isWall(hitX + size, hitY + size, map)) return true;
+        if (isSolid(hitX, hitY, map)) return true;
+        if (isSolid(hitX + size, hitY, map)) return true;
+        if (isSolid(hitX, hitY + size, map)) return true;
+        if (isSolid(hitX + size, hitY + size, map)) return true;
 
         return false;
     }
 
-    private boolean isWall(float pixelX, float pixelY, MazeMap map) {
-        // pixel coordinate to map grid index
-        int tileX = (int) (pixelX / 16);
-        int tileY = (int) (pixelY / 16);
+    private boolean isSolid(float x, float y, MazeMap map) {
+        int tileX = (int) (x / 16);
+        int tileY = (int) (y / 16);
+        int type = map.getType(tileX, tileY);
 
-        return map.getType(tileX, tileY) == MazeMap.WALL;
+        if (type == MazeMap.WALL)
+            return true;
+
+        // exit acts as wall if no key
+        return type == MazeMap.EXIT && !hasKey;
     }
+
+    public int getLives() { return lives; }
+    public boolean hasKey() { return hasKey; }
 }

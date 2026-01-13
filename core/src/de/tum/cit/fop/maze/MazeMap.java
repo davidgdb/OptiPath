@@ -2,6 +2,7 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.math.Vector2;
 import java.io.IOException;
 import java.util.Properties;
 
@@ -9,8 +10,9 @@ public class MazeMap {
     private int[][] mapArray;
     private int width;
     private int height;
+    private Vector2 exitPoint = new Vector2();
 
-    // Constants
+    // constants
     public static final int FLOOR = -1;
     public static final int WALL = 0;
     public static final int ENTRY = 1;
@@ -39,7 +41,7 @@ public class MazeMap {
 
             mapArray = new int[width][height];
 
-            // any coordinate pair NOT listed in the file is walkable ground.
+            // fill with floor
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
                     mapArray[x][y] = FLOOR;
@@ -61,9 +63,11 @@ public class MazeMap {
                         // safety check to prevent crashing
                         if (x >= 0 && x < width && y >= 0 && y < height) {
                             mapArray[x][y] = type;
+                            if (type == EXIT)
+                                exitPoint.set(x * 16, y * 16);
                         }
                     } catch (NumberFormatException e) {
-                        System.err.println("Invalid line in map file: " + key + "=" + value);
+                        System.err.println("invalid line: " + key);
                     }
                 }
             }
@@ -76,10 +80,9 @@ public class MazeMap {
     private void calculateDimensions(Properties props) {
         int maxX = 0;
         int maxY = 0;
-
         for (String key : props.stringPropertyNames()) {
-            if (key.equals("Width") || key.equals("Height")) continue;
-
+            if (key.equals("Width") || key.equals("Height"))
+                continue;
             String[] parts = key.split(",");
             if (parts.length == 2) {
                 try {
@@ -90,17 +93,22 @@ public class MazeMap {
                 } catch (NumberFormatException ignored) {}
             }
         }
-
         this.width = maxX + 1;
         this.height = maxY + 1;
     }
 
-    // getters for GameScreen
+    public void updateTile(int x, int y, int newType) {
+        if (x >= 0 && x < width && y >= 0 && y < height)
+            mapArray[x][y] = newType;
+    }
+
     public int getType(int x, int y) {
-        if (x < 0 || x >= width || y < 0 || y >= height) return WALL;
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return WALL;
         return mapArray[x][y];
     }
 
     public int getWidth() { return width; }
     public int getHeight() { return height; }
+    public Vector2 getExitPoint() { return exitPoint; }
 }
