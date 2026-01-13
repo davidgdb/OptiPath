@@ -95,7 +95,7 @@ public class MazeMap {
         this.height = maxY + 1;
     }
 
-    // Getters for GameScreen
+    // getters for GameScreen
     public int getType(int x, int y) {
         if (x < 0 || x >= width || y < 0 || y >= height) return WALL;
         return mapArray[x][y];

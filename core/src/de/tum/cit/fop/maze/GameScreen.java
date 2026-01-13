@@ -19,7 +19,6 @@ public class GameScreen implements Screen {
     private Texture tileset;
     private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, trapRegion, enemyRegion, keyRegion;
 
-    // NEW: The Player
     private Player player;
 
     public GameScreen(MazeRunnerGame game) {
