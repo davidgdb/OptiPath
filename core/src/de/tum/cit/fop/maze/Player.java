@@ -38,7 +38,7 @@ public class Player extends Character {
     private void handleInteractions(float delta, MazeMap map) {
         if (damageCooldown > 0) damageCooldown -= delta;
 
-        // check center of player
+        // check tile at center of player
         int tileX = (int) ((position.x + 8) / 16);
         int tileY = (int) ((position.y + 8) / 16);
         int type = map.getType(tileX, tileY);
@@ -48,9 +48,15 @@ public class Player extends Character {
             map.updateTile(tileX, tileY, MazeMap.FLOOR);
         }
 
-        if (type == MazeMap.TRAP && damageCooldown <= 0) {
-            lives--;
-            damageCooldown = 1.0f;
+        if (type == MazeMap.TRAP) {
+            damage(1);
+        }
+    }
+
+    public void damage(int amount) {
+        if (damageCooldown <= 0) {
+            lives -= amount;
+            damageCooldown = 1.0f; // 1 second invincibility
         }
     }
 
