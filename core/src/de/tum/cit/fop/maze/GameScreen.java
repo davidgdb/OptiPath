@@ -15,37 +15,31 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private final BitmapFont font;
 
-    // Map and Assets
     private final MazeMap mazeMap;
     private Texture tileset;
     private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, trapRegion, enemyRegion, keyRegion;
 
+    // NEW: The Player
+    private Player player;
+
     public GameScreen(MazeRunnerGame game) {
         this.game = game;
-
-        // load the Map
         this.mazeMap = new MazeMap("maps/level-1.properties");
 
-        // camera setup
         camera = new OrthographicCamera();
         camera.setToOrtho(false);
         camera.zoom = 0.5f;
 
-        // 3. Center camera on the map center
-        float mapPixelWidth = mazeMap.getWidth() * 16f;
-        float mapPixelHeight = mazeMap.getHeight() * 16f;
-        camera.position.set(mapPixelWidth / 2f, mapPixelHeight / 2f, 0);
-
         font = game.getSkin().getFont("font");
         loadAssetTextures();
+
+        TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
+        // spawn at tile 2, 2
+        player = new Player(32, 32, playerSprite);
     }
 
     private void loadAssetTextures() {
         tileset = new Texture(Gdx.files.internal("basictiles.png"));
-
-        // Cut it into 16x16 pieces
-        // wall = 0,0  | floor = 16,0 | entry = 32,0 | etc...
-        // YOU MUST CHECK: Open basictiles.png to verify these orders!
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
         entryRegion = new TextureRegion(tileset, 32, 0, 16, 16);
@@ -61,48 +55,38 @@ public class GameScreen implements Screen {
             game.goToMenu();
         }
 
-        ScreenUtils.clear(0, 0, 0, 1); // Black background
+        player.update(delta, mazeMap);
 
+        // Camera follows player
+        camera.position.set(player.getX(), player.getY(), 0);
         camera.update();
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
+        ScreenUtils.clear(0, 0, 0, 1);
+
         game.getSpriteBatch().begin();
 
-        // RENDER LOOP
+        // map
         float tileSize = 16f;
         int width = mazeMap.getWidth();
         int height = mazeMap.getHeight();
 
+        // draw floor everywhere
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-
-                //draw floor everywhere
                 game.getSpriteBatch().draw(floorRegion, x * tileSize, y * tileSize);
 
-                //draw objects on top
                 int type = mazeMap.getType(x, y);
-                switch (type) {
-                    case MazeMap.WALL:
-                        game.getSpriteBatch().draw(wallRegion, x * tileSize, y * tileSize);
-                        break;
-                    case MazeMap.ENTRY:
-                        game.getSpriteBatch().draw(entryRegion, x * tileSize, y * tileSize);
-                        break;
-                    case MazeMap.EXIT:
-                        game.getSpriteBatch().draw(exitRegion, x * tileSize, y * tileSize);
-                        break;
-                    case MazeMap.TRAP:
-                        game.getSpriteBatch().draw(trapRegion, x * tileSize, y * tileSize);
-                        break;
-                    case MazeMap.ENEMY:
-                        game.getSpriteBatch().draw(enemyRegion, x * tileSize, y * tileSize);
-                        break;
-                    case MazeMap.KEY:
-                        game.getSpriteBatch().draw(keyRegion, x * tileSize, y * tileSize);
-                        break;
-                }
+                if (type == MazeMap.WALL) game.getSpriteBatch().draw(wallRegion, x * tileSize, y * tileSize);
+                else if (type == MazeMap.ENTRY) game.getSpriteBatch().draw(entryRegion, x * tileSize, y * tileSize);
+                else if (type == MazeMap.EXIT) game.getSpriteBatch().draw(exitRegion, x * tileSize, y * tileSize);
+                else if (type == MazeMap.TRAP) game.getSpriteBatch().draw(trapRegion, x * tileSize, y * tileSize);
+                else if (type == MazeMap.ENEMY) game.getSpriteBatch().draw(enemyRegion, x * tileSize, y * tileSize);
             }
         }
+
+        // draw player
+        game.getSpriteBatch().draw(player.getTexture(), player.getX(), player.getY(), 16, 32);
 
         game.getSpriteBatch().end();
     }
