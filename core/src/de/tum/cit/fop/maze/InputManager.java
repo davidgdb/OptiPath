@@ -1,0 +1,59 @@
+package de.tum.cit.fop.maze;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Preferences;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Manages the mapping between logical GameActions and physical LibGDX KeyCodes.
+ * Persistent bindings using LibGDX Preferences.
+ */
+public class InputManager {
+    private static final String PREFS_NAME = "key_bindings";
+    private final Map<GameAction, Integer> keyBindings;
+    private final Preferences prefs;
+
+    public InputManager() {
+        keyBindings = new HashMap<>();
+        prefs = Gdx.app.getPreferences(PREFS_NAME);
+        loadBindings();
+    }
+
+    private void loadBinding(GameAction action, int defaultKey) {
+        int key = prefs.getInteger(action.name(), defaultKey);
+        keyBindings.put(action, key);
+    }
+
+    private void loadBindings() {
+        // Load each action, defaulting to standard keys
+        loadBinding(GameAction.MOVE_UP, Input.Keys.UP);
+        loadBinding(GameAction.MOVE_DOWN, Input.Keys.DOWN);
+        loadBinding(GameAction.MOVE_LEFT, Input.Keys.LEFT);
+        loadBinding(GameAction.MOVE_RIGHT, Input.Keys.RIGHT);
+        loadBinding(GameAction.SPRINT, Input.Keys.SHIFT_LEFT);
+        loadBinding(GameAction.PAUSE, Input.Keys.ESCAPE);
+    }
+
+    public boolean isPressed(GameAction action) {
+        Integer key = keyBindings.get(action);
+        return key != null && Gdx.input.isKeyPressed(key);
+    }
+
+    public boolean isJustPressed(GameAction action) {
+        Integer key = keyBindings.get(action);
+        return key != null && Gdx.input.isKeyJustPressed(key);
+    }
+
+    // remaps an action to a new key
+    public void remap(GameAction action, int newKey) {
+        keyBindings.put(action, newKey);
+        prefs.putInteger(action.name(), newKey);
+        prefs.flush();
+    }
+
+    public int getKeyForAction(GameAction action) {
+        return keyBindings.getOrDefault(action, Input.Keys.UNKNOWN);
+    }
+}

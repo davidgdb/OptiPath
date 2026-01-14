@@ -8,26 +8,28 @@ public class Player extends Character {
     private boolean hasKey = false;
     private int lives = 3;
     private float damageCooldown = 0f;
+    private final InputManager inputManager;
 
-    public Player(float startX, float startY, TextureRegion texture) {
+    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
         this.speed = 120f;
+        this.inputManager = inputManager;
     }
 
     public void update(float delta, MazeMap map) {
         float moveAmount = speed * delta;
-        if (Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT)) moveAmount *= 1.7f;
+        if (inputManager.isPressed(GameAction.SPRINT)) moveAmount *= 1.7f;
 
         float newX = position.x;
         float newY = position.y;
 
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) newX -= moveAmount;
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) newX += moveAmount;
+        if (inputManager.isPressed(GameAction.MOVE_LEFT)) newX -= moveAmount;
+        if (inputManager.isPressed(GameAction.MOVE_RIGHT)) newX += moveAmount;
 
         if (!checkCollision(newX, position.y, map)) position.x = newX;
 
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) newY -= moveAmount;
-        if (Gdx.input.isKeyPressed(Input.Keys.UP)) newY += moveAmount;
+        if (inputManager.isPressed(GameAction.MOVE_DOWN)) newY -= moveAmount;
+        if (inputManager.isPressed(GameAction.MOVE_UP)) newY += moveAmount;
 
         if (!checkCollision(position.x, newY, map)) position.y = newY;
 

@@ -1,0 +1,13 @@
+package de.tum.cit.fop.maze;
+
+/**
+ * Enum of logical actions in the game.
+ */
+public enum GameAction {
+    MOVE_UP,
+    MOVE_DOWN,
+    MOVE_LEFT,
+    MOVE_RIGHT,
+    SPRINT,
+    PAUSE
+}

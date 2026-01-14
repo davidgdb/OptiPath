@@ -22,6 +22,7 @@ public class MazeRunnerGame extends Game {
     private Music backgroundMusic;
     private Texture characterTexture;
     private SaveManager saveManager;
+    private InputManager inputManager;
 
     // cache the main menu
     private MenuScreen menuScreen;
@@ -32,6 +33,7 @@ public class MazeRunnerGame extends Game {
         spriteBatch = new SpriteBatch();
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json"));
         saveManager = new SaveManager();
+        inputManager = new InputManager();
         loadCharacterAnimation();
 
         playMusic("background.mp3");
@@ -81,6 +83,14 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new GameOverScreen(this, victory));
     }
 
+    public void goToSettings() {
+        Screen current = getScreen();
+        if (current != null && current != menuScreen) {
+            current.dispose();
+        }
+        this.setScreen(new SettingsScreen(this));
+    }
+
     // Explicit render method (Restored)
     @Override
     public void render() {
@@ -111,6 +121,7 @@ public class MazeRunnerGame extends Game {
     public SpriteBatch getSpriteBatch() { return spriteBatch; }
     public Animation<TextureRegion> getCharacterDownAnimation() { return characterDownAnimation; }
     public SaveManager getSaveManager() { return saveManager; }
+    public InputManager getInputManager() { return inputManager; }
 
     @Override
     public void dispose() {

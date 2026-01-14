@@ -40,7 +40,7 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        player = new Player(32, 32, playerSprite);
+        player = new Player(32, 32, playerSprite, game.getInputManager());
 
         spawnEnemies();
     }
@@ -59,7 +59,7 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite);
+        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager());
         player.setLives(state.getLives());
         player.setHasKey(state.isHasKey());
 
@@ -120,7 +120,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+        if (game.getInputManager().isJustPressed(GameAction.PAUSE)) {
             saveGame();
             game.goToMenu();
             return; // Prevent rendering after disposal
