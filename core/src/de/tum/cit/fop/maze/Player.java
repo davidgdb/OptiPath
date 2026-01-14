@@ -87,4 +87,7 @@ public class Player extends Character {
 
     public int getLives() { return lives; }
     public boolean hasKey() { return hasKey; }
+
+    public void setLives(int lives) {this.lives = lives;}
+    public void setHasKey(boolean hasKey) {this.hasKey = hasKey;}
 }

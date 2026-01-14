@@ -23,9 +23,11 @@ public class GameScreen implements Screen {
     private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, trapRegion, enemyRegion, keyRegion;
     private Player player;
     private List<Enemy> enemies;
+    private String mapPath;
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
+        this.mapPath = mapPath;
         this.mazeMap = new MazeMap(mapPath);
         // Pass the shared SpriteBatch to HUD
         this.hud = new HUD(game.getSpriteBatch(), game.getSkin());
@@ -41,6 +43,34 @@ public class GameScreen implements Screen {
         player = new Player(32, 32, playerSprite);
 
         spawnEnemies();
+    }
+
+    public GameScreen(MazeRunnerGame game, GameState state) {
+        this.game = game;
+        this.mapPath = state.getLevelPath();
+        this.mazeMap = new MazeMap(state.getLevelPath());
+        this.hud = new HUD(game.getSpriteBatch(), game.getSkin());
+        this.enemies = new ArrayList<>();
+
+        camera = new OrthographicCamera();
+        camera.setToOrtho(false);
+        camera.zoom = 0.5f;
+
+        loadAssetTextures();
+
+        TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
+        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite);
+        player.setLives(state.getLives());
+        player.setHasKey(state.isHasKey());
+
+        // Clear default enemies spawned by map loading if any were added (though MazeMap doesn't spawn them, spawnEnemies does)
+        // But we need to make sure we don't call spawnEnemies() here.
+        // Instead, we reconstruct from state.
+
+        for (GameState.EnemyState enemyState : state.getEnemies()) {
+            // Currently only one enemy type supported, but structure allows for more
+            enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion));
+        }
     }
 
     private void loadAssetTextures() {
@@ -70,9 +100,28 @@ public class GameScreen implements Screen {
         }
     }
 
+    private void saveGame() {
+        List<GameState.EnemyState> enemyStates = new ArrayList<>();
+        for (Enemy enemy : enemies) {
+            enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), "DEFAULT"));
+        }
+
+        GameState state = new GameState(
+            mapPath,
+            player.getX(),
+            player.getY(),
+            player.getLives(),
+            player.hasKey(),
+            enemyStates
+        );
+
+        game.getSaveManager().saveGame(state);
+    }
+
     @Override
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            saveGame();
             game.goToMenu();
             return; // Prevent rendering after disposal
         }

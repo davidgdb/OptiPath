@@ -27,6 +27,21 @@ public class MenuScreen implements Screen {
 
         table.add(new Label("OPTIPATH", game.getSkin(), "title")).padBottom(50).row();
 
+        // Check for save game
+        if (game.getSaveManager().hasSaveGame()) {
+            TextButton continueBtn = new TextButton("Continue", game.getSkin());
+            continueBtn.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    GameState state = game.getSaveManager().loadGame();
+                    if (state != null) {
+                        game.goToGame(state);
+                    }
+                }
+            });
+            table.add(continueBtn).width(300).padBottom(20).row();
+        }
+
         // Create buttons for Levels 1-5
         for (int i = 1; i <= 5; i++) {
             final int level = i;
