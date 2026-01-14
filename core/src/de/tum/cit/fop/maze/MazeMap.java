@@ -10,7 +10,7 @@ public class MazeMap {
     private int[][] mapArray;
     private int width;
     private int height;
-    private Vector2 exitPoint = new Vector2();
+    private final Vector2 exitPoint = new Vector2();
 
     // constants
     public static final int FLOOR = -1;
@@ -42,11 +42,9 @@ public class MazeMap {
             mapArray = new int[width][height];
 
             // fill with floor
-            for (int x = 0; x < width; x++) {
-                for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++)
+                for (int y = 0; y < height; y++)
                     mapArray[x][y] = FLOOR;
-                }
-            }
 
             for (String key : properties.stringPropertyNames()) {
                 if (key.equals("Width") || key.equals("Height")) continue;

@@ -25,7 +25,7 @@ public class MenuScreen implements Screen {
         table.setFillParent(true);
         stage.addActor(table);
 
-        table.add(new Label("MAZE RUNNER", game.getSkin(), "title")).padBottom(50).row();
+        table.add(new Label("OPTIPATH", game.getSkin(), "title")).padBottom(50).row();
 
         // Create buttons for Levels 1-5
         for (int i = 1; i <= 5; i++) {

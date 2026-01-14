@@ -200,3 +200,6 @@ $RECYCLE.BIN/
 
 ### Include gradle-wrapper
 !gradle/wrapper/gradle-wrapper.jar
+
+# json files that store user specific content
+save.json
