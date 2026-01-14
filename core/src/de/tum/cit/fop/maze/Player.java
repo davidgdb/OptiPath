@@ -39,8 +39,8 @@ public class Player extends Character {
         if (damageCooldown > 0) damageCooldown -= delta;
 
         // check tile at center of player
-        int tileX = (int) ((position.x + 8) / 16);
-        int tileY = (int) ((position.y + 8) / 16);
+        int tileX = (int) Math.floor((position.x + 8) / 16);
+        int tileY = (int) Math.floor((position.y + 8) / 16);
         int type = map.getType(tileX, tileY);
 
         if (type == MazeMap.KEY) {
@@ -74,8 +74,8 @@ public class Player extends Character {
     }
 
     private boolean isSolid(float x, float y, MazeMap map) {
-        int tileX = (int) (x / 16);
-        int tileY = (int) (y / 16);
+        int tileX = (int) Math.floor(x / 16);
+        int tileY = (int) Math.floor(y / 16);
         int type = map.getType(tileX, tileY);
 
         if (type == MazeMap.WALL)

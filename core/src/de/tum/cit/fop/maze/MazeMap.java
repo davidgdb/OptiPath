@@ -73,6 +73,7 @@ public class MazeMap {
             }
 
         } catch (IOException e) {
+            //TODO add a fallback for map load failure
             e.printStackTrace();
         }
     }

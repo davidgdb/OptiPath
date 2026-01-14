@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -12,8 +13,9 @@ public class HUD {
     private Label livesLabel;
     private Label keyLabel;
 
-    public HUD(Skin skin) {
-        stage = new Stage(new ScreenViewport());
+    public HUD(SpriteBatch batch, Skin skin) {
+        // Use the shared SpriteBatch to improve performance
+        stage = new Stage(new ScreenViewport(), batch);
         Table table = new Table();
         table.top();
         table.setFillParent(true);

@@ -24,10 +24,11 @@ public class GameScreen implements Screen {
     private Player player;
     private List<Enemy> enemies;
 
-    public GameScreen(MazeRunnerGame game) {
+    public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
-        this.mazeMap = new MazeMap("maps/level-1.properties");
-        this.hud = new HUD(game.getSkin());
+        this.mazeMap = new MazeMap(mapPath);
+        // Pass the shared SpriteBatch to HUD
+        this.hud = new HUD(game.getSpriteBatch(), game.getSkin());
         this.enemies = new ArrayList<>();
 
         camera = new OrthographicCamera();
@@ -51,10 +52,8 @@ public class GameScreen implements Screen {
         entryRegion = new TextureRegion(tileset, 32, 0, 16, 16);
         exitRegion = new TextureRegion(tileset, 48, 0, 16, 16);
         trapRegion = new TextureRegion(tileset, 64, 0, 16, 16);
-        keyRegion = new TextureRegion(tileset, 48, 128, 16, 16);
-
-        // assuming enemy is top-left sprite in mobs.png
         enemyRegion = new TextureRegion(mobsTexture, 0, 0, 16, 16);
+        keyRegion = new TextureRegion(tileset, 48, 128, 16, 16);
     }
 
     private void spawnEnemies() {
@@ -65,7 +64,6 @@ public class GameScreen implements Screen {
             for (int y = 0; y < h; y++) {
                 if (mazeMap.getType(x, y) == MazeMap.ENEMY) {
                     enemies.add(new Enemy(x * 16, y * 16, enemyRegion));
-                    // remove enemy tile from map so it's just floor
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
                 }
             }
@@ -76,12 +74,11 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             game.goToMenu();
+            return; // Prevent rendering after disposal
         }
 
-        // update player
         player.update(delta, mazeMap);
 
-        // update enemies
         for (Enemy enemy : enemies) {
             enemy.update(delta, mazeMap);
             if (player.getBoundingBox().overlaps(enemy.getBoundingBox())) {
@@ -93,14 +90,16 @@ public class GameScreen implements Screen {
 
         // check game over
         if (player.getLives() <= 0) {
-            game.goToMenu();
+            game.goToGameOver(false);
+            return; // Prevent rendering after disposal
         }
 
         // check victory
-        int pX = (int)((player.getX()+8)/16);
-        int pY = (int)((player.getY()+8)/16);
+        int pX = (int) Math.floor((player.getX()+8)/16);
+        int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
-            game.goToMenu();
+            game.goToGameOver(true);
+            return; // Prevent rendering after disposal
         }
 
         camera.position.set(player.getX(), player.getY(), 0);
@@ -150,8 +149,8 @@ public class GameScreen implements Screen {
     @Override public void show() {}
     @Override public void hide() {}
     @Override public void dispose() {
-        tileset.dispose();
-        mobsTexture.dispose();
-        hud.dispose();
+        if (tileset != null) tileset.dispose();
+        if (mobsTexture != null) mobsTexture.dispose();
+        if (hud != null) hud.dispose();
     }
 }

@@ -44,8 +44,8 @@ public class Enemy extends Character {
     }
 
     private boolean isWall(float x, float y, MazeMap map) {
-        int tileX = (int) ((x + 8) / 16);
-        int tileY = (int) ((y + 8) / 16);
+        int tileX = (int) Math.floor((x + 8) / 16);
+        int tileY = (int) Math.floor((y + 8) / 16);
         return map.getType(tileX, tileY) == MazeMap.WALL;
     }
 }
