@@ -67,6 +67,14 @@ public class MazeRunnerGame extends Game {
         this.setScreen(menuScreen);
     }
 
+    public void goToLevelSelection() {
+        Screen current = getScreen();
+        if (current != null && current != menuScreen) {
+            current.dispose();
+        }
+        this.setScreen(new LevelSelectionScreen(this));
+    }
+
     public void goToGame(String mapPath) {
         // Dispose current screen if it's not the menu
         Screen current = getScreen();

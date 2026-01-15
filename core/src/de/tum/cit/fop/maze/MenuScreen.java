@@ -27,6 +27,16 @@ public class MenuScreen implements Screen {
 
         table.add(new Label("OPTIPATH", game.getSkin(), "title")).padBottom(50).row();
 
+        // New Game Button
+        TextButton newGameBtn = new TextButton("New Game", game.getSkin());
+        newGameBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToLevelSelection();
+            }
+        });
+        table.add(newGameBtn).width(300).padBottom(10).row();
+
         // Check for save game
         if (game.getSaveManager().hasSaveGame()) {
             TextButton continueBtn = new TextButton("Continue", game.getSkin());
@@ -39,20 +49,7 @@ public class MenuScreen implements Screen {
                     }
                 }
             });
-            table.add(continueBtn).width(300).padBottom(20).row();
-        }
-
-        // Create buttons for Levels 1-5
-        for (int i = 1; i <= 5; i++) {
-            final int level = i;
-            TextButton levelBtn = new TextButton("Play Level " + i, game.getSkin());
-            levelBtn.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    game.goToGame("maps/level-" + level + ".properties");
-                }
-            });
-            table.add(levelBtn).width(300).padBottom(10).row();
+            table.add(continueBtn).width(300).padBottom(10).row();
         }
 
         TextButton settingsBtn = new TextButton("Settings", game.getSkin());
@@ -62,7 +59,7 @@ public class MenuScreen implements Screen {
                 game.goToSettings();
             }
         });
-        table.add(settingsBtn).width(300).padTop(10).row();
+        table.add(settingsBtn).width(300).padBottom(10).row();
 
         TextButton exitBtn = new TextButton("Exit", game.getSkin());
         exitBtn.addListener(new ChangeListener() {
@@ -71,7 +68,7 @@ public class MenuScreen implements Screen {
                 Gdx.app.exit();
             }
         });
-        table.add(exitBtn).width(300).padTop(20).row();
+        table.add(exitBtn).width(300).row();
     }
 
     @Override
