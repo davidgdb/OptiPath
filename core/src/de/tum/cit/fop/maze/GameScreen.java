@@ -132,6 +132,7 @@ public class GameScreen implements Screen {
             enemy.update(delta, mazeMap);
             if (player.getBoundingBox().overlaps(enemy.getBoundingBox())) {
                 player.damage(1);
+                player.playSoundEffect("enemy-sound.mp3");
             }
         }
 
@@ -140,6 +141,7 @@ public class GameScreen implements Screen {
         // check game over
         if (player.getLives() <= 0) {
             game.goToGameOver(false);
+            player.playSoundEffect("game-over-sound.mp3");
             return; // Prevent rendering after disposal
         }
 
@@ -148,6 +150,7 @@ public class GameScreen implements Screen {
         int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
             game.goToGameOver(true);
+            player.playSoundEffect("victory-sound.mp3");
             return; // Prevent rendering after disposal
         }
 

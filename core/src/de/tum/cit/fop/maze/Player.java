@@ -2,6 +2,7 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class Player extends Character {
@@ -9,11 +10,13 @@ public class Player extends Character {
     private int lives = 3;
     private float damageCooldown = 0f;
     private final InputManager inputManager;
+    private Sound soundEffect;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
         this.speed = 120f;
         this.inputManager = inputManager;
+        this.playSoundEffect("spawn-sound.mp3");
     }
 
     public void update(float delta, MazeMap map) {
@@ -48,10 +51,12 @@ public class Player extends Character {
         if (type == MazeMap.KEY) {
             hasKey = true;
             map.updateTile(tileX, tileY, MazeMap.FLOOR);
+            playSoundEffect("key-collection-sound.mp3");
         }
 
         if (type == MazeMap.TRAP) {
             damage(1);
+            playSoundEffect("trap-encounter-sound.mp3");
         }
     }
 
@@ -85,6 +90,16 @@ public class Player extends Character {
 
         // exit acts as wall if no key
         return type == MazeMap.EXIT && !hasKey;
+    }
+
+    public void playSoundEffect(String filePath) {
+        if (soundEffect != null) {
+            soundEffect.stop();
+            soundEffect.dispose();
+        }
+        soundEffect = Gdx.audio.newSound(Gdx.files.internal(filePath));
+        long sound = soundEffect.play();
+        soundEffect.setVolume(sound, 1f);
     }
 
     public int getLives() { return lives; }
