@@ -2,6 +2,7 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
@@ -16,6 +17,8 @@ import com.badlogic.gdx.utils.Array;
  * It manages the screens and global resources like SpriteBatch and Skin.
  */
 public class MazeRunnerGame extends Game {
+    private static final String PREF_FULLSCREEN = "fullscreen_enabled";
+    
     private SpriteBatch spriteBatch;
     private Skin skin;
     private Animation<TextureRegion> characterDownAnimation;
@@ -30,9 +33,20 @@ public class MazeRunnerGame extends Game {
     // LibGDX uses create() instead of constructor
     @Override
     public void create() {
-        // Ensure fullscreen on startup
-        if (!Gdx.graphics.isFullscreen()) {
-            Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode(Gdx.graphics.getMonitor()));
+        // Restore display mode from preferences
+        Preferences prefs = Gdx.app.getPreferences("maze_runner_settings");
+        boolean fullscreen = prefs.getBoolean(PREF_FULLSCREEN, true);
+        
+        if (fullscreen) {
+            if (!Gdx.graphics.isFullscreen()) {
+                Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode(Gdx.graphics.getMonitor()));
+                Gdx.app.log("MazeRunnerGame", "Restored fullscreen mode from preferences.");
+            }
+        } else {
+            if (Gdx.graphics.isFullscreen()) {
+                Gdx.graphics.setWindowedMode(1280, 720);
+                Gdx.app.log("MazeRunnerGame", "Restored windowed mode from preferences.");
+            }
         }
 
         spriteBatch = new SpriteBatch();
@@ -46,11 +60,15 @@ public class MazeRunnerGame extends Game {
     }
 
     public void toggleFullscreen() {
+        Preferences prefs = Gdx.app.getPreferences("maze_runner_settings");
         if (Gdx.graphics.isFullscreen()) {
             Gdx.graphics.setWindowedMode(1280, 720);
+            prefs.putBoolean(PREF_FULLSCREEN, false);
         } else {
             Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode(Gdx.graphics.getMonitor()));
+            prefs.putBoolean(PREF_FULLSCREEN, true);
         }
+        prefs.flush();
     }
 
     public void goToMenu() {

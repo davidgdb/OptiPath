@@ -66,7 +66,10 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         // Use ExtendViewport to handle resizing
         viewport = new ExtendViewport(1280, 720, camera);
-        camera.zoom = 0.5f;
+        
+        // Restore zoom from state
+        camera.zoom = state.getZoom();
+        camera.update();
 
         loadAssetTextures();
 
@@ -127,6 +130,9 @@ public class GameScreen implements Screen {
             player.hasKey(),
             enemyStates
         );
+        
+        // Save current zoom level
+        state.setZoom(camera.zoom);
 
         game.getSaveManager().saveGame(state);
     }
@@ -215,6 +221,7 @@ public class GameScreen implements Screen {
     }
 
     private void updateCameraPosition() {
+        // Safe zone logic (80% rule)
         float viewportWidth = camera.viewportWidth * camera.zoom;
         float viewportHeight = camera.viewportHeight * camera.zoom;
 

@@ -11,6 +11,7 @@ public class GameState {
     private float playerY;
     private int lives;
     private boolean hasKey;
+    private float zoom = 0.5f;
     private List<EnemyState> enemies;
 
     public GameState() {}
@@ -29,6 +30,7 @@ public class GameState {
     public float getPlayerY() { return playerY; }
     public int getLives() { return lives; }
     public boolean isHasKey() { return hasKey; }
+    public float getZoom() { return zoom; }
     public List<EnemyState> getEnemies() { return enemies; }
 
     public void setLevelPath(String levelPath) { this.levelPath = levelPath; }
@@ -36,6 +38,7 @@ public class GameState {
     public void setPlayerY(float playerY) { this.playerY = playerY; }
     public void setLives(int lives) { this.lives = lives; }
     public void setHasKey(boolean hasKey) { this.hasKey = hasKey; }
+    public void setZoom(float zoom) { this.zoom = zoom; }
     public void setEnemies(List<EnemyState> enemies) { this.enemies = enemies; }
 
     public static class EnemyState {
