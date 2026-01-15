@@ -50,6 +50,8 @@ public class GameScreen implements Screen {
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         player = new Player(32, 32, playerSprite, game.getInputManager());
+        // Play spawn sound safely
+        player.playSoundEffect("spawn-sound.mp3");
 
         spawnEnemies();
     }

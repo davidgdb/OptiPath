@@ -16,7 +16,7 @@ public class Player extends Character {
         super(startX, startY, texture);
         this.speed = 120f;
         this.inputManager = inputManager;
-        this.playSoundEffect("spawn-sound.mp3");
+        // Removed playSoundEffect from constructor to prevent potential crash if asset not ready
     }
 
     public void update(float delta, MazeMap map) {
@@ -94,12 +94,21 @@ public class Player extends Character {
 
     public void playSoundEffect(String filePath) {
         if (soundEffect != null) {
-            soundEffect.stop();
             soundEffect.dispose();
         }
-        soundEffect = Gdx.audio.newSound(Gdx.files.internal(filePath));
-        long sound = soundEffect.play();
-        soundEffect.setVolume(sound, 1f);
+        
+        // Check if souns exists before loading
+        if (Gdx.files.internal(filePath).exists()) {
+            try {
+                soundEffect = Gdx.audio.newSound(Gdx.files.internal(filePath));
+                long sound = soundEffect.play();
+                soundEffect.setVolume(sound, 1f);
+            } catch (Exception e) {
+                Gdx.app.error("Player", "Failed to play sound: " + filePath, e);
+            }
+        } else {
+            Gdx.app.error("Player", "Sound file not found: " + filePath);
+        }
     }
 
     public int getLives() { return lives; }
