@@ -30,6 +30,11 @@ public class MazeRunnerGame extends Game {
     // LibGDX uses create() instead of constructor
     @Override
     public void create() {
+        // Ensure fullscreen on startup
+        if (!Gdx.graphics.isFullscreen()) {
+            Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode(Gdx.graphics.getMonitor()));
+        }
+
         spriteBatch = new SpriteBatch();
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json"));
         saveManager = new SaveManager();
@@ -38,6 +43,14 @@ public class MazeRunnerGame extends Game {
 
         playMusic("background.mp3");
         goToMenu();
+    }
+
+    public void toggleFullscreen() {
+        if (Gdx.graphics.isFullscreen()) {
+            Gdx.graphics.setWindowedMode(1280, 720);
+        } else {
+            Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode(Gdx.graphics.getMonitor()));
+        }
     }
 
     public void goToMenu() {
@@ -91,10 +104,13 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new SettingsScreen(this));
     }
 
-    // Explicit render method (Restored)
     @Override
     public void render() {
-        super.render(); // Delegates render to the active screen
+        // Global fullscreen toggle check
+        if (inputManager.isJustPressed(GameAction.TOGGLE_FULLSCREEN)) {
+            toggleFullscreen();
+        }
+        super.render(); // delegates render to the active screen
     }
 
     private void loadCharacterAnimation() {

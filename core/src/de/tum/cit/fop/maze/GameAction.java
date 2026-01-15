@@ -9,5 +9,8 @@ public enum GameAction {
     MOVE_LEFT,
     MOVE_RIGHT,
     SPRINT,
-    PAUSE
+    PAUSE,
+    TOGGLE_FULLSCREEN,
+    ZOOM_IN,
+    ZOOM_OUT
 }

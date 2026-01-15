@@ -34,6 +34,9 @@ public class InputManager {
         loadBinding(GameAction.MOVE_RIGHT, Input.Keys.RIGHT);
         loadBinding(GameAction.SPRINT, Input.Keys.SHIFT_LEFT);
         loadBinding(GameAction.PAUSE, Input.Keys.ESCAPE);
+        loadBinding(GameAction.TOGGLE_FULLSCREEN, Input.Keys.F);
+        loadBinding(GameAction.ZOOM_IN, Input.Keys.I);
+        loadBinding(GameAction.ZOOM_OUT, Input.Keys.O);
     }
 
     public boolean isPressed(GameAction action) {

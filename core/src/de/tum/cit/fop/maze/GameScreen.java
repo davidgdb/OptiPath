@@ -6,19 +6,27 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import java.util.ArrayList;
 import java.util.List;
 
 public class GameScreen implements Screen {
 
+    private static final float COMPASS_RADIUS = 30f;
+
     private final MazeRunnerGame game;
     private final OrthographicCamera camera;
+    private final Viewport viewport;
 
     private final MazeMap mazeMap;
     private final HUD hud;
     private Texture tileset;
     private Texture mobsTexture;
+    private Texture arrowTexture;
 
     private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, trapRegion, enemyRegion, keyRegion;
     private Player player;
@@ -34,7 +42,8 @@ public class GameScreen implements Screen {
         this.enemies = new ArrayList<>();
 
         camera = new OrthographicCamera();
-        camera.setToOrtho(false);
+        // Use ExtendViewport to handle resizing gracefully
+        viewport = new ExtendViewport(1280, 720, camera);
         camera.zoom = 0.5f;
 
         loadAssetTextures();
@@ -53,7 +62,8 @@ public class GameScreen implements Screen {
         this.enemies = new ArrayList<>();
 
         camera = new OrthographicCamera();
-        camera.setToOrtho(false);
+        // Use ExtendViewport to handle resizing
+        viewport = new ExtendViewport(1280, 720, camera);
         camera.zoom = 0.5f;
 
         loadAssetTextures();
@@ -76,6 +86,7 @@ public class GameScreen implements Screen {
     private void loadAssetTextures() {
         tileset = new Texture(Gdx.files.internal("basictiles.png"));
         mobsTexture = new Texture(Gdx.files.internal("mobs.png"));
+        arrowTexture = new Texture(Gdx.files.internal("exit_arrow.png"));
 
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
@@ -126,6 +137,14 @@ public class GameScreen implements Screen {
             return; // Prevent rendering after disposal
         }
 
+        // Zoom logic
+        if (game.getInputManager().isPressed(GameAction.ZOOM_IN)) {
+            camera.zoom = MathUtils.clamp(camera.zoom - delta, 0.2f, 2.0f);
+        }
+        if (game.getInputManager().isPressed(GameAction.ZOOM_OUT)) {
+            camera.zoom = MathUtils.clamp(camera.zoom + delta, 0.2f, 2.0f);
+        }
+
         player.update(delta, mazeMap);
 
         for (Enemy enemy : enemies) {
@@ -154,7 +173,7 @@ public class GameScreen implements Screen {
             return; // Prevent rendering after disposal
         }
 
-        camera.position.set(player.getX(), player.getY(), 0);
+        updateCameraPosition();
         camera.update();
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
@@ -185,15 +204,85 @@ public class GameScreen implements Screen {
             game.getSpriteBatch().draw(enemy.getTexture(), enemy.getX(), enemy.getY());
         // draw player
         game.getSpriteBatch().draw(player.getTexture(), player.getX(), player.getY(), 16, 32);
+
+        renderCompass(delta);
+
         game.getSpriteBatch().end();
 
         hud.render();
     }
 
+    private void updateCameraPosition() {
+        float viewportWidth = camera.viewportWidth * camera.zoom;
+        float viewportHeight = camera.viewportHeight * camera.zoom;
+
+        float safeZoneWidth = viewportWidth * 0.8f;
+        float safeZoneHeight = viewportHeight * 0.8f;
+
+        float minX = camera.position.x - safeZoneWidth / 2;
+        float maxX = camera.position.x + safeZoneWidth / 2;
+        float minY = camera.position.y - safeZoneHeight / 2;
+        float maxY = camera.position.y + safeZoneHeight / 2;
+
+        if (player.getX() < minX) camera.position.x -= (minX - player.getX());
+        if (player.getX() > maxX) camera.position.x += (player.getX() - maxX);
+        if (player.getY() < minY) camera.position.y -= (minY - player.getY());
+        if (player.getY() > maxY) camera.position.y += (player.getY() - maxY);
+
+        // map boundaries
+        float mapWidth = mazeMap.getWidth() * 16f;
+        float mapHeight = mazeMap.getHeight() * 16f;
+
+        // Ensure camera doesn't show outside map if map is larger than viewport
+        if (mapWidth > viewportWidth) {
+            camera.position.x = MathUtils.clamp(camera.position.x, viewportWidth / 2f, mapWidth - viewportWidth / 2f);
+        } else {
+            camera.position.x = mapWidth / 2f;
+        }
+
+        if (mapHeight > viewportHeight) {
+            camera.position.y = MathUtils.clamp(camera.position.y, viewportHeight / 2f, mapHeight - viewportHeight / 2f);
+        } else {
+            camera.position.y = mapHeight / 2f;
+        }
+    }
+
+    private void renderCompass(float delta) {
+        Vector2 exitPoint = mazeMap.getExitPoint();
+        // don't draw if no exit or player gets close to the exit
+        if (exitPoint == null) return;
+
+        float playerCenterX = player.getX() + 8;
+        float playerCenterY = player.getY() + 16;
+        float dx = exitPoint.x - playerCenterX;
+        float dy = exitPoint.y - playerCenterY;
+        float dist = (float) Math.sqrt(dx*dx + dy*dy);
+
+        if (dist < COMPASS_RADIUS) return;
+
+        float angleRad = MathUtils.atan2(dy, dx);
+        float angleDeg = angleRad * MathUtils.radiansToDegrees;
+
+        float arrowX = playerCenterX + COMPASS_RADIUS * MathUtils.cos(angleRad);
+        float arrowY = playerCenterY + COMPASS_RADIUS * MathUtils.sin(angleRad);
+
+        float w = arrowTexture.getWidth();
+        float h = arrowTexture.getHeight();
+        
+        game.getSpriteBatch().draw(
+            arrowTexture,
+            arrowX - w/2f, arrowY - h/2f,
+            w/2f, h/2f,
+            w, h,
+            1f, 1f,
+            angleDeg,
+            0, 0, (int)w, (int)h,
+            false, false
+        );
+    }
+
     @Override public void resize(int width, int height) {
-        camera.viewportWidth = width;
-        camera.viewportHeight = height;
-        camera.update();
+        viewport.update(width, height, false);
         hud.resize(width, height);
     }
     @Override public void pause() {}
@@ -203,6 +292,7 @@ public class GameScreen implements Screen {
     @Override public void dispose() {
         if (tileset != null) tileset.dispose();
         if (mobsTexture != null) mobsTexture.dispose();
+        if (arrowTexture != null) arrowTexture.dispose();
         if (hud != null) hud.dispose();
     }
 }
