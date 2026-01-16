@@ -10,6 +10,7 @@ public class MazeMap {
     private int[][] mapArray;
     private int width;
     private int height;
+    private final Vector2 entryPoint = new Vector2();
     private final Vector2 exitPoint = new Vector2();
 
     // constants
@@ -61,6 +62,8 @@ public class MazeMap {
                         // safety check to prevent crashing
                         if (x >= 0 && x < width && y >= 0 && y < height) {
                             mapArray[x][y] = type;
+                            if (type == ENTRY)
+                                entryPoint.set(x * 16, y * 16);
                             if (type == EXIT)
                                 exitPoint.set(x * 16, y * 16);
                         }
@@ -109,5 +112,6 @@ public class MazeMap {
 
     public int getWidth() { return width; }
     public int getHeight() { return height; }
+    public Vector2 getEntryPoint() { return entryPoint; }
     public Vector2 getExitPoint() { return exitPoint; }
 }

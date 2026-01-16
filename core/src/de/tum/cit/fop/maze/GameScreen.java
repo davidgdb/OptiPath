@@ -49,7 +49,10 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        player = new Player(32, 32, playerSprite, game.getInputManager());
+        
+        Vector2 spawn = mazeMap.getEntryPoint();
+        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager());
+
         // Play spawn sound safely
         player.playSoundEffect("spawn-sound.mp3");
 
@@ -102,8 +105,8 @@ public class GameScreen implements Screen {
 
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
-        entryRegion = new TextureRegion(tileset, 32, 0, 16, 16);
-        exitRegion = new TextureRegion(tileset, 48, 0, 16, 16);
+        entryRegion = new TextureRegion(tileset, 16, 112, 16, 16);
+        exitRegion = new TextureRegion(tileset, 0, 112, 16, 16);
         trapRegion = new TextureRegion(tileset, 64, 0, 16, 16);
         enemyRegion = new TextureRegion(mobsTexture, 0, 0, 16, 16);
         keyRegion = new TextureRegion(tileset, 48, 128, 16, 16);
