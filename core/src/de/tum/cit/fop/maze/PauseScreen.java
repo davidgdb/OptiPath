@@ -37,6 +37,15 @@ public class PauseScreen implements Screen {
         });
         table.add(resumeBtn).width(300).padBottom(20).row();
 
+        TextButton settingsBtn = new TextButton("Settings", game.getSkin());
+        settingsBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToSettings();
+            }
+        });
+        table.add(settingsBtn).width(300).padBottom(20).row();
+
         TextButton saveExitBtn = new TextButton("Save & Exit", game.getSkin());
         saveExitBtn.addListener(new ChangeListener() {
             @Override
