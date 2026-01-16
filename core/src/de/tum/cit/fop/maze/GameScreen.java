@@ -123,7 +123,7 @@ public class GameScreen implements Screen {
         }
     }
 
-    private void saveGame() {
+    public void saveGame() {
         List<GameState.EnemyState> enemyStates = new ArrayList<>();
         for (Enemy enemy : enemies) {
             enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), "DEFAULT"));
@@ -147,9 +147,8 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         if (game.getInputManager().isJustPressed(GameAction.PAUSE)) {
-            saveGame();
-            game.goToMenu();
-            return; // Prevent rendering after disposal
+            game.goToPause(this);
+            return; // Prevent rendering after switching screen
         }
 
         // Zoom logic

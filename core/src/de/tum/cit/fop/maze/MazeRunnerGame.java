@@ -130,6 +130,11 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new SettingsScreen(this));
     }
 
+    public void goToPause(GameScreen parent) {
+        // Do NOT dispose the current screen (GameScreen) as we want to resume it later
+        this.setScreen(new PauseScreen(this, parent));
+    }
+
     @Override
     public void render() {
         // Global fullscreen toggle check
