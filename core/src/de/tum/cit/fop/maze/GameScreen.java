@@ -86,6 +86,13 @@ public class GameScreen implements Screen {
             // Currently only one enemy type supported, but structure allows for more
             enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion));
         }
+
+        // Remove key from map if player already has it and replace with floor
+        if (player.hasKey())
+            for (int x = 0; x < mazeMap.getWidth(); x++)
+                for (int y = 0; y < mazeMap.getHeight(); y++)
+                    if (mazeMap.getType(x, y) == MazeMap.KEY)
+                        mazeMap.updateTile(x, y, MazeMap.FLOOR);
     }
 
     private void loadAssetTextures() {
