@@ -2,9 +2,11 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -14,6 +16,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 public class MenuScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
+    private final Table table;
 
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
@@ -21,9 +24,17 @@ public class MenuScreen implements Screen {
         // Use ScreenViewport for UI so it stays consistent on resize
         this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
 
-        Table table = new Table();
+        table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
+    }
+
+    @Override
+    public void show() {
+        Gdx.input.setInputProcessor(stage);
+        
+        // Rebuild UI every time the screen is shown to update button states
+        table.clear();
 
         table.add(new Label("OPTIPATH", game.getSkin(), "title")).padBottom(50).row();
 
@@ -40,15 +51,21 @@ public class MenuScreen implements Screen {
         // Check for save game
         if (game.getSaveManager().hasSaveGame()) {
             TextButton continueBtn = new TextButton("Continue", game.getSkin());
-            continueBtn.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    GameState state = game.getSaveManager().loadGame();
-                    if (state != null) {
-                        game.goToGame(state);
+            
+            GameState state = game.getSaveManager().loadGame();
+            if (state != null && state.isLevelFinished()) {
+                continueBtn.setTouchable(Touchable.disabled);
+                continueBtn.setColor(Color.GRAY);
+            } else {
+                continueBtn.addListener(new ChangeListener() {
+                    @Override
+                    public void changed(ChangeEvent event, Actor actor) {
+                        if (state != null) {
+                            game.goToGame(state);
+                        }
                     }
-                }
-            });
+                });
+            }
             table.add(continueBtn).width(300).padBottom(10).row();
         }
 
@@ -81,11 +98,6 @@ public class MenuScreen implements Screen {
     @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
     @Override public void dispose() { stage.dispose(); }
     
-    @Override 
-    public void show() {
-        Gdx.input.setInputProcessor(stage);
-    }
-
     @Override public void hide() {}
     @Override public void pause() {}
     @Override public void resume() {}

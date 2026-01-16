@@ -12,17 +12,19 @@ public class GameState {
     private int lives;
     private boolean hasKey;
     private float zoom = 0.5f;
+    private boolean levelFinished;
     private List<EnemyState> enemies;
 
     public GameState() {}
 
-    public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, List<EnemyState> enemies) {
+    public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, List<EnemyState> enemies, boolean levelFinished) {
         this.levelPath = levelPath;
         this.playerX = playerX;
         this.playerY = playerY;
         this.lives = lives;
         this.hasKey = hasKey;
         this.enemies = enemies;
+        this.levelFinished = levelFinished;
     }
 
     public String getLevelPath() { return levelPath; }
@@ -31,6 +33,7 @@ public class GameState {
     public int getLives() { return lives; }
     public boolean isHasKey() { return hasKey; }
     public float getZoom() { return zoom; }
+    public boolean isLevelFinished() { return levelFinished; }
     public List<EnemyState> getEnemies() { return enemies; }
 
     public void setLevelPath(String levelPath) { this.levelPath = levelPath; }
@@ -39,6 +42,7 @@ public class GameState {
     public void setLives(int lives) { this.lives = lives; }
     public void setHasKey(boolean hasKey) { this.hasKey = hasKey; }
     public void setZoom(float zoom) { this.zoom = zoom; }
+    public void setLevelFinished(boolean levelFinished) { this.levelFinished = levelFinished; }
     public void setEnemies(List<EnemyState> enemies) { this.enemies = enemies; }
 
     public static class EnemyState {

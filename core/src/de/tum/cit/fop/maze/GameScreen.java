@@ -124,6 +124,10 @@ public class GameScreen implements Screen {
     }
 
     public void saveGame() {
+        saveGame(false);
+    }
+
+    private void saveGame(boolean levelFinished) {
         List<GameState.EnemyState> enemyStates = new ArrayList<>();
         for (Enemy enemy : enemies) {
             enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), "DEFAULT"));
@@ -135,7 +139,8 @@ public class GameScreen implements Screen {
             player.getY(),
             player.getLives(),
             player.hasKey(),
-            enemyStates
+            enemyStates,
+            levelFinished
         );
         
         // Save current zoom level
@@ -173,6 +178,7 @@ public class GameScreen implements Screen {
 
         // check game over
         if (player.getLives() <= 0) {
+            saveGame(true);
             game.goToGameOver(false);
             player.playSoundEffect("game-over-sound.mp3");
             return; // Prevent rendering after disposal
@@ -182,6 +188,7 @@ public class GameScreen implements Screen {
         int pX = (int) Math.floor((player.getX()+8)/16);
         int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
+            saveGame(true);
             game.goToGameOver(true);
             player.playSoundEffect("victory-sound.mp3");
             return; // Prevent rendering after disposal
