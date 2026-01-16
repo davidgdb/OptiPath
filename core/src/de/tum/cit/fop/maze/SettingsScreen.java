@@ -13,6 +13,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SettingsScreen implements Screen {
     private final MazeRunnerGame game;
@@ -26,15 +28,51 @@ public class SettingsScreen implements Screen {
         Table mainTable = new Table();
         mainTable.setFillParent(true);
         
-        Table contentTable = new Table();
-        contentTable.pad(20);
-
         Label title = new Label("CONTROLS", game.getSkin(), "title");
-        mainTable.add(title).padBottom(20).row();
+        mainTable.add(title).colspan(2).padBottom(20).row();
 
-        // Create a row for each GameAction
+        // Define groups
+        List<GameAction> movementActions = new ArrayList<>();
+        movementActions.add(GameAction.MOVE_UP);
+        movementActions.add(GameAction.MOVE_DOWN);
+        movementActions.add(GameAction.MOVE_LEFT);
+        movementActions.add(GameAction.MOVE_RIGHT);
+        movementActions.add(GameAction.SPRINT);
+
+        List<GameAction> systemActions = new ArrayList<>();
         for (GameAction action : GameAction.values()) {
-            contentTable.add(new Label(action.name(), game.getSkin())).left().padRight(20);
+            if (!movementActions.contains(action)) {
+                systemActions.add(action);
+            }
+        }
+
+        // Create columns
+        Table leftCol = new Table();
+        Table rightCol = new Table();
+
+        populateColumn(leftCol, movementActions);
+        populateColumn(rightCol, systemActions);
+
+        // Add columns to main table
+        mainTable.add(leftCol).top().padRight(50);
+        mainTable.add(rightCol).top().padLeft(50);
+        mainTable.row();
+
+        TextButton backBtn = new TextButton("Back", game.getSkin());
+        backBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToMenu();
+            }
+        });
+        mainTable.add(backBtn).colspan(2).width(200).padTop(40).padBottom(20);
+
+        stage.addActor(mainTable);
+    }
+
+    private void populateColumn(Table table, List<GameAction> actions) {
+        for (GameAction action : actions) {
+            table.add(new Label(action.name(), game.getSkin())).left().padRight(20);
             
             String keyName = Input.Keys.toString(game.getInputManager().getKeyForAction(action));
             final TextButton keyBtn = new TextButton(keyName, game.getSkin());
@@ -61,22 +99,8 @@ public class SettingsScreen implements Screen {
                 }
             });
             
-            contentTable.add(keyBtn).width(150).row();
+            table.add(keyBtn).width(150).padBottom(10).row();
         }
-
-        ScrollPane scrollPane = new ScrollPane(contentTable, game.getSkin());
-        mainTable.add(scrollPane).expand().fill().row();
-
-        TextButton backBtn = new TextButton("Back", game.getSkin());
-        backBtn.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                game.goToMenu();
-            }
-        });
-        mainTable.add(backBtn).width(200).padTop(20).padBottom(20);
-
-        stage.addActor(mainTable);
     }
 
     @Override
