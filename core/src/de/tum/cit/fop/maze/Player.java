@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 
 public class Player extends Character {
     private boolean hasKey = false;
@@ -157,4 +158,6 @@ public class Player extends Character {
 
     public float getStuckTimeRemaining() { return stuckTimeRemaining; }
     public boolean isStuckActive() { return stuckActive; }
+
+    public Vector2 getPosition() { return position.cpy(); }
 }

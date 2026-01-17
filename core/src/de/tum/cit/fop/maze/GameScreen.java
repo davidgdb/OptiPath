@@ -181,7 +181,7 @@ public class GameScreen implements Screen {
         player.update(delta, mazeMap);
 
         for (Enemy enemy : enemies) {
-            enemy.update(delta, mazeMap);
+            enemy.update(delta, mazeMap, player);
             if (player.getBoundingBox().overlaps(enemy.getBoundingBox())) {
                 player.damage(1);
                 player.playSoundEffect("enemy-sound.mp3");
