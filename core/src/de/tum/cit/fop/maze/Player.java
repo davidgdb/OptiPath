@@ -18,7 +18,6 @@ public class Player extends Character {
         super(startX, startY, texture);
         this.speed = 120f;
         this.inputManager = inputManager;
-        // Removed playSoundEffect from constructor to prevent potential crash if asset not ready
     }
 
     public void update(float delta, MazeMap map) {
@@ -76,6 +75,7 @@ public class Player extends Character {
 
         if(type == MazeMap.SPIKES && spikesActive){
             damage(1);
+            playSoundEffect("spike-trap-sound.mp3");
         }
     }
 
@@ -116,7 +116,7 @@ public class Player extends Character {
             soundEffect.dispose();
         }
         
-        // Check if souns exists before loading
+        // Check if sounds exists before loading
         if (Gdx.files.internal(filePath).exists()) {
             try {
                 soundEffect = Gdx.audio.newSound(Gdx.files.internal(filePath));
