@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.graphics.Color;
 
 public class Player extends Character {
     private boolean hasKey = false;
@@ -60,6 +61,16 @@ public class Player extends Character {
 
         handleInteractions(delta, map);
         super.update(delta);
+
+        sprite.setPosition(position.x, position.y);
+
+        if (damageCooldown > 0.8f) {
+            sprite.setColor(Color.RED);
+            sprite.setRotation(-20f); // The "Quick Rotation"
+        } else {
+            sprite.setColor(Color.WHITE);
+            sprite.setRotation(0f);
+        }
     }
 
     private void handleInteractions(float delta, MazeMap map) {

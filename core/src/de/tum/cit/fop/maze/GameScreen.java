@@ -241,7 +241,7 @@ public class GameScreen implements Screen {
         for (Enemy enemy : enemies)
             game.getSpriteBatch().draw(enemy.getTexture(), enemy.getX(), enemy.getY());
         // draw player
-        game.getSpriteBatch().draw(player.getTexture(), player.getX(), player.getY(), 16, 32);
+        player.sprite.draw(game.getSpriteBatch());
 
         if(player.isStuckActive())
             font.draw(game.getSpriteBatch(), "Blocked for " + String.format("%.2f", player.getStuckTimeRemaining()) + " seconds!", player.getX(), player.getY() + 35);
