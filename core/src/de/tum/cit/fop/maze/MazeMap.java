@@ -21,6 +21,8 @@ public class MazeMap {
     public static final int TRAP = 3;
     public static final int ENEMY = 4;
     public static final int KEY = 5;
+    public static final int SPIKES = 6;
+    public static final int SLOW = 7;
 
     public MazeMap(String mapFile) {
         loadMap(mapFile);

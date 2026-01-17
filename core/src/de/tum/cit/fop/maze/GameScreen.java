@@ -27,8 +27,9 @@ public class GameScreen implements Screen {
     private Texture tileset;
     private Texture mobsTexture;
     private Texture arrowTexture;
+    private Texture spikesTexture;
 
-    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, trapRegion, enemyRegion, keyRegion;
+    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, trapRegion, enemyRegion, keyRegion, spikesRegion, slowRegion;
     private Player player;
     private List<Enemy> enemies;
     private String mapPath;
@@ -102,6 +103,7 @@ public class GameScreen implements Screen {
         tileset = new Texture(Gdx.files.internal("basictiles.png"));
         mobsTexture = new Texture(Gdx.files.internal("mobs.png"));
         arrowTexture = new Texture(Gdx.files.internal("exit_arrow.png"));
+        spikesTexture = new Texture(Gdx.files.internal("spikes.png"));
 
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
@@ -110,6 +112,8 @@ public class GameScreen implements Screen {
         trapRegion = new TextureRegion(tileset, 64, 0, 16, 16);
         enemyRegion = new TextureRegion(mobsTexture, 0, 0, 16, 16);
         keyRegion = new TextureRegion(tileset, 48, 128, 16, 16);
+        spikesRegion = new TextureRegion(spikesTexture);
+        slowRegion = new TextureRegion(tileset, 80, 16, 16, 16);
     }
 
     private void spawnEnemies() {
@@ -220,6 +224,8 @@ public class GameScreen implements Screen {
                 else if (type == MazeMap.EXIT) game.getSpriteBatch().draw(exitRegion, x * tileSize, y * tileSize);
                 else if (type == MazeMap.TRAP) game.getSpriteBatch().draw(trapRegion, x * tileSize, y * tileSize);
                 else if (type == MazeMap.KEY) game.getSpriteBatch().draw(keyRegion, x * tileSize, y * tileSize);
+                else if(type == MazeMap.SPIKES && player.spikesActive) game.getSpriteBatch().draw(spikesRegion, x * tileSize, y * tileSize, tileSize, tileSize);
+                else if(type == MazeMap.SLOW) game.getSpriteBatch().draw(slowRegion, x * tileSize, y * tileSize);
             }
         }
 

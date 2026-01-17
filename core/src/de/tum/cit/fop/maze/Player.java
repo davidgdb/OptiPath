@@ -9,6 +9,8 @@ public class Player extends Character {
     private boolean hasKey = false;
     private int lives = 3;
     private float damageCooldown = 0f;
+    private float spikeTimer = 0f;
+    boolean spikesActive = true;
     private final InputManager inputManager;
     private Sound soundEffect;
 
@@ -36,6 +38,12 @@ public class Player extends Character {
 
         if (!checkCollision(position.x, newY, map)) position.y = newY;
 
+        spikeTimer += delta;
+        if (spikeTimer >= 1.5f) {
+            spikesActive = !spikesActive;
+            spikeTimer = 0f;
+        }
+
         super.update(delta);
         handleInteractions(delta, map);
     }
@@ -57,6 +65,17 @@ public class Player extends Character {
         if (type == MazeMap.TRAP) {
             damage(1);
             playSoundEffect("trap-encounter-sound.mp3");
+        }
+
+        if(type == MazeMap.SLOW){
+            speed = 45f;
+        }
+        else{
+            speed = 120f;
+        }
+
+        if(type == MazeMap.SPIKES && spikesActive){
+            damage(1);
         }
     }
 
