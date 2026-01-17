@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
@@ -29,10 +30,12 @@ public class GameScreen implements Screen {
     private Texture arrowTexture;
     private Texture spikesTexture;
 
-    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, trapRegion, enemyRegion, keyRegion, spikesRegion, slowRegion;
+    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, keyRegion, spikesRegion, slowRegion, stuckRegion;
     private Player player;
     private List<Enemy> enemies;
     private String mapPath;
+
+    private BitmapFont font;
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
@@ -41,6 +44,10 @@ public class GameScreen implements Screen {
         // Pass the shared SpriteBatch to HUD
         this.hud = new HUD(game.getSpriteBatch(), game.getSkin());
         this.enemies = new ArrayList<>();
+
+        font = new BitmapFont();
+        font.getData().setScale(0.65f);
+        font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
 
         camera = new OrthographicCamera();
         // Use ExtendViewport to handle resizing gracefully
@@ -54,8 +61,7 @@ public class GameScreen implements Screen {
         Vector2 spawn = mazeMap.getEntryPoint();
         player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager());
 
-        // Play spawn sound safely
-        player.playSoundEffect("spawn-sound.mp3");
+        // Play spawn sound safely4        player.playSoundEffect("spawn-sound.mp3");
 
         spawnEnemies();
     }
@@ -109,11 +115,12 @@ public class GameScreen implements Screen {
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
         entryRegion = new TextureRegion(tileset, 16, 112, 16, 16);
         exitRegion = new TextureRegion(tileset, 0, 112, 16, 16);
-        trapRegion = new TextureRegion(tileset, 64, 0, 16, 16);
+        fireRegion = new TextureRegion(tileset, 64, 0, 16, 16);
         enemyRegion = new TextureRegion(mobsTexture, 0, 0, 16, 16);
         keyRegion = new TextureRegion(tileset, 48, 128, 16, 16);
         spikesRegion = new TextureRegion(spikesTexture);
         slowRegion = new TextureRegion(tileset, 80, 16, 16, 16);
+        stuckRegion = new TextureRegion(tileset, 16, 32, 16, 16);
     }
 
     private void spawnEnemies() {
@@ -222,10 +229,11 @@ public class GameScreen implements Screen {
                 if (type == MazeMap.WALL) game.getSpriteBatch().draw(wallRegion, x * tileSize, y * tileSize);
                 else if (type == MazeMap.ENTRY) game.getSpriteBatch().draw(entryRegion, x * tileSize, y * tileSize);
                 else if (type == MazeMap.EXIT) game.getSpriteBatch().draw(exitRegion, x * tileSize, y * tileSize);
-                else if (type == MazeMap.TRAP) game.getSpriteBatch().draw(trapRegion, x * tileSize, y * tileSize);
+                else if (type == MazeMap.FIRE) game.getSpriteBatch().draw(fireRegion, x * tileSize, y * tileSize);
                 else if (type == MazeMap.KEY) game.getSpriteBatch().draw(keyRegion, x * tileSize, y * tileSize);
                 else if(type == MazeMap.SPIKES && player.spikesActive) game.getSpriteBatch().draw(spikesRegion, x * tileSize, y * tileSize, tileSize, tileSize);
                 else if(type == MazeMap.SLOW) game.getSpriteBatch().draw(slowRegion, x * tileSize, y * tileSize);
+                else if(type == MazeMap.STUCK) game.getSpriteBatch().draw(stuckRegion, x * tileSize, y * tileSize);
             }
         }
 
@@ -234,6 +242,10 @@ public class GameScreen implements Screen {
             game.getSpriteBatch().draw(enemy.getTexture(), enemy.getX(), enemy.getY());
         // draw player
         game.getSpriteBatch().draw(player.getTexture(), player.getX(), player.getY(), 16, 32);
+
+        if(player.isStuckActive())
+            font.draw(game.getSpriteBatch(), "Blocked for " + String.format("%.2f", player.getStuckTimeRemaining()) + " seconds!", player.getX(), player.getY() + 35);
+        // show stuck time left
 
         renderCompass(delta);
 

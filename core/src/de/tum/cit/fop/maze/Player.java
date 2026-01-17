@@ -11,6 +11,9 @@ public class Player extends Character {
     private float damageCooldown = 0f;
     private float spikeTimer = 0f;
     boolean spikesActive = true;
+    private float stuckTimer = 0f;
+    private float stuckTimeRemaining;
+    private boolean stuckActive = false;
     private final InputManager inputManager;
     private Sound soundEffect;
 
@@ -21,30 +24,41 @@ public class Player extends Character {
     }
 
     public void update(float delta, MazeMap map) {
-        float moveAmount = speed * delta;
-        if (inputManager.isPressed(GameAction.SPRINT)) moveAmount *= 1.7f;
-
-        float newX = position.x;
-        float newY = position.y;
-
-        if (inputManager.isPressed(GameAction.MOVE_LEFT)) newX -= moveAmount;
-        if (inputManager.isPressed(GameAction.MOVE_RIGHT)) newX += moveAmount;
-
-        if (!checkCollision(newX, position.y, map)) position.x = newX;
-
-        if (inputManager.isPressed(GameAction.MOVE_DOWN)) newY -= moveAmount;
-        if (inputManager.isPressed(GameAction.MOVE_UP)) newY += moveAmount;
-
-        if (!checkCollision(position.x, newY, map)) position.y = newY;
-
         spikeTimer += delta;
         if (spikeTimer >= 1.5f) {
             spikesActive = !spikesActive;
             spikeTimer = 0f;
         }
 
-        super.update(delta);
+        if(stuckActive){
+            stuckTimer += delta;
+            if(stuckTimer >= 5f) {
+                stuckActive = false;
+                stuckTimer = 0f;
+            }
+            stuckTimeRemaining = 5 - stuckTimer;
+        }
+
+        if(!stuckActive){
+            float moveAmount = speed * delta;
+            if (inputManager.isPressed(GameAction.SPRINT)) moveAmount *= 1.7f;
+
+            float newX = position.x;
+            float newY = position.y;
+
+            if (inputManager.isPressed(GameAction.MOVE_LEFT)) newX -= moveAmount;
+            if (inputManager.isPressed(GameAction.MOVE_RIGHT)) newX += moveAmount;
+
+            if (!checkCollision(newX, position.y, map)) position.x = newX;
+
+            if (inputManager.isPressed(GameAction.MOVE_DOWN)) newY -= moveAmount;
+            if (inputManager.isPressed(GameAction.MOVE_UP)) newY += moveAmount;
+
+            if (!checkCollision(position.x, newY, map)) position.y = newY;
+        }
+
         handleInteractions(delta, map);
+        super.update(delta);
     }
 
     private void handleInteractions(float delta, MazeMap map) {
@@ -61,7 +75,7 @@ public class Player extends Character {
             playSoundEffect("key-collection-sound.mp3");
         }
 
-        if (type == MazeMap.TRAP) {
+        if (type == MazeMap.FIRE) {
             damage(1);
             playSoundEffect("trap-encounter-sound.mp3");
         }
@@ -76,6 +90,11 @@ public class Player extends Character {
         if(type == MazeMap.SPIKES && spikesActive){
             damage(1);
             playSoundEffect("spike-trap-sound.mp3");
+        }
+
+        if(type == MazeMap.STUCK && !stuckActive){
+            stuckActive = true;
+            stuckTimer = 0f;
         }
     }
 
@@ -135,4 +154,7 @@ public class Player extends Character {
 
     public void setLives(int lives) {this.lives = lives;}
     public void setHasKey(boolean hasKey) {this.hasKey = hasKey;}
+
+    public float getStuckTimeRemaining() { return stuckTimeRemaining; }
+    public boolean isStuckActive() { return stuckActive; }
 }
