@@ -16,6 +16,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GameScreen implements Screen {
+    public static class Bullet{
+        float x, y;
+        float dx, dy;
+    }
+    private ArrayList<Bullet> bullets =  new ArrayList<>();
 
     private static final float COMPASS_RADIUS = 30f;
 
@@ -30,10 +35,11 @@ public class GameScreen implements Screen {
     private Texture arrowTexture;
     private Texture spikesTexture;
 
-    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, keyRegion, spikesRegion, slowRegion, stuckRegion;
+    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, shooterRegion;
     private Player player;
     private List<Enemy> enemies;
     private String mapPath;
+    private float shootTimer = 0f;
 
     private BitmapFont font;
 
@@ -47,7 +53,7 @@ public class GameScreen implements Screen {
 
         font = new BitmapFont();
         font.getData().setScale(0.65f);
-        font.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+        font.setColor(com.badlogic.gdx.graphics.Color.WHITE); // stuck trap text
 
         camera = new OrthographicCamera();
         // Use ExtendViewport to handle resizing gracefully
@@ -121,6 +127,7 @@ public class GameScreen implements Screen {
         spikesRegion = new TextureRegion(spikesTexture);
         slowRegion = new TextureRegion(tileset, 80, 16, 16, 16);
         stuckRegion = new TextureRegion(tileset, 16, 32, 16, 16);
+        shooterRegion = new TextureRegion(tileset, 16, 16, 8, 8);
     }
 
     private void spawnEnemies() {
@@ -214,6 +221,49 @@ public class GameScreen implements Screen {
 
         ScreenUtils.clear(0, 0, 0, 1);
 
+        // bullets logic
+        shootTimer -= delta;
+        if(shootTimer <= 0){
+            for(int x = 0; x < mazeMap.getWidth(); x++){
+                for(int y = 0; y < mazeMap.getHeight(); y++){
+                    if(mazeMap.getType(x, y) == MazeMap.SHOOTER){
+                        float tx = x * 16 + 8;
+                        float ty = y * 16 + 8;
+
+                        for(int i = 0; i < 4; i++){
+                            Bullet b = new Bullet();
+                            b.x = tx;
+                            b.y = ty;
+                            switch(i){
+                                case 0: b.dx = 100; b.dy = 0; break;
+                                case 1: b.dx = -100; b.dy = 0; break;
+                                case 2: b.dx = 0; b.dy = 100; break;
+                                case 3: b.dx = 0; b.dy = -100; break;
+                            }
+                            bullets.add(b);
+                        }
+                    }
+                }
+            }
+            shootTimer = 2f;
+        }
+
+        for(int i = bullets.size() - 1; i >= 0; i--){
+            Bullet b = bullets.get(i);
+            b.x += b.dx * delta;
+            b.y += b.dy * delta;
+            int tileX = (int) (b.x / 16);
+            int tileY = (int) (b.y / 16);
+            if(mazeMap.getType(tileX, tileY) == MazeMap.WALL){
+                bullets.remove(i);
+                continue;
+            }
+            if(player.getBoundingBox().contains(b.x, b.y)){
+                player.damage(1);
+                bullets.remove(i);
+            }
+        }
+
         game.getSpriteBatch().begin();
 
         // draw map
@@ -235,6 +285,10 @@ public class GameScreen implements Screen {
                 else if(type == MazeMap.SLOW) game.getSpriteBatch().draw(slowRegion, x * tileSize, y * tileSize);
                 else if(type == MazeMap.STUCK) game.getSpriteBatch().draw(stuckRegion, x * tileSize, y * tileSize);
             }
+        }
+        // draw bullets
+        for(Bullet b : bullets){
+            game.getSpriteBatch().draw(shooterRegion, b.x, b.y, 4, 4);
         }
 
         // draw enemies
