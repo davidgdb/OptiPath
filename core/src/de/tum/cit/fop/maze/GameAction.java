@@ -12,5 +12,9 @@ public enum GameAction {
     PAUSE,
     TOGGLE_FULLSCREEN,
     ZOOM_IN,
-    ZOOM_OUT
+    ZOOM_OUT,
+    SHOOT_UP,
+    SHOOT_LEFT,
+    SHOOT_DOWN,
+    SHOOT_RIGHT
 }

@@ -124,10 +124,7 @@ public class MazeRunnerGame extends Game {
 
     public void goToSettings() {
         Screen current = getScreen();
-        if (current != null && current != menuScreen) {
-            current.dispose();
-        }
-        this.setScreen(new SettingsScreen(this));
+        this.setScreen(new SettingsScreen(this, current));
     }
 
     public void goToPause(GameScreen parent) {

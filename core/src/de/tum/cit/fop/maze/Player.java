@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Color;
 
 public class Player extends Character {
     private boolean hasKey = false;
+    public boolean hasWeapon = false;
     private int lives = 3;
     private float damageCooldown = 0f;
     private float spikeTimer = 0f;
@@ -63,12 +64,40 @@ public class Player extends Character {
             if (inputManager.isPressed(GameAction.MOVE_LEFT)) newX -= moveAmount;
             if (inputManager.isPressed(GameAction.MOVE_RIGHT)) newX += moveAmount;
 
-            if (!checkCollision(newX, position.y, map)) position.x = newX;
-
             if (inputManager.isPressed(GameAction.MOVE_DOWN)) newY -= moveAmount;
             if (inputManager.isPressed(GameAction.MOVE_UP)) newY += moveAmount;
 
-            if (!checkCollision(position.x, newY, map)) position.y = newY;
+            float frictionFactor = 0.6f; // 60% speed when rubbing against walls
+
+            // Pre-check collisions for both axes
+            boolean collidedX = checkCollision(newX, position.y, map);
+            boolean collidedY = checkCollision(position.x, newY, map);
+
+            // Horizontal Movement Logic (with friction from Y-walls)
+            if (!collidedX) {
+                if (collidedY) {
+                    // We are hitting a ceiling/floor, apply friction to horizontal slide
+                    float frictionX = (newX - position.x) * frictionFactor;
+                    if (!checkCollision(position.x + frictionX, position.y, map)) {
+                        position.x += frictionX;
+                    }
+                } else {
+                    position.x = newX; // No walls, move full speed
+                }
+            }
+
+            // Vertical Movement Logic (with friction from X-walls)
+            if (!collidedY) {
+                if (collidedX) {
+                    // We are hitting a side wall, apply friction to vertical slide
+                    float frictionY = (newY - position.y) * frictionFactor;
+                    if (!checkCollision(position.x, position.y + frictionY, map)) {
+                        position.y += frictionY;
+                    }
+                } else {
+                    position.y = newY; // No walls, move full speed
+                }
+            }
         }
 
         handleInteractions(delta, map);
