@@ -9,7 +9,7 @@ public class Enemy extends Character {
     private float moveTimer = 0f;
     private int direction = 0; // 0=stop, 1=up, 2=down, 3=left, 4=right
     private Random random;
-    private EnemyState state;
+    EnemyState state;
 
     public Enemy(float x, float y, TextureRegion texture) {
         super(x, y, texture);
@@ -19,7 +19,7 @@ public class Enemy extends Character {
     }
 
     public void update(float delta, MazeMap map, Player player) {
-        if(playerInRange(player, 64f))
+        if(playerInRange(player, 48f))
             state = EnemyState.CHASE;
         else
             state = EnemyState.PATROL;
@@ -63,11 +63,11 @@ public class Enemy extends Character {
         }
     }
 
-    private void patrol(float delta, MazeMap map) {
+    public void patrol(float delta, MazeMap map) {
         moveRandom(delta, map);
     }
 
-    private void chase(float delta, MazeMap map, Player player) {
+    public void chase(float delta, MazeMap map, Player player) {
         Vector2 direction = player.getPosition().cpy().sub(position).nor();
 
         float newX = position.x + direction.x * speed * delta;

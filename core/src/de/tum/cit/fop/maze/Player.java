@@ -12,8 +12,10 @@ public class Player extends Character {
     private int lives = 3;
     private float damageCooldown = 0f;
     private float spikeTimer = 0f;
-    boolean spikesActive = true;
+    public boolean spikesActive = true;
     private float stuckTimer = 0f;
+    private boolean stuckCooldown = false;
+    private float stuckCoolDownTimer = 0f;
     private float stuckTimeRemaining;
     private boolean stuckActive = false;
     private final InputManager inputManager;
@@ -37,8 +39,18 @@ public class Player extends Character {
             if(stuckTimer >= 5f) {
                 stuckActive = false;
                 stuckTimer = 0f;
+                stuckCooldown = true;
+                stuckCoolDownTimer = 0f;
             }
             stuckTimeRemaining = 5 - stuckTimer;
+        }
+
+        if(stuckCooldown){
+            stuckCoolDownTimer  += delta;
+            if(stuckCoolDownTimer >= 2f) {
+                stuckCooldown = false;
+                stuckCoolDownTimer = 0f;
+            }
         }
 
         if(!stuckActive){
@@ -104,7 +116,7 @@ public class Player extends Character {
             playSoundEffect("spike-trap-sound.mp3");
         }
 
-        if(type == MazeMap.STUCK && !stuckActive){
+        if(type == MazeMap.STUCK && !stuckActive && !stuckCooldown){
             stuckActive = true;
             stuckTimer = 0f;
         }
