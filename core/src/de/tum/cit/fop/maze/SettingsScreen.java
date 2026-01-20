@@ -19,10 +19,17 @@ import java.util.List;
 public class SettingsScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
+    private final Screen previousScreen;
     private boolean isListeningForKey = false;
 
-    public SettingsScreen(MazeRunnerGame game) {
+    /**
+     * Constructor for SettingsScreen.
+     * @param game The main game class.
+     * @param previousScreen The screen to return to when "Back" is pressed.
+     */
+    public SettingsScreen(MazeRunnerGame game, Screen previousScreen) {
         this.game = game;
+        this.previousScreen = previousScreen;
         this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
         
         Table mainTable = new Table();
@@ -62,7 +69,7 @@ public class SettingsScreen implements Screen {
         backBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToMenu();
+                game.setScreen(previousScreen);
             }
         });
         mainTable.add(backBtn).colspan(2).width(200).padTop(40).padBottom(20);
