@@ -6,6 +6,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
@@ -41,6 +42,7 @@ public class GameScreen implements Screen {
     private List<Enemy> enemies;
     private String mapPath;
     private BitmapFont font;
+    private Sprite sprite;
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
@@ -310,7 +312,7 @@ public class GameScreen implements Screen {
 
         // draw enemies
         for (Enemy enemy : enemies)
-            game.getSpriteBatch().draw(enemy.getTexture(), enemy.getX(), enemy.getY());
+            enemy.sprite.draw(game.getSpriteBatch());
 
         // draw player
         player.sprite.draw(game.getSpriteBatch());
