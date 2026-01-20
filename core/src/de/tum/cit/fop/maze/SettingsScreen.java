@@ -36,7 +36,7 @@ public class SettingsScreen implements Screen {
         mainTable.setFillParent(true);
         
         Label title = new Label("CONTROLS", game.getSkin(), "title");
-        mainTable.add(title).colspan(2).padBottom(20).row();
+        mainTable.add(title).colspan(3).padTop(75).padBottom(200).row();
 
         // Define groups
         List<GameAction> movementActions = new ArrayList<>();
@@ -46,23 +46,32 @@ public class SettingsScreen implements Screen {
         movementActions.add(GameAction.MOVE_RIGHT);
         movementActions.add(GameAction.SPRINT);
 
+        List<GameAction> shootingActions =  new ArrayList<>();
+        shootingActions.add(GameAction.SHOOT_UP);
+        shootingActions.add(GameAction.SHOOT_LEFT);
+        shootingActions.add(GameAction.SHOOT_DOWN);
+        shootingActions.add(GameAction.SHOOT_RIGHT);
+
         List<GameAction> systemActions = new ArrayList<>();
         for (GameAction action : GameAction.values()) {
-            if (!movementActions.contains(action)) {
+            if (!movementActions.contains(action) && !shootingActions.contains(action)) {
                 systemActions.add(action);
             }
         }
 
         // Create columns
         Table leftCol = new Table();
+        Table middleCol = new Table();
         Table rightCol = new Table();
 
         populateColumn(leftCol, movementActions);
-        populateColumn(rightCol, systemActions);
+        populateColumn(middleCol, systemActions);
+        populateColumn(rightCol, shootingActions);
 
         // Add columns to main table
-        mainTable.add(leftCol).top().padRight(50);
-        mainTable.add(rightCol).top().padLeft(50);
+        mainTable.add(leftCol).top().fill().padRight(50);
+        mainTable.add(middleCol).top().fill().padLeft(50).padRight(50);
+        mainTable.add(rightCol).top().fill();
         mainTable.row();
 
         TextButton backBtn = new TextButton("Back", game.getSkin());
@@ -72,7 +81,7 @@ public class SettingsScreen implements Screen {
                 game.setScreen(previousScreen);
             }
         });
-        mainTable.add(backBtn).colspan(2).width(200).padTop(40).padBottom(20);
+        mainTable.add(backBtn).colspan(3).width(200).padBottom(25).padTop(225);
 
         stage.addActor(mainTable);
     }
