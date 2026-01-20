@@ -23,6 +23,7 @@ public class GameScreen implements Screen {
     private ArrayList<Bullet> bullets =  new ArrayList<>();
 
     private static final float COMPASS_RADIUS = 30f;
+    private float shootTimer = 0f;
 
     private final MazeRunnerGame game;
     private final OrthographicCamera camera;
@@ -35,12 +36,10 @@ public class GameScreen implements Screen {
     private Texture arrowTexture;
     private Texture spikesTexture;
 
-    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, shooterRegion;
+    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, shooterRegion;
     private Player player;
     private List<Enemy> enemies;
     private String mapPath;
-    private float shootTimer = 0f;
-
     private BitmapFont font;
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
@@ -123,6 +122,7 @@ public class GameScreen implements Screen {
         exitRegion = new TextureRegion(tileset, 0, 112, 16, 16);
         fireRegion = new TextureRegion(tileset, 64, 0, 16, 16);
         enemyRegion = new TextureRegion(mobsTexture, 0, 0, 16, 16);
+        suiciderRegion = new TextureRegion(mobsTexture, 160, 0, 16, 16);
         keyRegion = new TextureRegion(tileset, 48, 128, 16, 16);
         spikesRegion = new TextureRegion(spikesTexture);
         slowRegion = new TextureRegion(tileset, 80, 16, 16, 16);
@@ -138,6 +138,10 @@ public class GameScreen implements Screen {
             for (int y = 0; y < h; y++) {
                 if (mazeMap.getType(x, y) == MazeMap.ENEMY) {
                     enemies.add(new Enemy(x * 16, y * 16, enemyRegion));
+                    mazeMap.updateTile(x, y, MazeMap.FLOOR);
+                }
+                if(mazeMap.getType(x, y) == MazeMap.SUICIDER){
+                    enemies.add(new SuiciderEnemy(x * 16, y * 16, suiciderRegion));
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
                 }
             }
@@ -187,9 +191,22 @@ public class GameScreen implements Screen {
 
         player.update(delta, mazeMap);
 
-        for (Enemy enemy : enemies) {
-            enemy.update(delta, mazeMap, player);
-            if (player.getBoundingBox().overlaps(enemy.getBoundingBox())) {
+        //update enemies
+        for(int i = enemies.size() - 1; i >= 0; i--) {
+            Enemy e = enemies.get(i);
+
+            if(e instanceof SuiciderEnemy){
+                ((SuiciderEnemy) e).update(delta, mazeMap, player);
+
+                if(((SuiciderEnemy) e).isExploded()){
+                    enemies.remove(i);
+                    continue;
+                }
+            }
+            else
+                e.update(delta, mazeMap, player);
+
+            if (player.getBoundingBox().overlaps(e.getBoundingBox())) {
                 player.damage(1);
                 player.playSoundEffect("enemy-sound.mp3");
             }
@@ -235,10 +252,10 @@ public class GameScreen implements Screen {
                             b.x = tx;
                             b.y = ty;
                             switch(i){
-                                case 0: b.dx = 100; b.dy = 0; break;
-                                case 1: b.dx = -100; b.dy = 0; break;
-                                case 2: b.dx = 0; b.dy = 100; break;
-                                case 3: b.dx = 0; b.dy = -100; break;
+                                case 0: b.dx = 100; b.dy = 0; break; //right
+                                case 1: b.dx = -100; b.dy = 0; break; //left
+                                case 2: b.dx = 0; b.dy = 100; break; //down
+                                case 3: b.dx = 0; b.dy = -100; break; //up
                             }
                             bullets.add(b);
                         }
@@ -294,6 +311,7 @@ public class GameScreen implements Screen {
         // draw enemies
         for (Enemy enemy : enemies)
             game.getSpriteBatch().draw(enemy.getTexture(), enemy.getX(), enemy.getY());
+
         // draw player
         player.sprite.draw(game.getSpriteBatch());
 
