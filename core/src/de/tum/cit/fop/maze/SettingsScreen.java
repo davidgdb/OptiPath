@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -63,6 +64,10 @@ public class SettingsScreen implements Screen {
         Table middleCol = new Table();
         Table rightCol = new Table();
 
+        leftCol.add(new Label("MOVEMENT", game.getSkin())).padBottom(10).row();
+        middleCol.add(new Label("SYSTEM", game.getSkin())).padBottom(10).row();
+        rightCol.add(new Label("COMBAT", game.getSkin())).padBottom(10).row();
+
         populateColumn(leftCol, movementActions);
         populateColumn(middleCol, systemActions);
         populateColumn(rightCol, shootingActions);
@@ -72,6 +77,17 @@ public class SettingsScreen implements Screen {
         mainTable.add(rightCol).top().padLeft(15);
         mainTable.row();
 
+        Table bottomTable = new Table();
+        TextButton resetBtn = new TextButton("Reset to Defaults", game.getSkin());
+        resetBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.getInputManager().resetToDefaults();
+                game.setScreen(new SettingsScreen(game, previousScreen));
+            }
+        });
+        bottomTable.add(resetBtn).width(350).padRight(20);
+
         TextButton backBtn = new TextButton("Back", game.getSkin());
         backBtn.addListener(new ChangeListener() {
             @Override
@@ -79,7 +95,9 @@ public class SettingsScreen implements Screen {
                 game.setScreen(previousScreen);
             }
         });
-        mainTable.add(backBtn).colspan(3).width(200).padTop(30).padBottom(20);
+        bottomTable.add(backBtn).width(200);
+
+        mainTable.add(bottomTable).colspan(3).padTop(30).padBottom(20);
 
         stage.addActor(mainTable);
     }
@@ -90,9 +108,24 @@ public class SettingsScreen implements Screen {
             label.setFontScale(0.8f);
             table.add(label).left().padRight(10);
             
-            String keyName = Input.Keys.toString(game.getInputManager().getKeyForAction(action));
+            int currentKey = game.getInputManager().getKeyForAction(action);
+            String keyName = Input.Keys.toString(currentKey);
             final TextButton keyBtn = new TextButton(keyName, game.getSkin());
             keyBtn.getLabel().setFontScale(0.8f);
+            
+            // Check for conflicts
+            boolean conflict = false;
+            for (GameAction otherAction : GameAction.values()) {
+                if (otherAction != action && game.getInputManager().getKeyForAction(otherAction) == currentKey) {
+                    conflict = true;
+                    break;
+                }
+            }
+            if (conflict) {
+                keyBtn.setColor(Color.RED);
+            } else {
+                keyBtn.setColor(Color.WHITE);
+            }
             
             keyBtn.addListener(new ChangeListener() {
                 @Override
@@ -105,11 +138,22 @@ public class SettingsScreen implements Screen {
                             @Override
                             public boolean keyDown(int keycode) {
                                 game.getInputManager().remap(action, keycode);
-                                keyBtn.setText(Input.Keys.toString(keycode));
-                                isListeningForKey = false;
-                                // Restore the stage as input processor
-                                Gdx.input.setInputProcessor(stage);
+                                finishRemap();
+                                // Refresh screen to update conflict colors
+                                game.setScreen(new SettingsScreen(game, previousScreen));
                                 return true;
+                            }
+
+                            @Override
+                            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+                                finishRemap();
+                                keyBtn.setText(Input.Keys.toString(game.getInputManager().getKeyForAction(action)));
+                                return true;
+                            }
+                            
+                            private void finishRemap() {
+                                isListeningForKey = false;
+                                Gdx.input.setInputProcessor(stage);
                             }
                         });
                     }
