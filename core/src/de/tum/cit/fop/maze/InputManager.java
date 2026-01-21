@@ -41,7 +41,12 @@ public class InputManager {
         loadBinding(GameAction.SHOOT_LEFT, Input.Keys.A);
         loadBinding(GameAction.SHOOT_DOWN, Input.Keys.S);
         loadBinding(GameAction.SHOOT_RIGHT, Input.Keys.D);
+    }
 
+    public void resetToDefaults() {
+        prefs.clear();
+        prefs.flush();
+        loadBindings();
     }
 
     public boolean isPressed(GameAction action) {

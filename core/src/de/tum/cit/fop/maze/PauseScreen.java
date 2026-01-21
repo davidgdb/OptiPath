@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
 public class PauseScreen implements Screen {
     private final MazeRunnerGame game;
@@ -19,7 +19,7 @@ public class PauseScreen implements Screen {
     public PauseScreen(MazeRunnerGame game, GameScreen parentScreen) {
         this.game = game;
         this.parentScreen = parentScreen;
-        this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
+        this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
 
         Table table = new Table();
         table.setFillParent(true);

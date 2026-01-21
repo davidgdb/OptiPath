@@ -11,7 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
 public class MenuScreen implements Screen {
     private final MazeRunnerGame game;
@@ -21,8 +21,8 @@ public class MenuScreen implements Screen {
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
 
-        // Use ScreenViewport for UI so it stays consistent on resize
-        this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
+        // Use FitViewport for UI so it scales correctly
+        this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
 
         table = new Table();
         table.setFillParent(true);
@@ -68,6 +68,15 @@ public class MenuScreen implements Screen {
             }
             table.add(continueBtn).width(300).padBottom(10).row();
         }
+
+        TextButton leaderboardBtn = new TextButton("Leaderboard", game.getSkin());
+        leaderboardBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToLeaderboard();
+            }
+        });
+        table.add(leaderboardBtn).width(300).padBottom(10).row();
 
         TextButton settingsBtn = new TextButton("Settings", game.getSkin());
         settingsBtn.addListener(new ChangeListener() {
