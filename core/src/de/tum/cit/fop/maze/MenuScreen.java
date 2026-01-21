@@ -69,6 +69,15 @@ public class MenuScreen implements Screen {
             table.add(continueBtn).width(300).padBottom(10).row();
         }
 
+        TextButton leaderboardBtn = new TextButton("Leaderboard", game.getSkin());
+        leaderboardBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToLeaderboard();
+            }
+        });
+        table.add(leaderboardBtn).width(300).padBottom(10).row();
+
         TextButton settingsBtn = new TextButton("Settings", game.getSkin());
         settingsBtn.addListener(new ChangeListener() {
             @Override

@@ -127,6 +127,14 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new SettingsScreen(this, current));
     }
 
+    public void goToLeaderboard() {
+        Screen current = getScreen();
+        if (current != null && current != menuScreen) {
+            current.dispose();
+        }
+        this.setScreen(new LeaderboardScreen(this));
+    }
+
     public void goToPause(GameScreen parent) {
         // Do NOT dispose the current screen (GameScreen) as we want to resume it later
         this.setScreen(new PauseScreen(this, parent));
