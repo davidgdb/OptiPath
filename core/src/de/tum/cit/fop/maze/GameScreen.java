@@ -3,6 +3,7 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -17,11 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GameScreen implements Screen {
-    public static class Bullet{
-        float x, y;
-        float dx, dy;
-        boolean hitFromPlayer;
-    }
     private ArrayList<Bullet> bullets =  new ArrayList<>();
 
     private static final float COMPASS_RADIUS = 30f;
@@ -57,7 +53,7 @@ public class GameScreen implements Screen {
 
         font = new BitmapFont();
         font.getData().setScale(0.65f);
-        font.setColor(com.badlogic.gdx.graphics.Color.WHITE); // stuck trap text
+        font.setColor(Color.WHITE); // stuck trap text
 
         camera = new OrthographicCamera();
         // Use ExtendViewport to handle resizing gracefully
@@ -201,15 +197,6 @@ public class GameScreen implements Screen {
 
         player.update(delta, mazeMap);
 
-        // Weapon pickup
-        int vX = (int)((player.getX() + 8) / 16);
-        int vY = (int)((player.getY() + 8) / 16);
-
-        if(mazeMap.getType(vX, vY) == MazeMap.GUN){
-            player.hasWeapon = true;
-            mazeMap.updateTile(vX, vY, MazeMap.FLOOR);
-        }
-
         //update enemies
         for(int i = enemies.size() - 1; i >= 0; i--) {
             Enemy e = enemies.get(i);
@@ -234,7 +221,7 @@ public class GameScreen implements Screen {
         hud.update(player);
 
         // check game over
-        if (player.getLives() <= 0) {
+        if (player.isDead()) {
             saveGame(true);
             game.goToGameOver(false);
             player.playSoundEffect("game-over-sound.mp3");
@@ -257,7 +244,7 @@ public class GameScreen implements Screen {
 
         ScreenUtils.clear(0, 0, 0, 1);
 
-        // Turret bullets logic
+        // Turret bullets
         shootTimer -= delta;
         if(shootTimer <= 0){
             for(int x = 0; x < mazeMap.getWidth(); x++){
@@ -285,33 +272,16 @@ public class GameScreen implements Screen {
             shootTimer = 2f;
         }
 
-        // Player shooting
-        if(player.hasWeapon){
-            int dx = 0;
-            int dy = 0;
-
-            if(Gdx.input.isKeyJustPressed(Input.Keys.D)) dx = 150;
-            else if(Gdx.input.isKeyJustPressed(Input.Keys.A)) dx = -150;
-            else if(Gdx.input.isKeyJustPressed(Input.Keys.W)) dy = 150;
-            else if(Gdx.input.isKeyJustPressed(Input.Keys.S)) dy = -150;
-
-            if(dx != 0 || dy != 0){
-                Bullet b = new Bullet();
-                b.x = player.getX() + 8;
-                b.y = player.getY() + 8;
-
-                b.dx = dx;
-                b.dy = dy;
-
-                b.hitFromPlayer = true;
-                bullets.add(b);
-            }
+        // player bullets
+        Bullet bullet = player.tryShoot();
+        if(bullet != null){
+            bullets.add(bullet);
         }
 
+        // update bullets
         for(int i = bullets.size() - 1; i >= 0; i--){
             Bullet b = bullets.get(i);
-            b.x += b.dx * delta;
-            b.y += b.dy * delta;
+            b.update(delta);
             int tileX = (int) (b.x / 16);
             int tileY = (int) (b.y / 16);
             // wall hit by cannon
@@ -329,7 +299,10 @@ public class GameScreen implements Screen {
                 for(int j = enemies.size() - 1; j >= 0; j--){
                     Enemy e = enemies.get(j);
                     if(e.getBoundingBox().contains(b.x, b.y)){
-                        enemies.remove(j);
+                        if(e.isDead())
+                            enemies.remove(j);
+                        else
+                            e.damage(1);
                         bullets.remove(i);
                         break;
                     }
@@ -348,9 +321,22 @@ public class GameScreen implements Screen {
                 game.getSpriteBatch().draw(floorRegion, x * tileSize, y * tileSize);
                 int type = mazeMap.getType(x, y);
 
+                float rotation = 0f;
                 if (type == MazeMap.WALL) game.getSpriteBatch().draw(wallRegion, x * tileSize, y * tileSize);
-                else if (type == MazeMap.ENTRY) game.getSpriteBatch().draw(entryRegion, x * tileSize, y * tileSize);
-                else if (type == MazeMap.EXIT) game.getSpriteBatch().draw(exitRegion, x * tileSize, y * tileSize);
+                else if (type == MazeMap.ENTRY) {
+                    if(mazeMap.getType(x + 1, y) != MazeMap.WALL) rotation = 0f;
+                    else if(mazeMap.getType(x, y + 1) != MazeMap.WALL) rotation = 90f;
+                    else if(mazeMap.getType(x - 1, y) != MazeMap.WALL) rotation = 180f;
+                    else if(mazeMap.getType(x, y - 1) != MazeMap.WALL) rotation = 270f;
+                    game.getSpriteBatch().draw(entryRegion, x * tileSize, y * tileSize, tileSize / 2f, tileSize / 2f, tileSize, tileSize, 1f, 1f, rotation);
+                }
+                else if (type == MazeMap.EXIT) {
+                    if(mazeMap.getType(x + 1, y) != MazeMap.WALL) rotation = 180f;
+                    else if(mazeMap.getType(x, y + 1) != MazeMap.WALL) rotation = 270f;
+                    else if(mazeMap.getType(x - 1, y) != MazeMap.WALL) rotation = 0f;
+                    else if(mazeMap.getType(x, y - 1) != MazeMap.WALL) rotation = 90f;
+                    game.getSpriteBatch().draw(exitRegion, x * tileSize, y * tileSize, tileSize / 2f, tileSize / 2f, tileSize, tileSize, 1f, 1f, rotation);
+                }
                 else if (type == MazeMap.FIRE) game.getSpriteBatch().draw(fireRegion, x * tileSize, y * tileSize);
                 else if (type == MazeMap.KEY) game.getSpriteBatch().draw(keyRegion, x * tileSize, y * tileSize);
                 else if(type == MazeMap.SPIKES && player.spikesActive) game.getSpriteBatch().draw(spikesRegion, x * tileSize, y * tileSize, tileSize, tileSize);

@@ -1,6 +1,8 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 
@@ -10,11 +12,12 @@ public class Enemy extends Character {
     private float moveTimer = 0f;
     private int direction = 0; // 0=stop, 1=up, 2=down, 3=left, 4=right
     private Random random;
-    EnemyState state;
-    Sprite sprite;
+    public EnemyState state;
+    public Sprite sprite;
 
     public Enemy(float x, float y, TextureRegion texture) {
         super(x, y, texture);
+        this.lives = 2;
         this.speed = 50f; // slower than player
         this.random = new Random();
         this.state = EnemyState.PATROL;

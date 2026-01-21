@@ -10,8 +10,6 @@ import com.badlogic.gdx.graphics.Color;
 public class Player extends Character {
     private boolean hasKey = false;
     public boolean hasWeapon = false;
-    private int lives = 3;
-    private float damageCooldown = 0f;
     private float spikeTimer = 0f;
     public boolean spikesActive = true;
     private float stuckTimer = 0f;
@@ -24,6 +22,7 @@ public class Player extends Character {
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
+        this.lives = 100;
         this.speed = 120f;
         this.inputManager = inputManager;
     }
@@ -112,6 +111,8 @@ public class Player extends Character {
             sprite.setColor(Color.WHITE);
             sprite.setRotation(0f);
         }
+
+        checkWeaponPickup(map);
     }
 
     private void handleInteractions(float delta, MazeMap map) {
@@ -151,11 +152,39 @@ public class Player extends Character {
         }
     }
 
-    public void damage(int amount) {
-        if (damageCooldown <= 0) {
-            lives -= amount;
-            damageCooldown = 1.0f; // 1 second invincibility
+    // Weapon pickup
+    public void checkWeaponPickup(MazeMap mazeMap){
+        // Weapon pickup
+        int vX = (int)((getX() + 8) / 16);
+        int vY = (int)((getY() + 8) / 16);
+
+        if(mazeMap.getType(vX, vY) == MazeMap.GUN){
+            hasWeapon = true;
+            mazeMap.updateTile(vX, vY, MazeMap.FLOOR);
         }
+    }
+
+    // Player shooting
+    public Bullet tryShoot(){
+        if(!hasWeapon) return null;
+        int dx = 0;
+        int dy = 0;
+
+        if(inputManager.isJustPressed(GameAction.SHOOT_RIGHT)) dx = 150;
+        if(inputManager.isJustPressed(GameAction.SHOOT_LEFT)) dx = -150;
+        if(inputManager.isJustPressed(GameAction.SHOOT_UP)) dy = 150;
+        if(inputManager.isJustPressed(GameAction.SHOOT_DOWN)) dy = -150;
+
+        if(dx == 0 && dy == 0) return null;
+
+        Bullet b = new Bullet();
+        b.x = getX() + 8;
+        b.y = getY() + 8;
+        b.dx = dx;
+        b.dy = dy;
+        b.hitFromPlayer = true;
+
+        return b;
     }
 
     private boolean checkCollision(float x, float y, MazeMap map) {

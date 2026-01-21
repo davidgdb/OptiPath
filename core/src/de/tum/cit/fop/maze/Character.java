@@ -11,6 +11,8 @@ public class Character {
     protected TextureRegion texture;
     protected float speed = 100f;
     protected Sprite sprite;
+    protected int lives;
+    protected float damageCooldown = 0f;
 
     public Character(float startX, float startY, TextureRegion texture) {
         this.position = new Vector2(startX, startY);
@@ -21,8 +23,22 @@ public class Character {
     }
 
     public void update(float delta) {
+        if(damageCooldown > 0f)
+            damageCooldown -= delta;
+
         //sync the hitbox
         boundingBox.setPosition(position.x + 2, position.y + 2);
+    }
+
+    public void damage(int amount) {
+        if (damageCooldown <= 0) {
+            lives -= amount;
+            damageCooldown = 1.0f; // 1 second invincibility
+        }
+    }
+
+    public boolean isDead(){
+        return lives <= 0;
     }
 
     public float getX() { return position.x; }
