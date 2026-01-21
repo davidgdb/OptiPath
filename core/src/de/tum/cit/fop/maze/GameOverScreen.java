@@ -10,7 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
 public class GameOverScreen implements Screen {
     private final MazeRunnerGame game;
@@ -18,7 +18,7 @@ public class GameOverScreen implements Screen {
 
     public GameOverScreen(MazeRunnerGame game, boolean victory) {
         this.game = game;
-        this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
+        this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
         // Input processor is set in show()
 
         Table table = new Table();

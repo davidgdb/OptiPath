@@ -8,11 +8,10 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,13 +29,13 @@ public class SettingsScreen implements Screen {
     public SettingsScreen(MazeRunnerGame game, Screen previousScreen) {
         this.game = game;
         this.previousScreen = previousScreen;
-        this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
+        this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
         
         Table mainTable = new Table();
         mainTable.setFillParent(true);
         
         Label title = new Label("CONTROLS", game.getSkin(), "title");
-        mainTable.add(title).colspan(3).padTop(75).padBottom(200).row();
+        mainTable.add(title).colspan(3).padTop(20).padBottom(150).row();
 
         // Define groups
         List<GameAction> movementActions = new ArrayList<>();
@@ -68,10 +67,9 @@ public class SettingsScreen implements Screen {
         populateColumn(middleCol, systemActions);
         populateColumn(rightCol, shootingActions);
 
-        // Add columns to main table
-        mainTable.add(leftCol).top().fill().padRight(50);
-        mainTable.add(middleCol).top().fill().padLeft(50).padRight(50);
-        mainTable.add(rightCol).top().fill();
+        mainTable.add(leftCol).top().padRight(15);
+        mainTable.add(middleCol).top().padLeft(15).padRight(15);
+        mainTable.add(rightCol).top().padLeft(15);
         mainTable.row();
 
         TextButton backBtn = new TextButton("Back", game.getSkin());
@@ -81,17 +79,20 @@ public class SettingsScreen implements Screen {
                 game.setScreen(previousScreen);
             }
         });
-        mainTable.add(backBtn).colspan(3).width(200).padBottom(25).padTop(225);
+        mainTable.add(backBtn).colspan(3).width(200).padTop(30).padBottom(20);
 
         stage.addActor(mainTable);
     }
 
     private void populateColumn(Table table, List<GameAction> actions) {
         for (GameAction action : actions) {
-            table.add(new Label(action.name(), game.getSkin())).left().padRight(20);
+            Label label = new Label(action.name(), game.getSkin());
+            label.setFontScale(0.8f);
+            table.add(label).left().padRight(10);
             
             String keyName = Input.Keys.toString(game.getInputManager().getKeyForAction(action));
             final TextButton keyBtn = new TextButton(keyName, game.getSkin());
+            keyBtn.getLabel().setFontScale(0.8f);
             
             keyBtn.addListener(new ChangeListener() {
                 @Override
@@ -115,7 +116,7 @@ public class SettingsScreen implements Screen {
                 }
             });
             
-            table.add(keyBtn).width(150).padBottom(10).row();
+            table.add(keyBtn).width(120).height(50).padBottom(10).row();
         }
     }
 

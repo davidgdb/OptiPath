@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
 public class LeaderboardScreen implements Screen {
     private final MazeRunnerGame game;
@@ -17,7 +17,7 @@ public class LeaderboardScreen implements Screen {
 
     public LeaderboardScreen(MazeRunnerGame game) {
         this.game = game;
-        this.stage = new Stage(new ScreenViewport(), game.getSpriteBatch());
+        this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
 
         Table table = new Table();
         table.setFillParent(true);
