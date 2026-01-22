@@ -35,6 +35,8 @@ public class GameScreen implements Screen {
     private Texture spikesTexture;
     private Texture turretTexture;
     private Texture gunTexture;
+    private TextureRegion fullHeart, emptyHeart;
+    private Texture objectsTexture; // To load objects.png
 
     private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, turretBulletRegion, playerBulletRegion, gunRegion;
     private Player player;
@@ -47,27 +49,25 @@ public class GameScreen implements Screen {
         this.game = game;
         this.mapPath = mapPath;
         this.mazeMap = new MazeMap(mapPath);
-        // Pass the shared SpriteBatch to HUD
-        this.hud = new HUD(game.getSpriteBatch(), game.getSkin());
         this.enemies = new ArrayList<>();
 
         font = new BitmapFont();
         font.getData().setScale(0.65f);
-        font.setColor(Color.WHITE); // stuck trap text
+        font.setColor(Color.WHITE);
 
         camera = new OrthographicCamera();
-        // Use ExtendViewport to handle resizing gracefully
         viewport = new ExtendViewport(1280, 720, camera);
         camera.zoom = 0.5f;
 
+        // IMPORTANT: Load textures BEFORE creating the HUD
         loadAssetTextures();
 
+        // Now pass the regions we just loaded into the HUD
+        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart);
+
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        
         Vector2 spawn = mazeMap.getEntryPoint();
         player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager());
-
-        // Play spawn sound safely4        player.playSoundEffect("spawn-sound.mp3");
 
         spawnEnemies();
     }
@@ -76,7 +76,7 @@ public class GameScreen implements Screen {
         this.game = game;
         this.mapPath = state.getLevelPath();
         this.mazeMap = new MazeMap(state.getLevelPath());
-        this.hud = new HUD(game.getSpriteBatch(), game.getSkin());
+        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart);
         this.enemies = new ArrayList<>();
 
         camera = new OrthographicCamera();
@@ -118,6 +118,7 @@ public class GameScreen implements Screen {
         spikesTexture = new Texture(Gdx.files.internal("spikes.png"));
         turretTexture = new Texture(Gdx.files.internal("turret.png"));
         gunTexture = new Texture(Gdx.files.internal("gun.png"));
+        objectsTexture = new Texture(Gdx.files.internal("objects.png"));
 
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
@@ -134,6 +135,8 @@ public class GameScreen implements Screen {
         turretBulletRegion = new TextureRegion(tileset, 16, 16, 16, 16);
         playerBulletRegion = new TextureRegion(tileset, 48, 16, 16, 16);
         gunRegion = new TextureRegion(gunTexture);
+        fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
+        emptyHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
     }
 
     private void spawnEnemies() {

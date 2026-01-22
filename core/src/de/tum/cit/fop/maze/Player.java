@@ -23,40 +23,48 @@ public class Player extends Character {
     private final float CYCLE_MAX = 5.0f; // The total length of one full loop
     public float trapHeight = 0f;
     public boolean trapsLethal = false;
+    private boolean initialWarningDone = false;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
-        this.lives = 100;
+        this.lives = 3;
         this.speed = 120f;
         this.inputManager = inputManager;
     }
 
     public void update(float delta, MazeMap map) {
-        // 1. Advance the timer
         trapCycleTimer += delta;
-        if (trapCycleTimer >= CYCLE_MAX) trapCycleTimer = 0f;
 
-        // 2. Define the smooth rising rhythm
-        if (trapCycleTimer < 0.3f) {          // First Quick Pop
-            trapHeight = trapCycleTimer / 0.3f;
+        if (!initialWarningDone) {
+            // --- ONE-TIME INITIAL WARNING WITH SMOOTH FALLS ---
+            if (trapCycleTimer < 0.3f) {          // 1st Rise (0.3s)
+                trapHeight = trapCycleTimer / 0.3f;
+            } else if (trapCycleTimer < 0.6f) {   // 1st Fall (0.3s)
+                trapHeight = Math.max(0f, 1.0f - ((trapCycleTimer - 0.3f) / 0.3f));
+            } else if (trapCycleTimer < 0.9f) {   // 2nd Rise (0.3s)
+                trapHeight = (trapCycleTimer - 0.6f) / 0.3f;
+            } else if (trapCycleTimer < 1.2f) {   // 2nd Fall (0.3s)
+                trapHeight = Math.max(0f, 1.0f - ((trapCycleTimer - 0.9f) / 0.3f));
+            } else {
+                initialWarningDone = true;
+                trapCycleTimer = 2.0f; // Jump straight to the lethal start time
+            }
             trapsLethal = false;
-        } else if (trapCycleTimer < 0.6f) {   // Short Pause
-            trapHeight = 0f;
-            trapsLethal = false;
-        } else if (trapCycleTimer < 0.9f) {   // Second Quick Pop
-            trapHeight = (trapCycleTimer - 0.6f) / 0.3f;
-            trapsLethal = false;
-        } else if (trapCycleTimer < 2.0f) {   // Long Anticipation Pause
-            trapHeight = 0f;
-            trapsLethal = false;
-        } else if (trapCycleTimer < 4.0f) {   // THE MAIN LETHAL POP
-            // Rises quickly in 0.2s, then stays at 1.0 (full height)
-            float riseProgress = trapCycleTimer - 2.0f;
-            trapHeight = Math.min(1.0f, riseProgress / 0.2f);
-            trapsLethal = true;
-        } else {                              // Reset/Downtime
-            trapHeight = 0f;
-            trapsLethal = false;
+        } else {
+            // --- REPEATING LETHAL CYCLE WITH SMOOTH FALL ---
+            if (trapCycleTimer >= CYCLE_MAX) trapCycleTimer = 2.0f;
+
+            if (trapCycleTimer < 4.0f) {   // THE MAIN LETHAL POP
+                float riseProgress = trapCycleTimer - 2.0f;
+                // Rises in 0.2s, then stays at 1.0 until 4.0s
+                trapHeight = Math.min(1.0f, riseProgress / 0.2f);
+                trapsLethal = true;
+            } else {                      // SMOOTH DESCENT
+                // Starts falling at 4.0s, finishes by 4.2s
+                float fallProgress = trapCycleTimer - 4.0f;
+                trapHeight = Math.max(0f, 1.0f - (fallProgress / 0.2f));
+                trapsLethal = false;
+            }
         }
 
         spikeTimer += delta;
