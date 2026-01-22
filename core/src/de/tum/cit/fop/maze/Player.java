@@ -24,6 +24,8 @@ public class Player extends Character {
     public float trapHeight = 0f;
     public boolean trapsLethal = false;
     private boolean initialWarningDone = false;
+    private float speedBoostTimer = 0f;
+    private final float MAX_BOOST_TIME = 5.0f;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
@@ -138,6 +140,10 @@ public class Player extends Character {
             }
         }
 
+        if (speedBoostTimer > 0) {
+            speedBoostTimer -= delta;
+        }
+
         handleInteractions(delta, map);
         super.update(delta, map);
 
@@ -189,6 +195,10 @@ public class Player extends Character {
             speed = 120f;
         }
 
+        if (speedBoostTimer > 0) {
+            speed *= 1.8f; // Boost the current speed (works on floor or slow traps)
+        }
+
         if(type == MazeMap.STUCK && !stuckActive && !stuckCooldown){
             stuckActive = true;
             stuckTimer = 0f;
@@ -199,6 +209,11 @@ public class Player extends Character {
                 map.updateTile(tileX, tileY, MazeMap.FLOOR);
                 playSoundEffect("life-pickup.mp3");
             }
+        }
+        if (type == MazeMap.SPEED) {
+            speedBoostTimer = MAX_BOOST_TIME;
+            map.updateTile(tileX, tileY, MazeMap.FLOOR);
+            playSoundEffect("speed-pickup.mp3");
         }
     }
 
@@ -291,4 +306,5 @@ public class Player extends Character {
     public boolean isStuckActive() { return stuckActive; }
 
     public Vector2 getPosition() { return position.cpy(); }
+    public float getSpeedBoostTimer() { return speedBoostTimer; }
 }

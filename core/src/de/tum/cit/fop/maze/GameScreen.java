@@ -35,7 +35,7 @@ public class GameScreen implements Screen {
     private Texture spikesTexture;
     private Texture turretTexture;
     private Texture gunTexture;
-    private TextureRegion fullHeart, emptyHeart, collectableHeart;
+    private TextureRegion fullHeart, emptyHeart, collectableHeart, speedBoost;
     private Texture objectsTexture; // To load objects.png
 
     private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, turretBulletRegion, playerBulletRegion, gunRegion;
@@ -63,7 +63,7 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         // Now pass the regions we just loaded into the HUD
-        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart);
+        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost);
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         Vector2 spawn = mazeMap.getEntryPoint();
@@ -76,7 +76,7 @@ public class GameScreen implements Screen {
         this.game = game;
         this.mapPath = state.getLevelPath();
         this.mazeMap = new MazeMap(state.getLevelPath());
-        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart);
+        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost);
         this.enemies = new ArrayList<>();
 
         camera = new OrthographicCamera();
@@ -138,6 +138,7 @@ public class GameScreen implements Screen {
         fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
         emptyHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
         collectableHeart = new TextureRegion(objectsTexture, 0, 48, 16, 16);
+        speedBoost = new TextureRegion(objectsTexture, 392, 42, 16, 16);
     }
 
     private void spawnEnemies() {
@@ -368,6 +369,7 @@ public class GameScreen implements Screen {
                 else if(type == MazeMap.TURRET) game.getSpriteBatch().draw(turretRegion, x * tileSize, y * tileSize, tileSize, tileSize);
                 else if(type == MazeMap.GUN) game.getSpriteBatch().draw(gunRegion, x * tileSize, y * tileSize, tileSize,  tileSize);
                 else if (type == MazeMap.LIFE_ITEM) game.getSpriteBatch().draw(collectableHeart, x * tileSize, y * tileSize, tileSize, tileSize);
+                else if (type == MazeMap.SPEED) game.getSpriteBatch().draw(speedBoost, x * tileSize, y * tileSize, tileSize, tileSize);
             }
         }
         // draw bullets
@@ -384,6 +386,14 @@ public class GameScreen implements Screen {
 
         // draw player
         player.sprite.draw(game.getSpriteBatch());
+
+        if (player.getSpeedBoostTimer() > 0) {
+            String timerText = String.format("%.1fs", player.getSpeedBoostTimer());
+            font.setColor(Color.YELLOW);
+            // Draws the text 45 pixels above the player's current position
+            font.draw(game.getSpriteBatch(), timerText, player.getX(), player.getY() + 45);
+            font.setColor(Color.WHITE); // Reset for other text like "Blocked"
+        }
 
         if(player.isStuckActive())
             font.draw(game.getSpriteBatch(), "Blocked for " + String.format("%.2f", player.getStuckTimeRemaining()) + " seconds!", player.getX(), player.getY() + 35);

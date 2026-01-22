@@ -14,12 +14,14 @@ public class HUD {
     public Stage stage;
     private Label keyLabel;
     private Table heartTable;
-    private TextureRegion fullHeart, emptyHeart;
+    private TextureRegion fullHeart, emptyHeart, speedBoostRegion;
     private final int MAX_LIVES = 3;
+    private Table powerupTable;
 
-    public HUD(SpriteBatch batch, Skin skin, TextureRegion full, TextureRegion empty) {
+    public HUD(SpriteBatch batch, Skin skin, TextureRegion full, TextureRegion empty, TextureRegion speedBoost) {
         this.fullHeart = full;
         this.emptyHeart = empty;
+        this.speedBoostRegion = speedBoost;
 
         stage = new Stage(new ScreenViewport(), batch);
         Table mainTable = new Table();
@@ -28,11 +30,15 @@ public class HUD {
 
         heartTable = new Table(); // This holds the heart images
         keyLabel = new Label("Key: Missing", new Label.LabelStyle(skin.getFont("font"), Color.WHITE));
+        powerupTable = new Table();
 
         // CRITICAL: Add the heartTable to the mainTable so it renders
-        mainTable.add(heartTable).pad(10).left();
-        mainTable.add(keyLabel).expandX().pad(10).right();
+        mainTable.add(heartTable).pad(10).left(); // Add hearts first
+        mainTable.row(); // THIS LINE moves the next item to the next row
+        mainTable.add(powerupTable).padLeft(10).left(); // Power-ups appear under hearts
 
+        // Expand the key to the right across both rows
+        mainTable.add(keyLabel).expandX().right().pad(10).top();
         stage.addActor(mainTable);
     }
 
@@ -55,6 +61,19 @@ public class HUD {
             }
 
             heartTable.add(heartImg).size(32, 32).padRight(5);
+        }
+
+        powerupTable.clearChildren();
+
+        if (player.getSpeedBoostTimer() > 0) {
+            // Use speedBoostRegion here to match the variable at the top
+            Image thunderImg = new Image(speedBoostRegion);
+            thunderImg.setColor(Color.YELLOW);
+
+            float ratio = player.getSpeedBoostTimer() / 5.0f;
+            thunderImg.setScaleY(ratio);
+
+            powerupTable.add(thunderImg).size(32, 32);
         }
     }
 
