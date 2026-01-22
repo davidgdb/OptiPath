@@ -3,6 +3,8 @@ package de.tum.cit.fop.maze;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.graphics.Color;
@@ -26,15 +28,25 @@ public class Player extends Character {
     private boolean initialWarningDone = false;
     private float speedBoostTimer = 0f;
     private final float MAX_BOOST_TIME = 5.0f;
+    private float animationTimer = 0f;
+    public boolean isMoving = false;
+
+    private Animation<TextureRegion> walkUp;
+    private Animation<TextureRegion> walkDown;
+    private Animation<TextureRegion> walkLeft;
+    private Animation<TextureRegion> walkRight;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
         this.lives = 3;
         this.speed = 120f;
         this.inputManager = inputManager;
+
+        loadAnimations();
     }
 
     public void update(float delta, MazeMap map) {
+        isMoving = false;
         trapCycleTimer += delta;
 
         if (!initialWarningDone) {
@@ -101,11 +113,40 @@ public class Player extends Character {
             float newX = position.x;
             float newY = position.y;
 
-            if (inputManager.isPressed(GameAction.MOVE_LEFT)) newX -= moveAmount;
-            if (inputManager.isPressed(GameAction.MOVE_RIGHT)) newX += moveAmount;
+            if (inputManager.isPressed(GameAction.MOVE_LEFT)) {
+                newX -= moveAmount;
+                direction = Direction.LEFT;
+                isMoving = true;
+            }
+            if (inputManager.isPressed(GameAction.MOVE_RIGHT)) {
+                newX += moveAmount;
+                direction = Direction.RIGHT;
+                isMoving = true;
+            }
+            if (inputManager.isPressed(GameAction.MOVE_DOWN)) {
+                newY -= moveAmount;
+                direction = Direction.DOWN;
+                isMoving = true;
+            }
+            if (inputManager.isPressed(GameAction.MOVE_UP)) {
+                newY += moveAmount;
+                direction = Direction.UP;
+                isMoving = true;
+            }
 
-            if (inputManager.isPressed(GameAction.MOVE_DOWN)) newY -= moveAmount;
-            if (inputManager.isPressed(GameAction.MOVE_UP)) newY += moveAmount;
+            if(isMoving)
+                animationTimer += delta;
+            else
+                animationTimer = 0f;
+
+            TextureRegion frame = switch (direction){
+                case UP -> walkUp.getKeyFrame(animationTimer,  true);
+                case DOWN -> walkDown.getKeyFrame(animationTimer,  true);
+                case LEFT -> walkLeft.getKeyFrame(animationTimer,  true);
+                case RIGHT -> walkRight.getKeyFrame(animationTimer,  true);
+            };
+
+            sprite.setRegion(frame);
 
             float frictionFactor = 0.6f; // 60% speed when rubbing against walls
 
@@ -219,7 +260,6 @@ public class Player extends Character {
 
     // Weapon pickup
     public void checkWeaponPickup(MazeMap mazeMap){
-        // Weapon pickup
         int vX = (int)((getX() + 8) / 16);
         int vY = (int)((getY() + 8) / 16);
 
@@ -230,8 +270,8 @@ public class Player extends Character {
     }
 
     // Player shooting
-    public Bullet tryShoot(){
-        if(!hasWeapon) return null;
+    public void shoot(BulletManager bulletManager){
+        if(!hasWeapon) return;
         int dx = 0;
         int dy = 0;
 
@@ -240,16 +280,9 @@ public class Player extends Character {
         if(inputManager.isJustPressed(GameAction.SHOOT_UP)) dy = 150;
         if(inputManager.isJustPressed(GameAction.SHOOT_DOWN)) dy = -150;
 
-        if(dx == 0 && dy == 0) return null;
+        if(dx == 0 && dy == 0) return;
 
-        Bullet b = new Bullet();
-        b.x = getX() + 8;
-        b.y = getY() + 8;
-        b.dx = dx;
-        b.dy = dy;
-        b.hitFromPlayer = true;
-
-        return b;
+        bulletManager.add(new Bullet(getX() + 8, getY() + 8, dx, dy,true));
     }
 
     private boolean checkCollision(float x, float y, MazeMap map) {
@@ -294,6 +327,27 @@ public class Player extends Character {
         } else {
             Gdx.app.error("Player", "Sound file not found: " + filePath);
         }
+    }
+
+    private void loadAnimations(){
+        Texture playerSprite = new Texture(Gdx.files.internal("character.png"));
+        TextureRegion[][] split = TextureRegion.split(playerSprite, 16, 32);
+        TextureRegion[] walkDownFrames = new TextureRegion[4];
+        TextureRegion[] walkUpFrames = new TextureRegion[4];
+        TextureRegion[] walkLeftFrames = new TextureRegion[4];
+        TextureRegion[] walkRightFrames = new TextureRegion[4];
+
+        for(int i = 0; i < 4; i++) {
+            walkDownFrames[i] = split[0][i];
+            walkRightFrames[i] = split[1][i];
+            walkUpFrames[i] = split[2][i];
+            walkLeftFrames[i] = split[3][i];
+        }
+
+        walkDown = new Animation<>(0.15f, walkDownFrames);
+        walkUp = new Animation<>(0.15f, walkUpFrames);
+        walkLeft = new Animation<>(0.15f, walkLeftFrames);
+        walkRight = new Animation<>(0.15f, walkRightFrames);
     }
 
     public int getLives() { return lives; }

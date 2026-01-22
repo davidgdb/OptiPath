@@ -18,10 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GameScreen implements Screen {
-    private ArrayList<Bullet> bullets =  new ArrayList<>();
 
     private static final float COMPASS_RADIUS = 30f;
-    private float shootTimer = 0f;
 
     private final MazeRunnerGame game;
     private final OrthographicCamera camera;
@@ -29,7 +27,8 @@ public class GameScreen implements Screen {
 
     private final MazeMap mazeMap;
     private final HUD hud;
-    private Texture tileset;
+    private BulletManager bulletManager;
+    public Texture tileset;
     private Texture mobsTexture;
     private Texture arrowTexture;
     private Texture spikesTexture;
@@ -38,12 +37,13 @@ public class GameScreen implements Screen {
     private TextureRegion fullHeart, emptyHeart, collectableHeart, speedBoost;
     private Texture objectsTexture; // To load objects.png
 
-    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, turretBulletRegion, playerBulletRegion, gunRegion;
+    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, gunRegion;
     private Player player;
     private List<Enemy> enemies;
     private String mapPath;
     private BitmapFont font;
-    private Sprite sprite;
+
+    private ArrayList<Turret> turrets = new ArrayList<>();
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
@@ -65,11 +65,14 @@ public class GameScreen implements Screen {
         // Now pass the regions we just loaded into the HUD
         this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost);
 
+        bulletManager = new BulletManager(this);
+
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         Vector2 spawn = mazeMap.getEntryPoint();
         player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager());
 
         spawnEnemies();
+        spawnTurrets();
     }
 
     public GameScreen(MazeRunnerGame game, GameState state) {
@@ -132,8 +135,6 @@ public class GameScreen implements Screen {
         slowRegion = new TextureRegion(tileset, 80, 16, 16, 16);
         stuckRegion = new TextureRegion(tileset, 48, 0, 16, 16);
         turretRegion = new TextureRegion(turretTexture);
-        turretBulletRegion = new TextureRegion(tileset, 16, 16, 16, 16);
-        playerBulletRegion = new TextureRegion(tileset, 48, 16, 16, 16);
         gunRegion = new TextureRegion(gunTexture);
         fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
         emptyHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
@@ -154,6 +155,16 @@ public class GameScreen implements Screen {
                 if(mazeMap.getType(x, y) == MazeMap.SUICIDER){
                     enemies.add(new SuiciderEnemy(x * 16, y * 16, suiciderRegion));
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
+                }
+            }
+        }
+    }
+
+    private void spawnTurrets() {
+        for(int x = 0; x < mazeMap.getWidth(); x++){
+            for(int y = 0; y < mazeMap.getHeight(); y++){
+                if (mazeMap.getType(x, y) == MazeMap.TURRET) {
+                    turrets.add(new Turret(x, y));
                 }
             }
         }
@@ -201,6 +212,12 @@ public class GameScreen implements Screen {
         }
 
         player.update(delta, mazeMap);
+        player.shoot(bulletManager);
+
+        for(Turret t : turrets)
+            t.update(delta, bulletManager);
+
+        bulletManager.update(delta, mazeMap, player, (ArrayList<Enemy>) enemies);
 
         //update enemies
         for(int i = enemies.size() - 1; i >= 0; i--) {
@@ -248,71 +265,6 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
 
         ScreenUtils.clear(0, 0, 0, 1);
-
-        // Turret bullets
-        shootTimer -= delta;
-        if(shootTimer <= 0){
-            for(int x = 0; x < mazeMap.getWidth(); x++){
-                for(int y = 0; y < mazeMap.getHeight(); y++){
-                    if(mazeMap.getType(x, y) == MazeMap.TURRET){
-                        float tx = x * 16 + 8;
-                        float ty = y * 16 + 8;
-
-                        for(int i = 0; i < 4; i++){
-                            Bullet b = new Bullet();
-                            b.x = tx;
-                            b.y = ty;
-                            switch(i){
-                                case 0: b.dx = 100; b.dy = 0; break; //right
-                                case 1: b.dx = -100; b.dy = 0; break; //left
-                                case 2: b.dx = 0; b.dy = 100; break; //down
-                                case 3: b.dx = 0; b.dy = -100; break; //up
-                            }
-                            b.hitFromPlayer = false;
-                            bullets.add(b);
-                        }
-                    }
-                }
-            }
-            shootTimer = 2f;
-        }
-
-        // player bullets
-        Bullet bullet = player.tryShoot();
-        if(bullet != null){
-            bullets.add(bullet);
-        }
-
-        // update bullets
-        for(int i = bullets.size() - 1; i >= 0; i--){
-            Bullet b = bullets.get(i);
-            b.update(delta);
-            int tileX = (int) (b.x / 16);
-            int tileY = (int) (b.y / 16);
-            // wall hit by cannon
-            if(mazeMap.getType(tileX, tileY) == MazeMap.WALL){
-                bullets.remove(i);
-                continue;
-            }
-            // player hit by cannon
-            if(!b.hitFromPlayer && player.getBoundingBox().contains(b.x, b.y)){
-                player.damage(1, -1, -1);
-                bullets.remove(i);
-            }
-            // enemies hit by player
-            if(b.hitFromPlayer)
-                for(int j = enemies.size() - 1; j >= 0; j--){
-                    Enemy e = enemies.get(j);
-                    if(e.getBoundingBox().contains(b.x, b.y)){
-                        if(e.isDead())
-                            enemies.remove(j);
-                        else
-                            e.damage(1, -1, -1);
-                        bullets.remove(i);
-                        break;
-                    }
-                }
-        }
 
         game.getSpriteBatch().begin();
 
@@ -372,13 +324,6 @@ public class GameScreen implements Screen {
                 else if (type == MazeMap.SPEED) game.getSpriteBatch().draw(speedBoost, x * tileSize, y * tileSize, tileSize, tileSize);
             }
         }
-        // draw bullets
-        for(Bullet b : bullets){
-            if(!b.hitFromPlayer)
-                game.getSpriteBatch().draw(turretBulletRegion, b.x, b.y, 4, 4);
-            else
-                game.getSpriteBatch().draw(playerBulletRegion, b.x, b.y, 4, 4);
-        }
 
         // draw enemies
         for (Enemy enemy : enemies)
@@ -386,6 +331,9 @@ public class GameScreen implements Screen {
 
         // draw player
         player.sprite.draw(game.getSpriteBatch());
+
+        // draw bullets
+        bulletManager.render(game.getSpriteBatch());
 
         if (player.getSpeedBoostTimer() > 0) {
             String timerText = String.format("%.1fs", player.getSpeedBoostTimer());

@@ -1,9 +1,8 @@
 package de.tum.cit.fop.maze;
 
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import java.util.Random;
@@ -14,6 +13,7 @@ public class Enemy extends Character {
     private Random random;
     public EnemyState state;
     public Sprite sprite;
+    public Rectangle boundingBox;
 
     public Enemy(float x, float y, TextureRegion texture) {
         super(x, y, texture);
@@ -23,6 +23,7 @@ public class Enemy extends Character {
         this.state = EnemyState.PATROL;
         this.sprite = new Sprite(texture);
         this.sprite.setPosition(x, y);
+        boundingBox = new Rectangle(x, y, sprite.getWidth(), sprite.getHeight());
     }
 
     public void update(float delta, MazeMap map, Player player) {
@@ -41,6 +42,7 @@ public class Enemy extends Character {
         }
 
         sprite.setPosition(position.x, position.y);
+        boundingBox.setPosition(sprite.getX(), sprite.getY());
         super.update(delta, map);
     }
 
@@ -50,7 +52,7 @@ public class Enemy extends Character {
         // change direction every 3s
         if (moveTimer <= 0) {
             moveTimer = 3f;
-            direction = random.nextInt(5);
+            direction = random.nextInt(4) + 1;
         }
 
         float newX = position.x;
@@ -62,13 +64,12 @@ public class Enemy extends Character {
         if (direction == 3) newX -= moveAmount;
         if (direction == 4) newX += moveAmount;
 
-        // stop if hitting wall, bounce direction
-        if (!isWall(newX, newY, map)) {
+        if(!isWall(newX, newY, map)){
             position.x = newX;
             position.y = newY;
-        } else {
-            direction = random.nextInt(5);
         }
+        else
+            direction = random.nextInt(5);
     }
 
     public void patrol(float delta, MazeMap map) {
@@ -78,15 +79,14 @@ public class Enemy extends Character {
     public void chase(float delta, MazeMap map, Player player) {
         Vector2 direction = player.getPosition().cpy().sub(position).nor();
 
-        float newX = position.x + direction.x * speed * delta;
-        float newY = position.y + direction.y * speed * delta;
+        float moveX = direction.x * speed * delta;
+        float moveY = direction.y * speed * delta;
 
-        if(!isWall(newX, newY, map)) {
-            position.x = newX;
-            position.y = newY;
-        }
-        else
-            patrol(delta, map);
+        if(!isWall(position.x + moveX, position.y, map))
+            position.x += moveX;
+
+        if(!isWall(position.x, position.y + moveY, map))
+            position.y += moveY;
     }
 
     private boolean playerInRange(Player player, float radius) {
@@ -96,8 +96,18 @@ public class Enemy extends Character {
     }
 
     private boolean isWall(float x, float y, MazeMap map) {
-        int tileX = (int) Math.floor((x + 8) / 16);
-        int tileY = (int) Math.floor((y + 8) / 16);
-        return map.getType(tileX, tileY) == MazeMap.WALL;
+        float width = boundingBox.getWidth();
+        float height = boundingBox.getHeight();
+
+        int tileX1 = (int) (x / 16);
+        int tileY1 = (int) (y / 16);
+
+        int tileX2 = (int) ((x + width - 1) / 16);
+        int tileY2 = (int) ((y + height - 1) / 16);
+
+        return map.getType(tileX1, tileY1) == MazeMap.WALL ||
+                map.getType(tileX2, tileY2) == MazeMap.WALL ||
+                map.getType(tileX1, tileY2) == MazeMap.WALL ||
+                map.getType(tileX2, tileY1) == MazeMap.WALL;
     }
 }

@@ -14,6 +14,7 @@ public class Character {
     protected int lives;
     protected float damageCooldown = 0f;
     protected Vector2 knockbackVelocity = new Vector2(0, 0);
+    protected Direction direction = Direction.DOWN;
 
     public Character(float startX, float startY, TextureRegion texture) {
         this.position = new Vector2(startX, startY);
