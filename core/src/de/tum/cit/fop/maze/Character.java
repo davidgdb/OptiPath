@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
@@ -15,6 +16,13 @@ public class Character {
     protected float damageCooldown = 0f;
     protected Vector2 knockbackVelocity = new Vector2(0, 0);
     protected Direction direction = Direction.DOWN;
+    protected float animationTimer = 0f;
+    protected boolean isMoving = false;
+
+    protected Animation<TextureRegion> walkUp;
+    protected Animation<TextureRegion> walkDown;
+    protected Animation<TextureRegion> walkLeft;
+    protected Animation<TextureRegion> walkRight;
 
     public Character(float startX, float startY, TextureRegion texture) {
         this.position = new Vector2(startX, startY);

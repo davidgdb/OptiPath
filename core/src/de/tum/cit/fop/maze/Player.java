@@ -28,19 +28,14 @@ public class Player extends Character {
     private boolean initialWarningDone = false;
     private float speedBoostTimer = 0f;
     private final float MAX_BOOST_TIME = 5.0f;
-    private float animationTimer = 0f;
-    public boolean isMoving = false;
-
-    private Animation<TextureRegion> walkUp;
-    private Animation<TextureRegion> walkDown;
-    private Animation<TextureRegion> walkLeft;
-    private Animation<TextureRegion> walkRight;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
         this.lives = 3;
         this.speed = 120f;
         this.inputManager = inputManager;
+        this.animationTimer = 0f;
+        this.isMoving = false;
 
         loadAnimations();
     }

@@ -1,5 +1,8 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
@@ -14,6 +17,7 @@ public class Enemy extends Character {
     public EnemyState state;
     public Sprite sprite;
     public Rectangle boundingBox;
+    private Direction currentDirection;
 
     public Enemy(float x, float y, TextureRegion texture) {
         super(x, y, texture);
@@ -24,9 +28,16 @@ public class Enemy extends Character {
         this.sprite = new Sprite(texture);
         this.sprite.setPosition(x, y);
         boundingBox = new Rectangle(x, y, sprite.getWidth(), sprite.getHeight());
+        this.animationTimer = 0f;
+        this.isMoving = false;
+        this.currentDirection = Direction.DOWN;
+
+        loadAnimations();
     }
 
     public void update(float delta, MazeMap map, Player player) {
+        isMoving = false;
+
         if(playerInRange(player, 48f))
             state = EnemyState.CHASE;
         else
@@ -40,6 +51,20 @@ public class Enemy extends Character {
                 chase(delta, map, player);
                 break;
         }
+
+        if(isMoving)
+            animationTimer += delta;
+        else
+            animationTimer = 0f;
+
+        TextureRegion frame = switch (currentDirection){
+            case UP -> walkUp.getKeyFrame(animationTimer,  true);
+            case DOWN -> walkDown.getKeyFrame(animationTimer,  true);
+            case LEFT -> walkLeft.getKeyFrame(animationTimer,  true);
+            case RIGHT -> walkRight.getKeyFrame(animationTimer,  true);
+        };
+
+        sprite.setRegion(frame);
 
         sprite.setPosition(position.x, position.y);
         boundingBox.setPosition(sprite.getX(), sprite.getY());
@@ -59,10 +84,12 @@ public class Enemy extends Character {
         float newY = position.y;
         float moveAmount = speed * delta;
 
-        if (direction == 1) newY += moveAmount;
-        if (direction == 2) newY -= moveAmount;
-        if (direction == 3) newX -= moveAmount;
-        if (direction == 4) newX += moveAmount;
+        switch(direction){
+            case 1: newY += moveAmount; currentDirection = Direction.UP; isMoving = true;  break;
+            case 2: newY -= moveAmount; currentDirection = Direction.DOWN; isMoving = true; break;
+            case 3: newX -= moveAmount; currentDirection = Direction.LEFT; isMoving = true; break;
+            case 4: newX += moveAmount; currentDirection = Direction.RIGHT; isMoving = true; break;
+        }
 
         if(!isWall(newX, newY, map)){
             position.x = newX;
@@ -82,11 +109,28 @@ public class Enemy extends Character {
         float moveX = direction.x * speed * delta;
         float moveY = direction.y * speed * delta;
 
-        if(!isWall(position.x + moveX, position.y, map))
-            position.x += moveX;
+        if(Math.abs(moveX) > Math.abs(moveY)){
+            if(moveX > 0)
+                currentDirection = Direction.RIGHT;
+            else if(moveX < 0)
+                currentDirection = Direction.LEFT;
+        }
+        else{
+            if(moveY > 0)
+                currentDirection = Direction.UP;
+            else if(moveY < 0)
+                currentDirection = Direction.DOWN;
+        }
 
-        if(!isWall(position.x, position.y + moveY, map))
+        if(!isWall(position.x + moveX, position.y, map)) {
+            position.x += moveX;
+            isMoving = true;
+        }
+
+        if(!isWall(position.x, position.y + moveY, map)) {
             position.y += moveY;
+            isMoving = true;
+        }
     }
 
     private boolean playerInRange(Player player, float radius) {
@@ -109,5 +153,27 @@ public class Enemy extends Character {
                 map.getType(tileX2, tileY2) == MazeMap.WALL ||
                 map.getType(tileX1, tileY2) == MazeMap.WALL ||
                 map.getType(tileX2, tileY1) == MazeMap.WALL;
+    }
+
+    private void loadAnimations(){
+        Texture mobsSprite = new Texture(Gdx.files.internal("mobs.png"));
+        TextureRegion[][] split = TextureRegion.split(mobsSprite, 16, 16);
+        TextureRegion[] walkDownFrames = new TextureRegion[3];
+        TextureRegion[] walkUpFrames = new TextureRegion[3];
+        TextureRegion[] walkLeftFrames = new TextureRegion[3];
+        TextureRegion[] walkRightFrames = new TextureRegion[3];
+
+        for(int i = 0; i < 3; i++) {
+            walkDownFrames[i] = split[0][i];
+            walkLeftFrames[i] = split[1][i];
+            walkRightFrames[i] = split[2][i];
+            walkUpFrames[i] = split[3][i];
+
+        }
+
+        walkDown = new Animation<>(0.15f, walkDownFrames);
+        walkUp = new Animation<>(0.15f, walkUpFrames);
+        walkLeft = new Animation<>(0.15f, walkLeftFrames);
+        walkRight = new Animation<>(0.15f, walkRightFrames);
     }
 }
