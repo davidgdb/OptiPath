@@ -19,6 +19,10 @@ public class Player extends Character {
     private boolean stuckActive = false;
     private final InputManager inputManager;
     private Sound soundEffect;
+    private float trapCycleTimer = 0f;
+    private final float CYCLE_MAX = 5.0f; // The total length of one full loop
+    public float trapHeight = 0f;
+    public boolean trapsLethal = false;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
@@ -28,6 +32,33 @@ public class Player extends Character {
     }
 
     public void update(float delta, MazeMap map) {
+        // 1. Advance the timer
+        trapCycleTimer += delta;
+        if (trapCycleTimer >= CYCLE_MAX) trapCycleTimer = 0f;
+
+        // 2. Define the smooth rising rhythm
+        if (trapCycleTimer < 0.3f) {          // First Quick Pop
+            trapHeight = trapCycleTimer / 0.3f;
+            trapsLethal = false;
+        } else if (trapCycleTimer < 0.6f) {   // Short Pause
+            trapHeight = 0f;
+            trapsLethal = false;
+        } else if (trapCycleTimer < 0.9f) {   // Second Quick Pop
+            trapHeight = (trapCycleTimer - 0.6f) / 0.3f;
+            trapsLethal = false;
+        } else if (trapCycleTimer < 2.0f) {   // Long Anticipation Pause
+            trapHeight = 0f;
+            trapsLethal = false;
+        } else if (trapCycleTimer < 4.0f) {   // THE MAIN LETHAL POP
+            // Rises quickly in 0.2s, then stays at 1.0 (full height)
+            float riseProgress = trapCycleTimer - 2.0f;
+            trapHeight = Math.min(1.0f, riseProgress / 0.2f);
+            trapsLethal = true;
+        } else {                              // Reset/Downtime
+            trapHeight = 0f;
+            trapsLethal = false;
+        }
+
         spikeTimer += delta;
         if (spikeTimer >= 1.5f) {
             spikesActive = !spikesActive;
@@ -130,23 +161,17 @@ public class Player extends Character {
         }
 
         // 1. Determine if we are on a trap
-        if (type == MazeMap.FIRE || (type == MazeMap.SPIKES && spikesActive)) {
-            // We create a "source" point that is slightly AHEAD of the player
-            // This forces the knockback math to push the player BACKWARDS
+        if ((type == MazeMap.FIRE || type == MazeMap.SPIKES) && trapsLethal) {
             float pushSourceX = position.x;
             float pushSourceY = position.y;
 
             if (inputManager.isPressed(GameAction.MOVE_RIGHT)) pushSourceX += 10;
             else if (inputManager.isPressed(GameAction.MOVE_LEFT)) pushSourceX -= 10;
-
             if (inputManager.isPressed(GameAction.MOVE_UP)) pushSourceY += 10;
             else if (inputManager.isPressed(GameAction.MOVE_DOWN)) pushSourceY -= 10;
 
-            // Call damage with these "ahead" coordinates to trigger the backward push
             damage(1, pushSourceX, pushSourceY);
-
-            String sound = (type == MazeMap.FIRE) ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3";
-            playSoundEffect(sound);
+            playSoundEffect(type == MazeMap.FIRE ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3");
         }
 
         // 2. Handle the slow trap separately (keep this logic)

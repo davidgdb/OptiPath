@@ -337,9 +337,28 @@ public class GameScreen implements Screen {
                     else if(mazeMap.getType(x, y - 1) != MazeMap.WALL) rotation = 90f;
                     game.getSpriteBatch().draw(exitRegion, x * tileSize, y * tileSize, tileSize / 2f, tileSize / 2f, tileSize, tileSize, 1f, 1f, rotation);
                 }
-                else if (type == MazeMap.FIRE) game.getSpriteBatch().draw(fireRegion, x * tileSize, y * tileSize);
-                else if (type == MazeMap.KEY) game.getSpriteBatch().draw(keyRegion, x * tileSize, y * tileSize);
-                else if(type == MazeMap.SPIKES && player.spikesActive) game.getSpriteBatch().draw(spikesRegion, x * tileSize, y * tileSize, tileSize, tileSize);
+                else if (type == MazeMap.FIRE || type == MazeMap.SPIKES) {
+                    // Choose which texture to use
+                    TextureRegion region = (type == MazeMap.FIRE) ? fireRegion : spikesRegion;
+
+                    // Get the current height percentage (0.0 to 1.0) from the player
+                    float h = player.trapHeight;
+
+                    if (h > 0) {
+                        // We draw a "squashed" version of the sprite.
+                        // As 'h' increases, the sprite grows taller from the bottom up.
+                        game.getSpriteBatch().draw(
+                                region,
+                                x * tileSize,               // X position
+                                y * tileSize,               // Y position (stays on the floor)
+                                tileSize,                   // Width (stays constant)
+                                tileSize * h                // Height (scales based on trapHeight)
+                        );
+                    }
+                }
+                else if (type == MazeMap.KEY) {
+                    game.getSpriteBatch().draw(keyRegion, x * tileSize, y * tileSize);
+                }
                 else if(type == MazeMap.SLOW) game.getSpriteBatch().draw(slowRegion, x * tileSize, y * tileSize);
                 else if(type == MazeMap.STUCK) game.getSpriteBatch().draw(stuckRegion, x * tileSize, y * tileSize);
                 else if(type == MazeMap.TURRET) game.getSpriteBatch().draw(turretRegion, x * tileSize, y * tileSize, tileSize, tileSize);
