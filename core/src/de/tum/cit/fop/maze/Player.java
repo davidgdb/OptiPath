@@ -100,7 +100,7 @@ public class Player extends Character {
         }
 
         handleInteractions(delta, map);
-        super.update(delta);
+        super.update(delta, map);
 
         sprite.setPosition(position.x, position.y);
 
@@ -129,21 +129,31 @@ public class Player extends Character {
             playSoundEffect("key-collection-sound.mp3");
         }
 
-        if (type == MazeMap.FIRE) {
-            damage(1);
-            playSoundEffect("trap-encounter-sound.mp3");
+        // 1. Determine if we are on a trap
+        if (type == MazeMap.FIRE || (type == MazeMap.SPIKES && spikesActive)) {
+            // We create a "source" point that is slightly AHEAD of the player
+            // This forces the knockback math to push the player BACKWARDS
+            float pushSourceX = position.x;
+            float pushSourceY = position.y;
+
+            if (inputManager.isPressed(GameAction.MOVE_RIGHT)) pushSourceX += 10;
+            else if (inputManager.isPressed(GameAction.MOVE_LEFT)) pushSourceX -= 10;
+
+            if (inputManager.isPressed(GameAction.MOVE_UP)) pushSourceY += 10;
+            else if (inputManager.isPressed(GameAction.MOVE_DOWN)) pushSourceY -= 10;
+
+            // Call damage with these "ahead" coordinates to trigger the backward push
+            damage(1, pushSourceX, pushSourceY);
+
+            String sound = (type == MazeMap.FIRE) ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3";
+            playSoundEffect(sound);
         }
 
-        if(type == MazeMap.SLOW){
+        // 2. Handle the slow trap separately (keep this logic)
+        if (type == MazeMap.SLOW) {
             speed = 45f;
-        }
-        else{
+        } else {
             speed = 120f;
-        }
-
-        if(type == MazeMap.SPIKES && spikesActive){
-            damage(1);
-            playSoundEffect("spike-trap-sound.mp3");
         }
 
         if(type == MazeMap.STUCK && !stuckActive && !stuckCooldown){

@@ -41,7 +41,7 @@ public class Enemy extends Character {
         }
 
         sprite.setPosition(position.x, position.y);
-        super.update(delta);
+        super.update(delta, map);
     }
 
     private void moveRandom(float delta, MazeMap map) {

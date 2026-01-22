@@ -30,7 +30,7 @@ public class SuiciderEnemy extends Enemy {
             // Check if player is within blast range
             if (dx*dx + dy*dy <= explosionRadius * explosionRadius) {
                 fuseLit = true; // Start the countdown
-                player.damage(2); // Deal damage immediately
+                player.damage(2, -1, -1);// Deal damage immediately
                 player.playSoundEffect("explosion-sound.mp3"); // Play sound
             }
         } else {

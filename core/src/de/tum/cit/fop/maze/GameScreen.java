@@ -213,7 +213,7 @@ public class GameScreen implements Screen {
                 e.update(delta, mazeMap, player);
 
             if (player.getBoundingBox().overlaps(e.getBoundingBox())) {
-                player.damage(1);
+                player.damage(1, -1, -1);
                 player.playSoundEffect("enemy-sound.mp3");
             }
         }
@@ -291,7 +291,7 @@ public class GameScreen implements Screen {
             }
             // player hit by cannon
             if(!b.hitFromPlayer && player.getBoundingBox().contains(b.x, b.y)){
-                player.damage(1);
+                player.damage(1, -1, -1);
                 bullets.remove(i);
             }
             // enemies hit by player
@@ -302,7 +302,7 @@ public class GameScreen implements Screen {
                         if(e.isDead())
                             enemies.remove(j);
                         else
-                            e.damage(1);
+                            e.damage(1, -1, -1);
                         bullets.remove(i);
                         break;
                     }
