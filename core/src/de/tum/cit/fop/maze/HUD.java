@@ -37,22 +37,23 @@ public class HUD {
     }
 
     public void update(Player player) {
-        // 1. Update Key Status
         keyLabel.setText("Key: " + (player.hasKey() ? "Obtained" : "Missing"));
 
-        // 2. Refresh the heart icons
         heartTable.clearChildren();
         int currentLives = player.getLives();
 
-        for (int x = 0; x < 3; x++) { // 3 slots total
-            Image heartImg;
-            if (x < currentLives) {
-                heartImg = new Image(fullHeart);
+        // We now loop 4 times to show the extra empty slot
+        for (int i = 0; i < 4; i++) {
+            Image heartImg = new Image(fullHeart);
+
+            if (i < currentLives) {
+                // This heart is ACTIVE. It must be full color (White).
+                heartImg.setColor(Color.WHITE);
             } else {
-                heartImg = new Image(emptyHeart);
-                // Shadowed effect for lost lives
-                heartImg.setColor(0.2f, 0.2f, 0.2f, 0.6f);
+                // This heart is EMPTY/NOT PICKED UP. It must be shadowy.
+                heartImg.setColor(0.2f, 0.2f, 0.2f, 0.5f);
             }
+
             heartTable.add(heartImg).size(32, 32).padRight(5);
         }
     }
@@ -60,7 +61,7 @@ public class HUD {
     public void render() {
         stage.act();
         stage.draw();
-        stage.getBatch().setColor(com.badlogic.gdx.graphics.Color.WHITE);
+        stage.getBatch().setColor(Color.WHITE);
     }
 
     public void resize(int width, int height) {

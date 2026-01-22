@@ -27,6 +27,7 @@ public class MazeMap {
     public static final int TURRET = 9;
     public static final int SUICIDER = 10;
     public static final int GUN = 11;
+    public static final int LIFE_ITEM = 12;
 
     public MazeMap(String mapFile) {
         loadMap(mapFile);

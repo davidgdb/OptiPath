@@ -193,6 +193,13 @@ public class Player extends Character {
             stuckActive = true;
             stuckTimer = 0f;
         }
+        if (type == MazeMap.LIFE_ITEM) {
+            if (this.lives < 4) { // Increased limit to 4 slots
+                this.lives++;
+                map.updateTile(tileX, tileY, MazeMap.FLOOR);
+                playSoundEffect("life-pickup.mp3");
+            }
+        }
     }
 
     // Weapon pickup

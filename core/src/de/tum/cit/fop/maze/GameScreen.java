@@ -35,7 +35,7 @@ public class GameScreen implements Screen {
     private Texture spikesTexture;
     private Texture turretTexture;
     private Texture gunTexture;
-    private TextureRegion fullHeart, emptyHeart;
+    private TextureRegion fullHeart, emptyHeart, collectableHeart;
     private Texture objectsTexture; // To load objects.png
 
     private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, turretBulletRegion, playerBulletRegion, gunRegion;
@@ -137,6 +137,7 @@ public class GameScreen implements Screen {
         gunRegion = new TextureRegion(gunTexture);
         fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
         emptyHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
+        collectableHeart = new TextureRegion(objectsTexture, 0, 48, 16, 16);
     }
 
     private void spawnEnemies() {
@@ -366,6 +367,7 @@ public class GameScreen implements Screen {
                 else if(type == MazeMap.STUCK) game.getSpriteBatch().draw(stuckRegion, x * tileSize, y * tileSize);
                 else if(type == MazeMap.TURRET) game.getSpriteBatch().draw(turretRegion, x * tileSize, y * tileSize, tileSize, tileSize);
                 else if(type == MazeMap.GUN) game.getSpriteBatch().draw(gunRegion, x * tileSize, y * tileSize, tileSize,  tileSize);
+                else if (type == MazeMap.LIFE_ITEM) game.getSpriteBatch().draw(collectableHeart, x * tileSize, y * tileSize, tileSize, tileSize);
             }
         }
         // draw bullets
