@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 public class BulletManager {
     private ArrayList<Bullet> bullets = new ArrayList<Bullet>();
@@ -17,35 +18,41 @@ public class BulletManager {
         this.gameScreen = gameScreen;
         this.turretBulletRegion = new TextureRegion(gameScreen.tileset, 16, 16, 16, 16);
         this.playerBulletRegion = new TextureRegion(gameScreen.tileset, 48, 16, 16, 16);
+        clear(); // Ensure list is empty on creation
     }
 
     public void add(Bullet bullet) {
         bullets.add(bullet);
     }
 
+    public void clear() {
+        bullets.clear();
+    }
+
     public void update(float delta, MazeMap mazeMap, Player player, ArrayList<Enemy> enemies) {
-        // update bullets
-        for(int i = bullets.size() - 1; i >= 0; i--){
-            Bullet b = bullets.get(i);
+        Iterator<Bullet> iterator = bullets.iterator();
+        while (iterator.hasNext()) {
+            Bullet b = iterator.next();
             b.update(delta);
 
             // wall hit by cannon
             int tileX = (int) (b.x / 16);
             int tileY = (int) (b.y / 16);
             if(mazeMap.getType(tileX, tileY) == MazeMap.WALL){
-                bullets.remove(i);
+                iterator.remove();
                 continue;
             }
 
             // player hit by cannon
             if(!b.hitFromPlayer && player.getBoundingBox().contains(b.x, b.y)){
                 player.damage(1, -1, -1);
-                bullets.remove(i);
+                iterator.remove();
                 continue;
             }
 
             // enemies hit by player
-            if(b.hitFromPlayer)
+            if(b.hitFromPlayer) {
+                boolean hit = false;
                 for(int j = enemies.size() - 1; j >= 0; j--){
                     Enemy e = enemies.get(j);
                     if(e.boundingBox.overlaps(b.boundingBox)){
@@ -53,10 +60,14 @@ public class BulletManager {
                             enemies.remove(j);
                         else
                             e.damage(1, -1, -1);
-                        bullets.remove(i);
+                        hit = true;
                         break;
                     }
                 }
+                if (hit) {
+                    iterator.remove();
+                }
+            }
         }
     }
 

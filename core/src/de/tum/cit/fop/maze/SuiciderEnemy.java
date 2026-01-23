@@ -26,11 +26,49 @@ public class SuiciderEnemy extends Enemy {
 
         super.update(delta, map, player);
 
+        float oldX = position.x;
+        float oldY = position.y;
+
         if (!fuseLit) {
-            // Normal chase behavior while searching for player
-            chase(delta, map, player);
+            // Axis-Separate Movement for sliding along walls
+            float targetX = player.getX();
+            float targetY = player.getY();
+            float moveAmount = speed * delta;
+
+            // X-Axis Movement
+            float nextX = position.x;
+            if (Math.abs(targetX - position.x) > 1f) {
+                if (targetX > position.x) nextX += moveAmount;
+                else nextX -= moveAmount;
+            }
+            
+            if (!isColliding(nextX, position.y, map)) {
+                position.x = nextX;
+            }
+
+            // Y-Axis Movement
+            float nextY = position.y;
+            if (Math.abs(targetY - position.y) > 1f) {
+                if (targetY > position.y) nextY += moveAmount;
+                else nextY -= moveAmount;
+            }
+
+            if (!isColliding(position.x, nextY, map)) {
+                position.y = nextY;
+            }
 
             sprite.setPosition(position.x, position.y);
+
+            // Update Direction and Movement State for Animation
+            float movedX = position.x - oldX;
+            float movedY = position.y - oldY;
+
+            if (Math.abs(movedX) > Math.abs(movedY)) {
+                currentDirection = movedX > 0 ? Direction.RIGHT : Direction.LEFT;
+            } else if (Math.abs(movedY) > 0) {
+                currentDirection = movedY > 0 ? Direction.UP : Direction.DOWN;
+            }
+            isMoving = (Math.abs(movedX) > 0.01f || Math.abs(movedY) > 0.01f);
 
             float dx = (player.getX() + 8) - (this.getX() + 8);
             float dy = (player.getY() + 8) - (this.getY() + 8);
@@ -38,8 +76,6 @@ public class SuiciderEnemy extends Enemy {
             // Check if player is within blast range
             if (dx*dx + dy*dy <= explosionRadius * explosionRadius) {
                 fuseLit = true; // Start the countdown
-                player.damage(2, -1, -1);// Deal damage immediately
-                player.playSoundEffect("explosion-sound.mp3"); // Play sound
             }
         } else {
             // The "Explosion Animation" phase
@@ -59,6 +95,14 @@ public class SuiciderEnemy extends Enemy {
 
             if (fuseTimer <= 0) {
                 exploded = true; // Signal GameScreen to remove the enemy
+
+                // Check distance again to deal damage (gives player chance to escape)
+                float dx = (player.getX() + 8) - (this.getX() + 8);
+                float dy = (player.getY() + 8) - (this.getY() + 8);
+                if (dx*dx + dy*dy <= explosionRadius * explosionRadius) {
+                    player.damage(2, -1, -1);
+                }
+                player.playSoundEffect("explosion-sound.mp3");
             }
         }
     }

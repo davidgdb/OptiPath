@@ -42,6 +42,7 @@ public class GameScreen implements Screen {
     private List<Enemy> enemies;
     private String mapPath;
     private BitmapFont font;
+    private StringBuilder uiStringBuilder = new StringBuilder();
 
     private ArrayList<Turret> turrets = new ArrayList<>();
 
@@ -336,15 +337,20 @@ public class GameScreen implements Screen {
         bulletManager.render(game.getSpriteBatch());
 
         if (player.getSpeedBoostTimer() > 0) {
-            String timerText = String.format("%.1fs", player.getSpeedBoostTimer());
+            uiStringBuilder.setLength(0);
+            appendFloat(uiStringBuilder, player.getSpeedBoostTimer(), 1).append("s");
             font.setColor(Color.YELLOW);
             // Draws the text 45 pixels above the player's current position
-            font.draw(game.getSpriteBatch(), timerText, player.getX(), player.getY() + 45);
+            font.draw(game.getSpriteBatch(), uiStringBuilder, player.getX(), player.getY() + 45);
             font.setColor(Color.WHITE); // Reset for other text like "Blocked"
         }
 
-        if(player.isStuckActive())
-            font.draw(game.getSpriteBatch(), "Blocked for " + String.format("%.2f", player.getStuckTimeRemaining()) + " seconds!", player.getX(), player.getY() + 35);
+        if(player.isStuckActive()) {
+            uiStringBuilder.setLength(0);
+            uiStringBuilder.append("Blocked for ");
+            appendFloat(uiStringBuilder, player.getStuckTimeRemaining(), 2).append(" seconds!");
+            font.draw(game.getSpriteBatch(), uiStringBuilder, player.getX(), player.getY() + 35);
+        }
         // show stuck time left
 
         renderCompass(delta);
@@ -388,6 +394,20 @@ public class GameScreen implements Screen {
         } else {
             camera.position.y = mapHeight / 2f;
         }
+    }
+
+    /**
+     * Helper to append a float to StringBuilder without allocation.
+     */
+    private StringBuilder appendFloat(StringBuilder builder, float value, int precision) {
+        int intPart = (int) value;
+        builder.append(intPart).append('.');
+        float fractional = Math.abs(value - intPart);
+        for (int i = 0; i < precision; i++) {
+            fractional *= 10;
+            builder.append((int) fractional % 10);
+        }
+        return builder;
     }
 
     private void renderCompass(float delta) {
@@ -437,5 +457,10 @@ public class GameScreen implements Screen {
         if (mobsTexture != null) mobsTexture.dispose();
         if (arrowTexture != null) arrowTexture.dispose();
         if (hud != null) hud.dispose();
+        if (spikesTexture != null) spikesTexture.dispose();
+        if (turretTexture != null) turretTexture.dispose();
+        if (gunTexture != null) gunTexture.dispose();
+        if (objectsTexture != null) objectsTexture.dispose();
+        if (font != null) font.dispose();
     }
 }
