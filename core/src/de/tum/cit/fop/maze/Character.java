@@ -18,6 +18,7 @@ public class Character {
     protected Direction direction = Direction.DOWN;
     protected float animationTimer = 0f;
     protected boolean isMoving = false;
+    protected TextureRegion frame;
 
     protected Animation<TextureRegion> walkUp;
     protected Animation<TextureRegion> walkDown;

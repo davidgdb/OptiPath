@@ -134,7 +134,7 @@ public class Player extends Character {
             else
                 animationTimer = 0f;
 
-            TextureRegion frame = switch (direction){
+            frame = switch (direction){
                 case UP -> walkUp.getKeyFrame(animationTimer,  true);
                 case DOWN -> walkDown.getKeyFrame(animationTimer,  true);
                 case LEFT -> walkLeft.getKeyFrame(animationTimer,  true);

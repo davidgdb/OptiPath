@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class SuiciderEnemy extends Enemy {
@@ -11,12 +12,19 @@ public class SuiciderEnemy extends Enemy {
     public SuiciderEnemy(float x, float y, TextureRegion texture) {
         super(x, y, texture);
         this.state = EnemyState.CHASE;
-        this.speed = 60f;
+        this.speed = 25f;
+        this.lives = 3;
+        this.isMoving = false;
+        this.currentDirection = Direction.DOWN;
+
+        loadAnimations();
     }
 
     @Override
     public void update(float delta, MazeMap map, Player player) {
-        if (exploded) return; // Stop if already done
+        if (exploded) return;// Stop if already done
+
+        super.update(delta, map, player);
 
         if (!fuseLit) {
             // Normal chase behavior while searching for player
@@ -53,6 +61,27 @@ public class SuiciderEnemy extends Enemy {
                 exploded = true; // Signal GameScreen to remove the enemy
             }
         }
+    }
+
+    public void loadAnimations(){
+        TextureRegion[] walkDownFrames = new TextureRegion[3];
+        TextureRegion[] walkUpFrames = new TextureRegion[3];
+        TextureRegion[] walkLeftFrames = new TextureRegion[3];
+        TextureRegion[] walkRightFrames = new TextureRegion[3];
+
+        for(int j = 9; j < 12; j++) {
+            int i = j - 9;
+
+            walkDownFrames[i] = split[0][j];
+            walkLeftFrames[i] = split[1][j];
+            walkRightFrames[i] = split[2][j];
+            walkUpFrames[i] = split[3][j];
+        }
+
+        walkDown = new Animation<>(0.15f, walkDownFrames);
+        walkUp = new Animation<>(0.15f, walkUpFrames);
+        walkLeft = new Animation<>(0.15f, walkLeftFrames);
+        walkRight = new Animation<>(0.15f, walkRightFrames);
     }
 
     public boolean isExploded() {

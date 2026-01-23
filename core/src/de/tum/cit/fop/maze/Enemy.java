@@ -17,7 +17,9 @@ public class Enemy extends Character {
     public EnemyState state;
     public Sprite sprite;
     public Rectangle boundingBox;
-    private Direction currentDirection;
+    protected Direction currentDirection;
+    protected Texture mobsSprite = new Texture(Gdx.files.internal("mobs.png"));
+    protected TextureRegion[][] split = TextureRegion.split(mobsSprite, 16, 16);
 
     public Enemy(float x, float y, TextureRegion texture) {
         super(x, y, texture);
@@ -43,6 +45,9 @@ public class Enemy extends Character {
         else
             state = EnemyState.PATROL;
 
+        if(this instanceof SuiciderEnemy)
+            state = EnemyState.CHASE;
+
         switch (state) {
             case PATROL:
                 patrol(delta, map);
@@ -57,7 +62,7 @@ public class Enemy extends Character {
         else
             animationTimer = 0f;
 
-        TextureRegion frame = switch (currentDirection){
+        frame = switch (currentDirection){
             case UP -> walkUp.getKeyFrame(animationTimer,  true);
             case DOWN -> walkDown.getKeyFrame(animationTimer,  true);
             case LEFT -> walkLeft.getKeyFrame(animationTimer,  true);
@@ -77,7 +82,7 @@ public class Enemy extends Character {
         // change direction every 3s
         if (moveTimer <= 0) {
             moveTimer = 3f;
-            direction = random.nextInt(4) + 1;
+            direction = random.nextInt(5);
         }
 
         float newX = position.x;
@@ -109,6 +114,9 @@ public class Enemy extends Character {
         float moveX = direction.x * speed * delta;
         float moveY = direction.y * speed * delta;
 
+        boolean canMoveX = !isWall(position.x + moveX, position.y, map);
+        boolean canMoveY = !isWall(position.x, position.y + moveY, map);
+
         if(Math.abs(moveX) > Math.abs(moveY)){
             if(moveX > 0)
                 currentDirection = Direction.RIGHT;
@@ -122,12 +130,16 @@ public class Enemy extends Character {
                 currentDirection = Direction.DOWN;
         }
 
-        if(!isWall(position.x + moveX, position.y, map)) {
+        if(canMoveX && canMoveY){
+            position.x += moveX;
+            position.y += moveY;
+            isMoving = true;
+        }
+        else if(canMoveX) {
             position.x += moveX;
             isMoving = true;
         }
-
-        if(!isWall(position.x, position.y + moveY, map)) {
+        else if(canMoveY) {
             position.y += moveY;
             isMoving = true;
         }
@@ -155,9 +167,7 @@ public class Enemy extends Character {
                 map.getType(tileX2, tileY1) == MazeMap.WALL;
     }
 
-    private void loadAnimations(){
-        Texture mobsSprite = new Texture(Gdx.files.internal("mobs.png"));
-        TextureRegion[][] split = TextureRegion.split(mobsSprite, 16, 16);
+    protected void loadAnimations(){
         TextureRegion[] walkDownFrames = new TextureRegion[3];
         TextureRegion[] walkUpFrames = new TextureRegion[3];
         TextureRegion[] walkLeftFrames = new TextureRegion[3];
@@ -168,7 +178,6 @@ public class Enemy extends Character {
             walkLeftFrames[i] = split[1][i];
             walkRightFrames[i] = split[2][i];
             walkUpFrames[i] = split[3][i];
-
         }
 
         walkDown = new Animation<>(0.15f, walkDownFrames);
