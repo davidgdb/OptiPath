@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -15,9 +16,12 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 public class GameOverScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
+    private int score;
+    private BitmapFont font;
 
-    public GameOverScreen(MazeRunnerGame game, boolean victory) {
+    public GameOverScreen(MazeRunnerGame game, boolean victory, int score) {
         this.game = game;
+        this.score = score;
         this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
         // Input processor is set in show()
 
@@ -36,6 +40,11 @@ public class GameOverScreen implements Screen {
         }
 
         table.add(title).padBottom(50).row();
+
+        Label scoreLabel = new Label("SCORE: " + score, game.getSkin());
+        scoreLabel.setColor(Color.GOLD);
+        scoreLabel.setFontScale(1.5f);
+        table.add(scoreLabel).padBottom(50).row();
 
         TextButton menuBtn = new TextButton("Back to Menu", game.getSkin());
         menuBtn.addListener(new ChangeListener() {

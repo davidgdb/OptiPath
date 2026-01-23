@@ -17,6 +17,7 @@ public class HUD {
     private TextureRegion fullHeart, emptyHeart, speedBoostRegion;
     private final int MAX_LIVES = 3;
     private Table powerupTable;
+    private Label timerLabel;
 
     public HUD(SpriteBatch batch, Skin skin, TextureRegion full, TextureRegion empty, TextureRegion speedBoost) {
         this.fullHeart = full;
@@ -32,6 +33,10 @@ public class HUD {
         keyLabel = new Label("Key: Missing", new Label.LabelStyle(skin.getFont("font"), Color.WHITE));
         powerupTable = new Table();
 
+        timerLabel = new Label("", skin);
+        timerLabel.setPosition(20, 20);
+        stage.addActor(timerLabel);
+
         // CRITICAL: Add the heartTable to the mainTable so it renders
         mainTable.add(heartTable).pad(10).left(); // Add hearts first
         mainTable.row(); // THIS LINE moves the next item to the next row
@@ -42,8 +47,15 @@ public class HUD {
         stage.addActor(mainTable);
     }
 
-    public void update(Player player) {
+    public void update(Player player, float levelTimeRemaining) {
         keyLabel.setText("Key: " + (player.hasKey() ? "Obtained" : "Missing"));
+
+        timerLabel.setText("Time: " + (int) levelTimeRemaining / 60 + "m " + (int) levelTimeRemaining % 60 + "s");
+
+        if(levelTimeRemaining < 10)
+            timerLabel.setColor(Color.RED);
+        else
+            timerLabel.setColor(Color.WHITE);
 
         heartTable.clearChildren();
         int currentLives = player.getLives();
@@ -51,7 +63,6 @@ public class HUD {
         // We now loop 4 times to show the extra empty slot
         for (int i = 0; i < 4; i++) {
             Image heartImg = new Image(fullHeart);
-
             if (i < currentLives) {
                 // This heart is ACTIVE. It must be full color (White).
                 heartImg.setColor(Color.WHITE);

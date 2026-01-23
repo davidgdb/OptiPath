@@ -113,13 +113,13 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new GameScreen(this, state));
     }
 
-    public void goToGameOver(boolean victory) {
+    public void goToGameOver(boolean victory, int score) {
         // Dispose current screen if it's not the menu
         Screen current = getScreen();
         if (current != null && current != menuScreen) {
             current.dispose();
         }
-        this.setScreen(new GameOverScreen(this, victory));
+        this.setScreen(new GameOverScreen(this, victory, score));
     }
 
     public void goToSettings() {

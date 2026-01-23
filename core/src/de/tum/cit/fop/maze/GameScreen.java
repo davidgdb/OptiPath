@@ -36,6 +36,12 @@ public class GameScreen implements Screen {
     private Texture gunTexture;
     private TextureRegion fullHeart, emptyHeart, collectableHeart, speedBoost;
     private Texture objectsTexture; // To load objects.png
+    private final float LEVEl_MAX_TIME = 150f;
+    private final int MAX_LIVES = 3;
+    private float levelTimeRemaining = 150f;
+    private int timeSpent;
+    private boolean timeUp = false;
+    private int enemiesSpawned = 0;
 
     private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, gunRegion;
     private Player player;
@@ -151,10 +157,12 @@ public class GameScreen implements Screen {
                 if (mazeMap.getType(x, y) == MazeMap.ENEMY) {
                     enemies.add(new Enemy(x * 16, y * 16, enemyRegion));
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
+                    enemiesSpawned++;
                 }
                 if(mazeMap.getType(x, y) == MazeMap.SUICIDER){
                     enemies.add(new SuiciderEnemy(x * 16, y * 16, suiciderRegion));
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
+                    enemiesSpawned++;
                 }
             }
         }
@@ -240,12 +248,24 @@ public class GameScreen implements Screen {
             }
         }
 
-        hud.update(player);
+        // update timer
+        if(!timeUp){
+            levelTimeRemaining -= delta;
+            timeSpent = (int) (LEVEl_MAX_TIME - levelTimeRemaining);
+            if(levelTimeRemaining <= 0){
+                levelTimeRemaining = 150f;
+                timeUp = true;
+            }
+        }
+
+        int score = calculateScore(timeSpent, player.getLives(),enemiesSpawned - enemies.size(), enemiesSpawned);
+
+        hud.update(player, levelTimeRemaining);
 
         // check game over
-        if (player.isDead()) {
+        if (player.isDead() || timeUp) {
             saveGame(true);
-            game.goToGameOver(false);
+            game.goToGameOver(false, 0);
             player.playSoundEffect("game-over-sound.mp3");
             return; // Prevent rendering after disposal
         }
@@ -255,7 +275,7 @@ public class GameScreen implements Screen {
         int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
             saveGame(true);
-            game.goToGameOver(true);
+            game.goToGameOver(true, score);
             player.playSoundEffect("victory-sound.mp3");
             return; // Prevent rendering after disposal
         }
@@ -352,6 +372,26 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end();
 
         hud.render();
+    }
+
+    private int calculateScore(float timeSpent, int livesRemaining, int enemiesKilled, int totalEnemies){
+        final int MAX_TIME_SCORE = 400;
+        final int MAX_LIFE_SCORE = 300;
+        final int MAX_COMBAT_SCORE = 300;
+        final float PERFECT_TIME = 30f;
+
+        int timeScore;
+        if(timeSpent <= PERFECT_TIME)
+            timeScore = MAX_TIME_SCORE;
+        else {
+            float timeFactor = 1f - (timeSpent - PERFECT_TIME) / (LEVEl_MAX_TIME - PERFECT_TIME);
+            timeScore = (int) (timeFactor * MAX_TIME_SCORE);
+        }
+
+        int lifeScore = (int) (((float) livesRemaining / MAX_LIVES) * MAX_LIFE_SCORE);
+        int combatScore = (int) (((float) enemiesKilled / totalEnemies) * MAX_COMBAT_SCORE);
+
+        return timeScore + lifeScore + combatScore;
     }
 
     private void updateCameraPosition() {
