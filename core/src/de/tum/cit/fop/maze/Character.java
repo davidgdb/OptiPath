@@ -76,7 +76,7 @@ public class Character {
         }
     }
 
-    private boolean isColliding(float x, float y, MazeMap map) {
+   protected boolean isColliding(float x, float y, MazeMap map) {
         float off = 2f;
         float size = 12f;
         return isWall(x + off, y + off, map) ||
