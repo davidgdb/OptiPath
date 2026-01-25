@@ -83,6 +83,7 @@ public class SettingsScreen implements Screen {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.getInputManager().resetToDefaults();
+                game.getAchievementManager().resetAchievements(); // reset achievements when pressed back to defaults
                 game.setScreen(new SettingsScreen(game, previousScreen));
             }
         });

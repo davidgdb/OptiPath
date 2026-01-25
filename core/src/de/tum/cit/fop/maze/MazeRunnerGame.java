@@ -11,6 +11,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Json;
+
+import java.util.List;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -26,6 +29,7 @@ public class MazeRunnerGame extends Game {
     private Texture characterTexture;
     private SaveManager saveManager;
     private InputManager inputManager;
+    private AchievementManager achievementManager;
 
     // cache the main menu
     private MenuScreen menuScreen;
@@ -53,6 +57,12 @@ public class MazeRunnerGame extends Game {
         skin = new Skin(Gdx.files.internal("craft/craftacular-ui.json"));
         saveManager = new SaveManager();
         inputManager = new InputManager();
+        achievementManager = new AchievementManager();
+
+        Json json = new Json();
+        Array<Achievement> loaded = json.fromJson(Array.class, Achievement.class, Gdx.files.internal("achievements.json"));
+        achievementManager.load(loaded);
+
         loadCharacterAnimation();
 
         playMusic("background.mp3");
@@ -174,6 +184,7 @@ public class MazeRunnerGame extends Game {
     public Animation<TextureRegion> getCharacterDownAnimation() { return characterDownAnimation; }
     public SaveManager getSaveManager() { return saveManager; }
     public InputManager getInputManager() { return inputManager; }
+    public AchievementManager getAchievementManager() { return achievementManager; }
 
     @Override
     public void dispose() {

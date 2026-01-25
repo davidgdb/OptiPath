@@ -1,0 +1,145 @@
+[
+  {
+    "id": "enemy_1",
+    "name": "First Blood",
+    "description": "Kill 1 enemy",
+    "type": "ENEMY_KILLED",
+    "target": 1
+  },
+  {
+    "id": "enemy_5",
+    "name": "Hunter",
+    "description": "Kill 5 enemies",
+    "type": "ENEMY_KILLED",
+    "target": 5
+  },
+  {
+    "id": "enemy_50",
+    "name": "Slayer",
+    "description": "Kill 50 enemies",
+    "type": "ENEMY_KILLED",
+    "target": 50
+  },
+  {
+    "id": "enemy_100",
+    "name": "Butcher",
+    "description": "Kill 100 enemies",
+    "type": "ENEMY_KILLED",
+    "target": 100
+  },
+  {
+    "id": "enemy_500",
+    "name": "Executioner",
+    "description": "Kill 500 enemies",
+    "type": "ENEMY_KILLED",
+    "target": 500
+  },
+  {
+    "id": "enemy_1000",
+    "name": "Destroyer",
+    "description": "Kill 1000 enemies",
+    "type": "ENEMY_KILLED",
+    "target": 1000
+  },
+  {
+    "id": "enemy_5000",
+    "name": "Annihilator",
+    "description": "Kill 5000 enemies",
+    "type": "ENEMY_KILLED",
+    "target": 5000
+  },
+  {
+    "id": "enemy_10000",
+    "name": "God of War",
+    "description": "Kill 10000 enemies",
+    "type": "ENEMY_KILLED",
+    "target": 10000
+  },
+
+  {
+    "id": "speed_30s",
+    "name": "Speed Demon",
+    "description": "Finish a level in under 30 seconds",
+    "type": "LEVEL_COMPLETED_UNDER_30S",
+    "target": 1
+  },
+  {
+    "id": "speed_60s",
+    "name": "Fast Runner",
+    "description": "Finish a level in under 1 minute",
+    "type": "LEVEL_COMPLETED_UNDER_60S",
+    "target": 1
+  },
+
+  {
+    "id": "run_1",
+    "name": "Getting Started",
+    "description": "Finish 1 run",
+    "type": "RUNS_COMPLETED",
+    "target": 1
+  },
+  {
+    "id": "runs_5",
+    "name": "Just Warming Up",
+    "description": "Finish 5 runs",
+    "type": "RUNS_COMPLETED",
+    "target": 5
+  },
+  {
+    "id": "runs_50",
+    "name": "Persistent",
+    "description": "Finish 50 runs",
+    "type": "RUNS_COMPLETED",
+    "target": 50
+  },
+  {
+    "id": "runs_100",
+    "name": "Dedicated Player",
+    "description": "Finish 100 runs",
+    "type": "RUNS_COMPLETED",
+    "target": 100
+  },
+  {
+    "id": "runs_500",
+    "name": "Hardcore",
+    "description": "Finish 500 runs",
+    "type": "RUNS_COMPLETED",
+    "target": 500
+  },
+  {
+    "id": "runs_1000",
+    "name": "Unstoppable",
+    "description": "Finish 1000 runs",
+    "type": "RUNS_COMPLETED",
+    "target": 1000
+  },
+  {
+    "id": "runs_5000",
+    "name": "Addicted",
+    "description": "Finish 5000 runs",
+    "type": "RUNS_COMPLETED",
+    "target": 5000
+  },
+  {
+    "id": "runs_10000",
+    "name": "Pro Player",
+    "description": "Finish 10000 runs",
+    "type": "RUNS_COMPLETED",
+    "target": 10000
+  },
+
+  {
+    "id": "close_call",
+    "name": "Close Victory",
+    "description": "Finish a level with one life",
+    "type": "LEVEL_COMPLETED_1_LIFE",
+    "target": 1
+  },
+  {
+    "id": "perfect_run",
+    "name": "Flawless Victory",
+    "description": "Finish a level without losing any lives",
+    "type": "LEVEL_COMPLETED_NO_DAMAGE",
+    "target": 1
+  }
+]

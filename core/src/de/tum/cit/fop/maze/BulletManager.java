@@ -12,9 +12,11 @@ public class BulletManager {
     private ArrayList<Bullet> bullets = new ArrayList<Bullet>();
     private TextureRegion turretBulletRegion, playerBulletRegion;
     private GameScreen gameScreen;
+    private MazeRunnerGame game;
 
 
-    public BulletManager(GameScreen gameScreen) {
+    public BulletManager(GameScreen gameScreen, MazeRunnerGame game) {
+        this.game = game;
         this.gameScreen = gameScreen;
         this.turretBulletRegion = new TextureRegion(gameScreen.tileset, 16, 16, 16, 16);
         this.playerBulletRegion = new TextureRegion(gameScreen.tileset, 48, 16, 16, 16);
@@ -56,8 +58,10 @@ public class BulletManager {
                 for(int j = enemies.size() - 1; j >= 0; j--){
                     Enemy e = enemies.get(j);
                     if(e.boundingBox.overlaps(b.boundingBox)){
-                        if(e.isDead())
+                        if(e.isDead()) {
                             enemies.remove(j);
+                            game.getAchievementManager().onEvent(GameEventType.ENEMY_KILLED);
+                        }
                         else
                             e.damage(1, -1, -1);
                         hit = true;

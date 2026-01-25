@@ -72,7 +72,7 @@ public class GameScreen implements Screen {
         // Now pass the regions we just loaded into the HUD
         this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost, shieldRegion);
 
-        bulletManager = new BulletManager(this);
+        bulletManager = new BulletManager(this, game);
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         Vector2 spawn = mazeMap.getEntryPoint();
@@ -290,6 +290,15 @@ public class GameScreen implements Screen {
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
             saveGame(true);
             game.goToGameOver(true, score);
+            game.getAchievementManager().onEvent(GameEventType.RUNS_COMPLETED);
+            if(timeSpent <= 30f)
+                game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_30S);
+            if(timeSpent <= 60f)
+                game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_60S);
+            if(player.lives == MAX_LIVES)
+                game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_NO_DAMAGE);
+            if(player.lives == 1)
+                game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_1_LIFE);
             player.playSoundEffect("victory-sound.mp3");
             return; // Prevent rendering after disposal
         }
