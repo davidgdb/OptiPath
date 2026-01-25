@@ -30,6 +30,7 @@ public class Player extends Character {
     private final float MAX_BOOST_TIME = 5.0f;
     private float shieldTimer = 0f;
     private final float MAX_SHIELD_TIME = 5.0f;
+    public boolean collectedHeart = false;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
@@ -247,10 +248,11 @@ public class Player extends Character {
             stuckTimer = 0f;
         }
         if (type == MazeMap.LIFE_ITEM) {
-            if (this.lives < 4) { // Increased limit to 4 slots
+            if (this.lives < 4) {// Increased limit to 4 slots
                 this.lives++;
                 map.updateTile(tileX, tileY, MazeMap.FLOOR);
                 playSoundEffect("life-pickup.mp3");
+                collectedHeart = true;
             }
         }
         if (type == MazeMap.SPEED) {

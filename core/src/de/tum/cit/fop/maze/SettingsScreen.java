@@ -78,12 +78,22 @@ public class SettingsScreen implements Screen {
         mainTable.row();
 
         Table bottomTable = new Table();
+
+        TextButton resetProgressBtn = new TextButton("Reset Progress", game.getSkin());
+        resetProgressBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.getAchievementManager().resetAchievements(); // reset achievements
+                game.setScreen(new SettingsScreen(game, previousScreen));
+            }
+        });
+        bottomTable.add(resetProgressBtn).width(350).padRight(20);
+
         TextButton resetBtn = new TextButton("Reset to Defaults", game.getSkin());
         resetBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.getInputManager().resetToDefaults();
-                game.getAchievementManager().resetAchievements(); // reset achievements when pressed back to defaults
                 game.setScreen(new SettingsScreen(game, previousScreen));
             }
         });

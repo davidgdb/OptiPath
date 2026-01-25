@@ -37,7 +37,7 @@ public class GameScreen implements Screen {
     private TextureRegion fullHeart, emptyHeart, collectableHeart, speedBoost;
     private Texture objectsTexture; // To load objects.png
     private final float LEVEl_MAX_TIME = 150f;
-    private final int MAX_LIVES = 3;
+    private int maxLives;
     private float levelTimeRemaining = 150f;
     private int timeSpent;
     private boolean timeUp = false;
@@ -225,6 +225,11 @@ public class GameScreen implements Screen {
         player.update(delta, mazeMap);
         player.shoot(bulletManager);
 
+        if(player.collectedHeart)
+            maxLives = 4;
+        else
+            maxLives = 3;
+
         for(Turret t : turrets)
             t.update(delta, bulletManager);
 
@@ -245,7 +250,7 @@ public class GameScreen implements Screen {
             else
                 e.update(delta, mazeMap, player);
 
-            if (player.getBoundingBox().overlaps(e.getBoundingBox())) {
+            if (!(e instanceof SuiciderEnemy) && player.getBoundingBox().overlaps(e.getBoundingBox())) {
                 if(player.getShieldTimer() <= 0) {
                     player.damage(1, -1, -1);
                     player.playSoundEffect("enemy-sound.mp3");
@@ -295,7 +300,7 @@ public class GameScreen implements Screen {
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_30S);
             if(timeSpent <= 60f)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_60S);
-            if(player.lives == MAX_LIVES)
+            if(player.lives == maxLives)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_NO_DAMAGE);
             if(player.lives == 1)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_1_LIFE);
@@ -438,7 +443,7 @@ public class GameScreen implements Screen {
             timeScore = (int) (timeFactor * MAX_TIME_SCORE);
         }
 
-        int lifeScore = (int) (((float) livesRemaining / MAX_LIVES) * MAX_LIFE_SCORE);
+        int lifeScore = (int) (((float) livesRemaining / maxLives) * MAX_LIFE_SCORE);
         int combatScore = (int) (((float) enemiesKilled / totalEnemies) * MAX_COMBAT_SCORE);
 
         return timeScore + lifeScore + combatScore;
