@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Json;
+import de.tum.cit.fop.maze.screens.*;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
@@ -58,6 +59,7 @@ public class MazeRunnerGame extends Game {
         achievementManager = new AchievementManager();
 
         Json json = new Json();
+        @SuppressWarnings("unchecked")
         Array<Achievement> loaded = json.fromJson(Array.class, Achievement.class, Gdx.files.internal("achievements.json"));
         achievementManager.load(loaded);
 

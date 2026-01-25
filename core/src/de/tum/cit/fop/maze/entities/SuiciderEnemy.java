@@ -1,7 +1,10 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.entities;
 
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import de.tum.cit.fop.maze.Direction;
+import de.tum.cit.fop.maze.EnemyState;
+import de.tum.cit.fop.maze.MazeMap;
 
 public class SuiciderEnemy extends Enemy {
     private boolean exploded = false;

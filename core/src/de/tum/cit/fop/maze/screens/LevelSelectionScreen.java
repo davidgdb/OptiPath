@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -10,12 +10,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import de.tum.cit.fop.maze.MazeRunnerGame;
 
-public class LeaderboardScreen implements Screen {
+public class LevelSelectionScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
 
-    public LeaderboardScreen(MazeRunnerGame game) {
+    public LevelSelectionScreen(MazeRunnerGame game) {
         this.game = game;
         this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
 
@@ -23,12 +24,20 @@ public class LeaderboardScreen implements Screen {
         table.setFillParent(true);
         stage.addActor(table);
 
-        table.add(new Label("HIGH SCORES", game.getSkin(), "title")).padBottom(50).row();
+        table.add(new Label("SELECT LEVEL", game.getSkin(), "title")).padBottom(50).row();
 
-        // Mock Data
-        table.add(new Label("1. Alice: 5000", game.getSkin())).padBottom(10).row();
-        table.add(new Label("2. Bob: 4000", game.getSkin())).padBottom(10).row();
-        table.add(new Label("3. Charlie: 3000", game.getSkin())).padBottom(30).row();
+        // Create buttons for Levels 1-5
+        for (int i = 1; i <= 5; i++) {
+            final int level = i;
+            TextButton levelBtn = new TextButton("Level " + i, game.getSkin());
+            levelBtn.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    game.goToGame("maps/level-" + level + ".properties");
+                }
+            });
+            table.add(levelBtn).width(300).padBottom(10).row();
+        }
 
         TextButton backBtn = new TextButton("Back", game.getSkin());
         backBtn.addListener(new ChangeListener() {
@@ -37,7 +46,7 @@ public class LeaderboardScreen implements Screen {
                 game.goToMenu();
             }
         });
-        table.add(backBtn).width(300).row();
+        table.add(backBtn).width(300).padTop(20).row();
     }
 
     @Override
@@ -47,22 +56,15 @@ public class LeaderboardScreen implements Screen {
         stage.draw();
     }
 
-    @Override
-    public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
-    }
-    @Override
+    @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
+    @Override public void dispose() { stage.dispose(); }
+    
+    @Override 
     public void show() {
         Gdx.input.setInputProcessor(stage);
     }
-    @Override
-    public void hide() {}
-    @Override
-    public void pause() {}
-    @Override
-    public void resume() {}
-    @Override
-    public void dispose() {
-        stage.dispose();
-    }
+
+    @Override public void hide() {}
+    @Override public void pause() {}
+    @Override public void resume() {}
 }

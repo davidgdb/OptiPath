@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -6,13 +6,17 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import de.tum.cit.fop.maze.*;
+import de.tum.cit.fop.maze.entities.Enemy;
+import de.tum.cit.fop.maze.entities.Player;
+import de.tum.cit.fop.maze.entities.SuiciderEnemy;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -299,9 +303,9 @@ public class GameScreen implements Screen {
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_30S);
             if(timeSpent <= 60f)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_60S);
-            if(player.lives == maxLives)
+            if(player.getLives() == maxLives)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_NO_DAMAGE);
-            if(player.lives == 1)
+            if(player.getLives() == 1)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_1_LIFE);
             player.playSoundEffect("victory-sound.mp3");
             return; // Prevent rendering after disposal
@@ -379,7 +383,7 @@ public class GameScreen implements Screen {
             enemy.sprite.draw(game.getSpriteBatch());
 
         // draw player
-        player.sprite.draw(game.getSpriteBatch());
+        player.getSprite().draw(game.getSpriteBatch());
 
         // draw bullets
         bulletManager.render(game.getSpriteBatch());

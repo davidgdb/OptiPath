@@ -1,10 +1,12 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.entities;
 
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import de.tum.cit.fop.maze.Direction;
+import de.tum.cit.fop.maze.MazeMap;
 
 public class Character {
     protected Vector2 position;
@@ -99,4 +101,8 @@ public class Character {
     public float getY() { return position.y; }
     public Rectangle getBoundingBox() { return boundingBox; }
     public TextureRegion getTexture() { return texture; }
+    public Sprite getSprite(){
+        return this.sprite;
+    };
+    public int getLives() { return lives; }
 }

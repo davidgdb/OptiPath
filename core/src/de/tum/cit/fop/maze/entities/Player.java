@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.entities;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.graphics.Color;
+import de.tum.cit.fop.maze.*;
 
 public class Player extends Character {
     private boolean hasKey = false;
@@ -323,7 +324,7 @@ public class Player extends Character {
         if (soundEffect != null) {
             soundEffect.dispose();
         }
-        
+
         // Check if sounds exists before loading
         if (Gdx.files.internal(filePath).exists()) {
             try {

@@ -2,6 +2,10 @@ package de.tum.cit.fop.maze;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import de.tum.cit.fop.maze.entities.Enemy;
+import de.tum.cit.fop.maze.entities.Player;
+import de.tum.cit.fop.maze.screens.GameScreen;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 
