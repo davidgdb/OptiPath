@@ -8,6 +8,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -83,8 +85,28 @@ public class SettingsScreen implements Screen {
         resetProgressBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.getAchievementManager().resetAchievements(); // reset achievements
-                game.setScreen(new SettingsScreen(game, previousScreen));
+                Dialog confirmationDialog = new Dialog("", game.getSkin()) {
+                    @Override
+                    protected void result(Object object) {
+                        if(Boolean.TRUE.equals(object)) {
+                            game.getAchievementManager().resetAchievements(); // reset achievements
+
+                            Dialog doneDialog = new Dialog("", game.getSkin()){
+                                @Override
+                                protected void result(Object object) {
+                                    game.setScreen(new SettingsScreen(game, previousScreen));
+                                }
+                            };
+                            doneDialog.text("Progress has been reset");
+                            doneDialog.show(stage);
+                            doneDialog.addAction(Actions.sequence(Actions.delay(1.75f), Actions.removeActor()));
+                        }
+                    }
+                };
+                confirmationDialog.text("Are you sure you want to reset your progress?");
+                confirmationDialog.button("Yes", true);
+                confirmationDialog.button("No", false);
+                confirmationDialog.show(stage);
             }
         });
         bottomTable.add(resetProgressBtn).width(350).padRight(20);
