@@ -13,8 +13,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Json;
 
-import java.util.List;
-
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.
  * It manages the screens and global resources like SpriteBatch and Skin.
@@ -143,6 +141,14 @@ public class MazeRunnerGame extends Game {
             current.dispose();
         }
         this.setScreen(new LeaderboardScreen(this));
+    }
+
+    /**
+     * Switches to the achievements screen, remembering the current screen to return to.
+     */
+    public void goToAchievements() {
+        Screen current = getScreen();
+        this.setScreen(new AchievementsScreen(this, current));
     }
 
     public void goToPause(GameScreen parent) {

@@ -13,9 +13,11 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 public class AchievementsScreen implements Screen {
     private MazeRunnerGame game;
     private Stage stage;
+    private Screen previousScreen;
 
-    public AchievementsScreen(MazeRunnerGame game) {
+    public AchievementsScreen(MazeRunnerGame game, Screen previousScreen) {
         this.game = game;
+        this.previousScreen = previousScreen;
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
@@ -58,7 +60,12 @@ public class AchievementsScreen implements Screen {
         backBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToMenu();
+                if (previousScreen != null) {
+                    game.setScreen(previousScreen);
+                    dispose();
+                } else {
+                    game.goToMenu();
+                }
             }
         });
         mainTable.add(backBtn).colspan(3).padTop(20f);

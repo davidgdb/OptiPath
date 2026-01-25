@@ -82,7 +82,7 @@ public class MenuScreen implements Screen {
         achievementsBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.setScreen(new AchievementsScreen(game));
+                game.goToAchievements();
             }
         });
         table.add(achievementsBtn).width(300).padBottom(10).row();

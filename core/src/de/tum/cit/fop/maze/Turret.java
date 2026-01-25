@@ -1,9 +1,5 @@
 package de.tum.cit.fop.maze;
 
-import com.badlogic.gdx.Game;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-
 public class Turret {
     private float x, y;
     private float shootTimer = 0f;
