@@ -29,6 +29,8 @@ public class MazeMap {
     public static final int GUN = 11;
     public static final int LIFE_ITEM = 12;
     public static final int SPEED = 13;
+    public static final int SHIELD = 14;
+    public static final int CLOCK = 15;
 
     public MazeMap(String mapFile) {
         loadMap(mapFile);

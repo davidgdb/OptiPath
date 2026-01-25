@@ -43,7 +43,7 @@ public class GameScreen implements Screen {
     private boolean timeUp = false;
     private int enemiesSpawned = 0;
 
-    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, gunRegion;
+    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, gunRegion, shieldRegion, clockRegion;
     private Player player;
     private List<Enemy> enemies;
     private String mapPath;
@@ -70,7 +70,7 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         // Now pass the regions we just loaded into the HUD
-        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost);
+        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost, shieldRegion);
 
         bulletManager = new BulletManager(this);
 
@@ -86,7 +86,7 @@ public class GameScreen implements Screen {
         this.game = game;
         this.mapPath = state.getLevelPath();
         this.mazeMap = new MazeMap(state.getLevelPath());
-        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost);
+        this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost, shieldRegion);
         this.enemies = new ArrayList<>();
 
         camera = new OrthographicCamera();
@@ -147,6 +147,8 @@ public class GameScreen implements Screen {
         emptyHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
         collectableHeart = new TextureRegion(objectsTexture, 0, 48, 16, 16);
         speedBoost = new TextureRegion(objectsTexture, 392, 42, 16, 16);
+        shieldRegion = new TextureRegion(objectsTexture, 0, 144, 16, 16);
+        clockRegion = new TextureRegion(objectsTexture, 0, 128, 16, 16);
     }
 
     private void spawnEnemies() {
@@ -244,8 +246,10 @@ public class GameScreen implements Screen {
                 e.update(delta, mazeMap, player);
 
             if (player.getBoundingBox().overlaps(e.getBoundingBox())) {
-                player.damage(1, -1, -1);
-                player.playSoundEffect("enemy-sound.mp3");
+                if(player.getShieldTimer() <= 0) {
+                    player.damage(1, -1, -1);
+                    player.playSoundEffect("enemy-sound.mp3");
+                }
             }
         }
 
@@ -257,6 +261,15 @@ public class GameScreen implements Screen {
                 levelTimeRemaining = 150f;
                 timeUp = true;
             }
+        }
+
+        int currentTileX = (int) Math.floor((player.getX() + 8) / 16);
+        int currentTileY = (int) Math.floor((player.getY() + 8) / 16);
+        if (mazeMap.getType(currentTileX, currentTileY) == MazeMap.CLOCK) {
+            levelTimeRemaining += 20f;
+            hud.showTimeBonus(20);
+            mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
+            player.playSoundEffect("clock-pickup.mp3");
         }
 
         int score = calculateScore(timeSpent, player.getLives(),enemiesSpawned - enemies.size(), enemiesSpawned);
@@ -279,6 +292,17 @@ public class GameScreen implements Screen {
             game.goToGameOver(true, score);
             player.playSoundEffect("victory-sound.mp3");
             return; // Prevent rendering after disposal
+        }
+
+        if (mazeMap.getType(currentTileX, currentTileY) == MazeMap.CLOCK) {
+            int bonusValue = 20; // Or 5, whatever you prefer
+            levelTimeRemaining += bonusValue;
+
+            // TRIGGER THE ANIMATION HERE
+            hud.showTimeBonus(bonusValue);
+
+            mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
+            player.playSoundEffect("clock-pickup.mp3");
         }
 
         updateCameraPosition();
@@ -343,6 +367,8 @@ public class GameScreen implements Screen {
                 else if(type == MazeMap.GUN) game.getSpriteBatch().draw(gunRegion, x * tileSize, y * tileSize, tileSize,  tileSize);
                 else if (type == MazeMap.LIFE_ITEM) game.getSpriteBatch().draw(collectableHeart, x * tileSize, y * tileSize, tileSize, tileSize);
                 else if (type == MazeMap.SPEED) game.getSpriteBatch().draw(speedBoost, x * tileSize, y * tileSize, tileSize, tileSize);
+                else if (type == MazeMap.SHIELD) game.getSpriteBatch().draw(shieldRegion, x * tileSize, y * tileSize, tileSize, tileSize);
+                else if (type == MazeMap.CLOCK) game.getSpriteBatch().draw(clockRegion, x * tileSize, y * tileSize, tileSize, tileSize);
             }
         }
 
@@ -373,11 +399,20 @@ public class GameScreen implements Screen {
         }
         // show stuck time left
 
+        if (player.getShieldTimer() > 0) {
+            uiStringBuilder.setLength(0);
+            appendFloat(uiStringBuilder, player.getShieldTimer(), 1).append("s");
+            font.setColor(Color.CYAN);
+            // Positioned at Y + 60 so it sits ABOVE the speed timer (which is at Y + 45)
+            font.draw(game.getSpriteBatch(), uiStringBuilder, player.getX(), player.getY() + 60);
+            font.setColor(Color.WHITE); // Reset color
+        }
+
         renderCompass(delta);
 
         game.getSpriteBatch().end();
 
-        hud.render();
+        hud.render(delta);
     }
 
     private int calculateScore(float timeSpent, int livesRemaining, int enemiesKilled, int totalEnemies){

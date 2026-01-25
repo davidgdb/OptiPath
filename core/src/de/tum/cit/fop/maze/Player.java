@@ -28,6 +28,8 @@ public class Player extends Character {
     private boolean initialWarningDone = false;
     private float speedBoostTimer = 0f;
     private final float MAX_BOOST_TIME = 5.0f;
+    private float shieldTimer = 0f;
+    private final float MAX_SHIELD_TIME = 5.0f;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
         super(startX, startY, texture);
@@ -180,6 +182,10 @@ public class Player extends Character {
             speedBoostTimer -= delta;
         }
 
+        if (shieldTimer > 0) { // Add this
+            shieldTimer -= delta;
+        }
+
         handleInteractions(delta, map);
         super.update(delta, map);
 
@@ -219,9 +225,10 @@ public class Player extends Character {
             else if (inputManager.isPressed(GameAction.MOVE_LEFT)) pushSourceX -= 10;
             if (inputManager.isPressed(GameAction.MOVE_UP)) pushSourceY += 10;
             else if (inputManager.isPressed(GameAction.MOVE_DOWN)) pushSourceY -= 10;
-
-            damage(1, pushSourceX, pushSourceY);
-            playSoundEffect(type == MazeMap.FIRE ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3");
+            if(shieldTimer <= 0) {
+                damage(1, pushSourceX, pushSourceY);
+                playSoundEffect(type == MazeMap.FIRE ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3");
+            }
         }
 
         // 2. Handle the slow trap separately (keep this logic)
@@ -250,6 +257,11 @@ public class Player extends Character {
             speedBoostTimer = MAX_BOOST_TIME;
             map.updateTile(tileX, tileY, MazeMap.FLOOR);
             playSoundEffect("speed-pickup.mp3");
+        }
+        if (type == MazeMap.SHIELD) {
+            shieldTimer = MAX_SHIELD_TIME;
+            map.updateTile(tileX, tileY, MazeMap.FLOOR);
+            playSoundEffect("shield-pickup.mp3");
         }
     }
 
@@ -345,6 +357,12 @@ public class Player extends Character {
         walkRight = new Animation<>(0.15f, walkRightFrames);
     }
 
+    @Override
+    public void damage(int amount, float trapX, float trapY) {
+        if (shieldTimer > 0) return; // Invincible!
+        super.damage(amount, trapX, trapY);
+    }
+
     public int getLives() { return lives; }
     public boolean hasKey() { return hasKey; }
 
@@ -356,4 +374,8 @@ public class Player extends Character {
 
     public Vector2 getPosition() { return position.cpy(); }
     public float getSpeedBoostTimer() { return speedBoostTimer; }
+
+    public float getShieldTimer() {
+        return shieldTimer;
+    }
 }

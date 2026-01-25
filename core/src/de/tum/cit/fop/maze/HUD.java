@@ -9,20 +9,23 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import static com.badlogic.gdx.scenes.scene2d.actions.Actions.*;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 
 public class HUD {
     public Stage stage;
     private Label keyLabel;
     private Table heartTable;
-    private TextureRegion fullHeart, emptyHeart, speedBoostRegion;
+    private TextureRegion fullHeart, emptyHeart, speedBoostRegion, shieldRegion;
     private final int MAX_LIVES = 3;
     private Table powerupTable;
     private Label timerLabel;
 
-    public HUD(SpriteBatch batch, Skin skin, TextureRegion full, TextureRegion empty, TextureRegion speedBoost) {
+    public HUD(SpriteBatch batch, Skin skin, TextureRegion full, TextureRegion empty, TextureRegion speedBoost, TextureRegion shield) {
         this.fullHeart = full;
         this.emptyHeart = empty;
         this.speedBoostRegion = speedBoost;
+        this.shieldRegion = shield;
 
         stage = new Stage(new ScreenViewport(), batch);
         Table mainTable = new Table();
@@ -86,10 +89,41 @@ public class HUD {
 
             powerupTable.add(thunderImg).size(32, 32);
         }
+
+        if (player.getShieldTimer() > 0) {
+            Image shieldImg = new Image(shieldRegion);
+            shieldImg.setColor(Color.CYAN); // Gives it a blue "energy" tint
+
+            // Vertical unfilling logic
+            float ratio = player.getShieldTimer() / 5.0f;
+            shieldImg.setScaleY(ratio);
+
+            powerupTable.add(shieldImg).size(32, 32);
+        }
     }
 
-    public void render() {
-        stage.act();
+    public void showTimeBonus(int amount) {
+        // Create label using your existing timer style
+        Label bonusLabel = new Label("+" + amount, timerLabel.getStyle());
+        bonusLabel.setColor(Color.GREEN);
+
+        // Position it near your timer
+        bonusLabel.setPosition(timerLabel.getX() + 30, timerLabel.getY() + 20);
+
+        stage.addActor(bonusLabel);
+
+        // Clean, short animation code using static imports
+        bonusLabel.addAction(sequence(
+                parallel(
+                        moveBy(0, 40, 1.2f), // Float up 40 pixels
+                        fadeOut(1.2f)        // Fade away
+                ),
+                removeActor()           // Delete from memory when done
+        ));
+    }
+
+    public void render(float delta) {
+        stage.act(delta);
         stage.draw();
         stage.getBatch().setColor(Color.WHITE);
     }
