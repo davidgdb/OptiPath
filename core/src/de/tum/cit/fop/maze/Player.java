@@ -251,19 +251,19 @@ public class Player extends Character {
             if (this.lives < 4) {// Increased limit to 4 slots
                 this.lives++;
                 map.updateTile(tileX, tileY, MazeMap.FLOOR);
-                playSoundEffect("life-pickup.mp3");
+                playSoundEffect("life-sound.mp3");
                 collectedHeart = true;
             }
         }
         if (type == MazeMap.SPEED) {
             speedBoostTimer = MAX_BOOST_TIME;
             map.updateTile(tileX, tileY, MazeMap.FLOOR);
-            playSoundEffect("speed-pickup.mp3");
+            playSoundEffect("speed-sound.mp3");
         }
         if (type == MazeMap.SHIELD) {
             shieldTimer = MAX_SHIELD_TIME;
             map.updateTile(tileX, tileY, MazeMap.FLOOR);
-            playSoundEffect("shield-pickup.mp3");
+            playSoundEffect("shield-sound.mp3");
         }
     }
 
@@ -275,6 +275,7 @@ public class Player extends Character {
         if(mazeMap.getType(vX, vY) == MazeMap.GUN){
             hasWeapon = true;
             mazeMap.updateTile(vX, vY, MazeMap.FLOOR);
+            playSoundEffect("gun-pickup-sound.mp3");
         }
     }
 

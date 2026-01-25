@@ -308,17 +308,6 @@ public class GameScreen implements Screen {
             return; // Prevent rendering after disposal
         }
 
-        if (mazeMap.getType(currentTileX, currentTileY) == MazeMap.CLOCK) {
-            int bonusValue = 20; // Or 5, whatever you prefer
-            levelTimeRemaining += bonusValue;
-
-            // TRIGGER THE ANIMATION HERE
-            hud.showTimeBonus(bonusValue);
-
-            mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
-            player.playSoundEffect("clock-pickup.mp3");
-        }
-
         updateCameraPosition();
         camera.update();
         game.getSpriteBatch().setProjectionMatrix(camera.combined);
