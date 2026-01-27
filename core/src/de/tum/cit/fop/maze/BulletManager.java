@@ -33,6 +33,7 @@ public class BulletManager {
     }
 
     public void update(float delta, MazeMap mazeMap, Player player, ArrayList<Enemy> enemies) {
+        if (player == null || player.isDead()) return;
         Iterator<Bullet> iterator = bullets.iterator();
         while (iterator.hasNext()) {
             Bullet b = iterator.next();
@@ -54,23 +55,29 @@ public class BulletManager {
             }
 
             // enemies hit by player
-            if(b.hitFromPlayer) {
+            if (b.hitFromPlayer) {
                 boolean hit = false;
-                for(int j = enemies.size() - 1; j >= 0; j--){
+                // Iterate BACKWARDS to avoid the modification crash
+                for (int j = enemies.size() - 1; j >= 0; j--) {
                     Enemy e = enemies.get(j);
-                    if(e.boundingBox.overlaps(b.boundingBox)){
-                        if(e.isDead()) {
-                            enemies.remove(j);
+                    if (e.boundingBox.overlaps(b.boundingBox)) {
+
+                        e.damage(1, -1, -1); // Deal damage first
+
+                        if (e.isDead()) {
+                            // Award XP and achievements before removing
                             game.getAchievementManager().onEvent(GameEventType.ENEMY_KILLED);
+                            game.getAchievementManager().addExperience(25);
+
+                            enemies.remove(j); // Now safe because we are going backwards
                         }
-                        else
-                            e.damage(1, -1, -1);
+
                         hit = true;
-                        break;
+                        break; // Exit the loop since the bullet hit something
                     }
                 }
                 if (hit) {
-                    iterator.remove();
+                    iterator.remove(); // Remove the bullet
                 }
             }
         }

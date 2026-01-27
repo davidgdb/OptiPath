@@ -58,6 +58,7 @@ public class MazeRunnerGame extends Game {
         inputManager = new InputManager();
         achievementManager = new AchievementManager();
 
+        achievementManager.setGame(this);
         Json json = new Json();
         @SuppressWarnings("unchecked")
         Array<Achievement> loaded = json.fromJson(Array.class, Achievement.class, Gdx.files.internal("achievements.json"));
@@ -111,6 +112,15 @@ public class MazeRunnerGame extends Game {
         }
         // We MUST create a new GameScreen to reset the state (lives, position, etc.)
         this.setScreen(new GameScreen(this, mapPath));
+    }
+
+    public void goToSkillTree() {
+        Screen current = getScreen();
+        // Only dispose if it's not the menu (consistent with your current architecture)
+        if (current != null && current != menuScreen) {
+            current.dispose();
+        }
+        this.setScreen(new SkillTreeScreen(this));
     }
 
     public void goToGame(GameState state) {

@@ -77,9 +77,12 @@ public class GameScreen implements Screen {
 
         bulletManager = new BulletManager(this, game);
 
+        GameState state = game.getSaveManager().loadGame();
+        if (state == null) state = new GameState();
+
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         Vector2 spawn = mazeMap.getEntryPoint();
-        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager());
+        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager(), state);
 
         spawnEnemies();
         spawnTurrets();
@@ -103,7 +106,7 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager());
+        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager(), state);
         player.setLives(state.getLives());
         player.setHasKey(state.isHasKey());
 
@@ -189,12 +192,14 @@ public class GameScreen implements Screen {
     }
 
     private void saveGame(boolean levelFinished) {
+        GameState persistentState = game.getSaveManager().loadGame();
+        if (persistentState == null) persistentState = new GameState();
         List<GameState.EnemyState> enemyStates = new ArrayList<>();
         for (Enemy enemy : enemies) {
             enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), "DEFAULT"));
         }
 
-        GameState state = new GameState(
+        GameState newState = new GameState(
             mapPath,
             player.getX(),
             player.getY(),
@@ -203,11 +208,15 @@ public class GameScreen implements Screen {
             enemyStates,
             levelFinished
         );
-        
-        // Save current zoom level
-        state.setZoom(camera.zoom);
 
-        game.getSaveManager().saveGame(state);
+        newState.setTotalXP(persistentState.getTotalXP());
+        newState.setSkillPoints(persistentState.getSkillPoints());
+        newState.setHealthLevel(persistentState.getHealthLevel());
+        newState.setSpeedLevel(persistentState.getSpeedLevel());
+        newState.setDefenseLevel(persistentState.getDefenseLevel());
+
+        newState.setZoom(camera.zoom);
+        game.getSaveManager().saveGame(newState);
     }
 
     @Override
@@ -256,9 +265,14 @@ public class GameScreen implements Screen {
             if (!(e instanceof SuiciderEnemy) && player.getBoundingBox().overlaps(e.getBoundingBox())) {
                 if(player.getShieldTimer() <= 0) {
                     player.damage(1, -1, -1);
-                    player.playSoundEffect("enemy-sound.mp3");
                 }
             }
+        }
+
+        if (!player.isDead() && !timeUp) {
+            hud.update(player, levelTimeRemaining);
+            updateCameraPosition();
+            camera.update();
         }
 
         // update timer
@@ -296,7 +310,7 @@ public class GameScreen implements Screen {
         int pX = (int) Math.floor((player.getX()+8)/16);
         int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
-            saveGame(true);
+            game.getAchievementManager().addExperience(50);
             game.goToGameOver(true, score);
             game.getAchievementManager().onEvent(GameEventType.RUNS_COMPLETED);
             if(timeSpent <= 30f)

@@ -31,11 +31,13 @@ public class Player extends Character {
     private float shieldTimer = 0f;
     private final float MAX_SHIELD_TIME = 5.0f;
     public boolean collectedHeart = false;
+    private int defenseLevel = 0;
 
-    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
+    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager, GameState state) {
         super(startX, startY, texture);
-        this.lives = 3;
-        this.speed = 120f;
+        this.lives = 3 + state.getHealthLevel();
+        this.speed = 120f + (state.getSpeedLevel() * 15f);
+        this.defenseLevel = state.getDefenseLevel(); // This fixes the damage method error!
         this.inputManager = inputManager;
         this.animationTimer = 0f;
         this.isMoving = false;
@@ -248,12 +250,10 @@ public class Player extends Character {
             stuckTimer = 0f;
         }
         if (type == MazeMap.LIFE_ITEM) {
-            if (this.lives < 4) {// Increased limit to 4 slots
                 this.lives++;
                 map.updateTile(tileX, tileY, MazeMap.FLOOR);
                 playSoundEffect("life-sound.mp3");
                 collectedHeart = true;
-            }
         }
         if (type == MazeMap.SPEED) {
             speedBoostTimer = MAX_BOOST_TIME;
@@ -321,21 +321,22 @@ public class Player extends Character {
     }
 
     public void playSoundEffect(String filePath) {
-        if (soundEffect != null) {
-            soundEffect.dispose();
-        }
-
-        // Check if sounds exists before loading
         if (Gdx.files.internal(filePath).exists()) {
             try {
+                // 1. Dispose of the OLD sound only if it exists
+                // This prevents the memory from filling up (the crash)
+                if (soundEffect != null) {
+                    soundEffect.stop();    // Stop it first to be safe
+                    soundEffect.dispose(); // Then clear the memory
+                }
+
+                // 2. Load the NEW sound
                 soundEffect = Gdx.audio.newSound(Gdx.files.internal(filePath));
-                long sound = soundEffect.play();
-                soundEffect.setVolume(sound, 1f);
+                soundEffect.play(1.0f);
+
             } catch (Exception e) {
-                Gdx.app.error("Player", "Failed to play sound: " + filePath, e);
+                Gdx.app.log("Player", "Sound Error: " + e.getMessage());
             }
-        } else {
-            Gdx.app.error("Player", "Sound file not found: " + filePath);
         }
     }
 
@@ -362,8 +363,15 @@ public class Player extends Character {
 
     @Override
     public void damage(int amount, float trapX, float trapY) {
-        if (shieldTimer > 0) return; // Invincible!
+        if (shieldTimer > 0|| damageCooldown > 0) return; // Invincible!
+        // Example: 10% chance per defense level to ignore damage
+        float chance = (float) Math.random();
+        // If defenseLevel is 2, there is a 20% chance to block
+        if (chance < (defenseLevel * 0.1f)) return;
         super.damage(amount, trapX, trapY);
+        if (this.lives > 0) {
+            playSoundEffect("enemy-sound.mp3"); // Make sure this filename is exactly correct!
+        }
     }
 
     public int getLives() { return lives; }

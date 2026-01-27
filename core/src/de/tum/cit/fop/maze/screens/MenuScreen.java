@@ -80,6 +80,15 @@ public class MenuScreen implements Screen {
         });
         table.add(leaderboardBtn).width(300).padBottom(10).row();
 
+        TextButton skillTreeBtn = new TextButton("Skill Tree", game.getSkin());
+        skillTreeBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                game.goToSkillTree(); // We will define this in MazeRunnerGame
+            }
+        });
+        table.add(skillTreeBtn).width(300).padBottom(10).row();
+
         TextButton achievementsBtn = new TextButton("Achievements", game.getSkin());
         achievementsBtn.addListener(new ChangeListener() {
             @Override

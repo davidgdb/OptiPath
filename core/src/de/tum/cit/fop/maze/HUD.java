@@ -65,7 +65,7 @@ public class HUD {
         int currentLives = player.getLives();
 
         // We now loop 4 times to show the extra empty slot
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < currentLives; i++) {
             Image heartImg = new Image(fullHeart);
             if (i < currentLives) {
                 // This heart is ACTIVE. It must be full color (White).

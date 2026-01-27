@@ -14,6 +14,11 @@ public class GameState {
     private float zoom = 0.5f;
     private boolean levelFinished;
     private List<EnemyState> enemies;
+    private int totalXP = 0;
+    private int skillPoints = 0;
+    private int speedLevel = 0;
+    private int healthLevel = 0;
+    private int defenseLevel = 0;
 
     public GameState() {}
 
@@ -35,6 +40,11 @@ public class GameState {
     public float getZoom() { return zoom; }
     public boolean isLevelFinished() { return levelFinished; }
     public List<EnemyState> getEnemies() { return enemies; }
+    public int getTotalXP() { return totalXP; }
+    public int getSkillPoints() { return skillPoints; }
+    public int getSpeedLevel() { return speedLevel; }
+    public int getHealthLevel() { return healthLevel; }
+    public int getDefenseLevel() { return defenseLevel; }
 
     public void setLevelPath(String levelPath) { this.levelPath = levelPath; }
     public void setPlayerX(float playerX) { this.playerX = playerX; }
@@ -44,6 +54,11 @@ public class GameState {
     public void setZoom(float zoom) { this.zoom = zoom; }
     public void setLevelFinished(boolean levelFinished) { this.levelFinished = levelFinished; }
     public void setEnemies(List<EnemyState> enemies) { this.enemies = enemies; }
+    public void setTotalXP(int totalXP) { this.totalXP = totalXP; }
+    public void setSkillPoints(int skillPoints) { this.skillPoints = skillPoints; }
+    public void setSpeedLevel(int speedLevel) { this.speedLevel = speedLevel; }
+    public void setHealthLevel(int healthLevel) { this.healthLevel = healthLevel; }
+    public void setDefenseLevel(int defenseLevel) {this.defenseLevel = defenseLevel;}
 
     public static class EnemyState {
         private float x;
