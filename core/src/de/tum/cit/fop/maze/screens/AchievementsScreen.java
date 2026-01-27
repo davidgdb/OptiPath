@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import de.tum.cit.fop.maze.Achievement;
+import de.tum.cit.fop.maze.data.Achievement;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
 public class AchievementsScreen implements Screen {

@@ -9,6 +9,10 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.graphics.Color;
 import de.tum.cit.fop.maze.*;
+import de.tum.cit.fop.maze.managers.BulletManager;
+import de.tum.cit.fop.maze.managers.InputManager;
+import de.tum.cit.fop.maze.utils.Direction;
+import de.tum.cit.fop.maze.utils.GameAction;
 
 public class Player extends Character {
     private boolean hasKey = false;

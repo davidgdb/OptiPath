@@ -1,6 +1,5 @@
 package de.tum.cit.fop.maze.screens;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -13,9 +12,14 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import de.tum.cit.fop.maze.*;
+import de.tum.cit.fop.maze.data.GameState;
 import de.tum.cit.fop.maze.entities.Enemy;
 import de.tum.cit.fop.maze.entities.Player;
 import de.tum.cit.fop.maze.entities.SuiciderEnemy;
+import de.tum.cit.fop.maze.entities.Turret;
+import de.tum.cit.fop.maze.managers.BulletManager;
+import de.tum.cit.fop.maze.utils.GameAction;
+import de.tum.cit.fop.maze.utils.GameEventType;
 
 import java.util.ArrayList;
 import java.util.List;

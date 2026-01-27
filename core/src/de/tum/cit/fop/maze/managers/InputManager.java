@@ -1,8 +1,10 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.managers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Preferences;
+import de.tum.cit.fop.maze.utils.GameAction;
+
 import java.util.HashMap;
 import java.util.Map;
 

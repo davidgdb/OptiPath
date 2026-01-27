@@ -14,7 +14,13 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Json;
+import de.tum.cit.fop.maze.data.Achievement;
+import de.tum.cit.fop.maze.data.GameState;
+import de.tum.cit.fop.maze.managers.AchievementManager;
+import de.tum.cit.fop.maze.managers.InputManager;
+import de.tum.cit.fop.maze.managers.SaveManager;
 import de.tum.cit.fop.maze.screens.*;
+import de.tum.cit.fop.maze.utils.GameAction;
 
 /**
  * The MazeRunnerGame class represents the core of the Maze Runner game.

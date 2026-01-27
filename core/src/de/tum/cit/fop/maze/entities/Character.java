@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import de.tum.cit.fop.maze.Direction;
+import de.tum.cit.fop.maze.utils.Direction;
 import de.tum.cit.fop.maze.MazeMap;
 
 public class Character {

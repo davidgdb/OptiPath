@@ -1,7 +1,11 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.managers;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import de.tum.cit.fop.maze.utils.GameEventType;
+import de.tum.cit.fop.maze.MazeMap;
+import de.tum.cit.fop.maze.MazeRunnerGame;
+import de.tum.cit.fop.maze.entities.Bullet;
 import de.tum.cit.fop.maze.entities.Enemy;
 import de.tum.cit.fop.maze.entities.Player;
 import de.tum.cit.fop.maze.screens.GameScreen;
