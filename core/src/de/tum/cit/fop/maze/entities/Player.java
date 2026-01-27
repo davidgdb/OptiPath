@@ -140,32 +140,20 @@ public class Player extends Character {
                 isMoving = true;
             }
 
-            if(isMoving)
-                animationTimer += delta;
-            else
-                animationTimer = 0f;
-
-            frame = switch (direction){
-                case UP -> walkUp.getKeyFrame(animationTimer,  true);
-                case DOWN -> walkDown.getKeyFrame(animationTimer,  true);
-                case LEFT -> walkLeft.getKeyFrame(animationTimer,  true);
-                case RIGHT -> walkRight.getKeyFrame(animationTimer,  true);
-            };
-
-            sprite.setRegion(frame);
+            updateAnimation(delta);
 
             float frictionFactor = 0.6f; // 60% speed when rubbing against walls
 
             // Pre-check collisions for both axes
-            boolean collidedX = checkCollision(newX, position.y, map);
-            boolean collidedY = checkCollision(position.x, newY, map);
+            boolean collidedX = isColliding(newX, position.y, map);
+            boolean collidedY = isColliding(position.x, newY, map);
 
             // Horizontal Movement Logic (with friction from Y-walls)
             if (!collidedX) {
                 if (collidedY) {
                     // We are hitting a ceiling/floor, apply friction to horizontal slide
                     float frictionX = (newX - position.x) * frictionFactor;
-                    if (!checkCollision(position.x + frictionX, position.y, map)) {
+                    if (!isColliding(position.x + frictionX, position.y, map)) {
                         position.x += frictionX;
                     }
                 } else {
@@ -178,7 +166,7 @@ public class Player extends Character {
                 if (collidedX) {
                     // We are hitting a side wall, apply friction to vertical slide
                     float frictionY = (newY - position.y) * frictionFactor;
-                    if (!checkCollision(position.x, position.y + frictionY, map)) {
+                    if (!isColliding(position.x, position.y + frictionY, map)) {
                         position.y += frictionY;
                     }
                 } else {
@@ -198,7 +186,7 @@ public class Player extends Character {
         handleInteractions(delta, map);
         super.update(delta, map);
 
-        sprite.setPosition(position.x, position.y);
+        // sprite.setPosition(position.x, position.y); // Removed because super.update() does this now
 
         if (damageCooldown > 0.8f) {
             sprite.setColor(Color.RED);
@@ -241,15 +229,13 @@ public class Player extends Character {
         }
 
         // 2. Handle the slow trap separately (keep this logic)
-        if (type == MazeMap.SLOW) {
+        if (type == MazeMap.SLOW)
             speed = 45f;
-        } else {
+        else
             speed = 120f;
-        }
 
-        if (speedBoostTimer > 0) {
+        if (speedBoostTimer > 0)
             speed *= 1.8f; // Boost the current speed (works on floor or slow traps)
-        }
 
         if(type == MazeMap.STUCK && !stuckActive && !stuckCooldown){
             stuckActive = true;
@@ -303,29 +289,13 @@ public class Player extends Character {
         bulletManager.add(new Bullet(getX() + 8, getY() + 8, dx, dy,true));
     }
 
-    private boolean checkCollision(float x, float y, MazeMap map) {
-        float hitX = x + 2;
-        float hitY = y + 2;
-        float size = 12;
-
-        if (isSolid(hitX, hitY, map)) return true;
-        if (isSolid(hitX + size, hitY, map)) return true;
-        if (isSolid(hitX, hitY + size, map)) return true;
-        if (isSolid(hitX + size, hitY + size, map)) return true;
-
-        return false;
-    }
-
-    private boolean isSolid(float x, float y, MazeMap map) {
-        int tileX = (int) Math.floor(x / 16);
-        int tileY = (int) Math.floor(y / 16);
-        int type = map.getType(tileX, tileY);
-
-        if (type == MazeMap.WALL)
+    @Override
+    protected boolean isSolid(int tileType) {
+        if (tileType == MazeMap.WALL)
             return true;
 
         // exit acts as wall if no key
-        return type == MazeMap.EXIT && !hasKey;
+        return tileType == MazeMap.EXIT && !hasKey;
     }
 
     public void playSoundEffect(String fileName) {

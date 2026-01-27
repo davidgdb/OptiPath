@@ -62,7 +62,7 @@ public class BulletManager {
                 boolean hit = false;
                 for(int j = enemies.size() - 1; j >= 0; j--){
                     Enemy e = enemies.get(j);
-                    if(e.boundingBox.overlaps(b.boundingBox)){
+                    if(e.getBoundingBox().overlaps(b.boundingBox)){
                         if(e.isDead()) {
                             enemies.remove(j);
                             game.getAchievementManager().onEvent(GameEventType.ENEMY_KILLED);

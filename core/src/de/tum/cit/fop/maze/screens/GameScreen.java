@@ -388,7 +388,7 @@ public class GameScreen implements Screen {
 
         // draw enemies
         for (Enemy enemy : enemies)
-            enemy.sprite.draw(game.getSpriteBatch());
+            enemy.getSprite().draw(game.getSpriteBatch());
 
         // draw player
         player.getSprite().draw(game.getSpriteBatch());
