@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze.entities;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -20,7 +21,7 @@ public class Player extends Character {
     private float stuckTimeRemaining;
     private boolean stuckActive = false;
     private final InputManager inputManager;
-    private Sound soundEffect;
+    private final AssetManager assetManager;
     private float trapCycleTimer = 0f;
     private final float CYCLE_MAX = 5.0f; // The total length of one full loop
     public float trapHeight = 0f;
@@ -33,11 +34,12 @@ public class Player extends Character {
     public boolean collectedHeart = false;
     private Texture characterSheet;
 
-    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager, Texture characterSheet) {
+    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager, AssetManager assetManager, Texture characterSheet) {
         super(startX, startY, texture);
         this.lives = 3;
         this.speed = 120f;
         this.inputManager = inputManager;
+        this.assetManager = assetManager;
         this.animationTimer = 0f;
         this.isMoving = false;
         this.characterSheet = characterSheet;
@@ -228,7 +230,7 @@ public class Player extends Character {
             else if (inputManager.isPressed(GameAction.MOVE_LEFT)) pushSourceX -= 10;
             if (inputManager.isPressed(GameAction.MOVE_UP)) pushSourceY += 10;
             else if (inputManager.isPressed(GameAction.MOVE_DOWN)) pushSourceY -= 10;
-            if(shieldTimer <= 0) {
+            if(canTakeDamage()) {
                 damage(1, pushSourceX, pushSourceY);
                 playSoundEffect(type == MazeMap.FIRE ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3");
             }
@@ -322,22 +324,16 @@ public class Player extends Character {
         return type == MazeMap.EXIT && !hasKey;
     }
 
-    public void playSoundEffect(String filePath) {
-        if (soundEffect != null) {
-            soundEffect.dispose();
-        }
-
-        // Check if sounds exists before loading
-        if (Gdx.files.internal(filePath).exists()) {
-            try {
-                soundEffect = Gdx.audio.newSound(Gdx.files.internal(filePath));
-                long sound = soundEffect.play();
-                soundEffect.setVolume(sound, 1f);
-            } catch (Exception e) {
-                Gdx.app.error("Player", "Failed to play sound: " + filePath, e);
-            }
+    public void playSoundEffect(String fileName) {
+        // Use AssetManager to get the sound
+        // fileName is expected to be just the name, e.g. "jump.mp3"
+        // We prepend "audio/" to match the key in AssetManager
+        String path = "audio/" + fileName;
+        if (assetManager.isLoaded(path)) {
+            Sound sound = assetManager.get(path, Sound.class);
+            sound.play(1f);
         } else {
-            Gdx.app.error("Player", "Sound file not found: " + filePath);
+            Gdx.app.error("Player", "Sound not loaded: " + path);
         }
     }
 
@@ -382,5 +378,8 @@ public class Player extends Character {
 
     public float getShieldTimer() {
         return shieldTimer;
+    }
+    public boolean canTakeDamage() {
+        return damageCooldown <= 0 && shieldTimer <= 0;
     }
 }

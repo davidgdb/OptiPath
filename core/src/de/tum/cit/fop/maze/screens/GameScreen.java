@@ -79,7 +79,9 @@ public class GameScreen implements Screen {
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         Vector2 spawn = mazeMap.getEntryPoint();
-        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager(), game.getAssetManager().get("character.png", Texture.class));
+        
+        // Pass AssetManager and correct texture key
+        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager(), game.getAssetManager(), game.getAssetManager().get("textures/character.png", Texture.class));
 
         spawnEnemies();
         spawnTurrets();
@@ -103,7 +105,8 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager(), game.getAssetManager().get("character.png", Texture.class));
+        // Pass AssetManager and correct texture key
+        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager(), game.getAssetManager(), game.getAssetManager().get("textures/character.png", Texture.class));
         player.setLives(state.getLives());
         player.setHasKey(state.isHasKey());
 
@@ -125,13 +128,14 @@ public class GameScreen implements Screen {
     }
 
     private void loadAssetTextures() {
-        tileset = game.getAssetManager().get("basictiles.png", Texture.class);
-        mobsTexture = game.getAssetManager().get("mobs.png", Texture.class);
-        arrowTexture = game.getAssetManager().get("exit_arrow.png", Texture.class);
-        spikesTexture = game.getAssetManager().get("spikes.png", Texture.class);
-        turretTexture = game.getAssetManager().get("turret.png", Texture.class);
-        gunTexture = game.getAssetManager().get("gun.png", Texture.class);
-        objectsTexture = game.getAssetManager().get("objects.png", Texture.class);
+        // Retrieve textures from AssetManager using correct "textures/" paths
+        tileset = game.getAssetManager().get("textures/basictiles.png", Texture.class);
+        mobsTexture = game.getAssetManager().get("textures/mobs.png", Texture.class);
+        arrowTexture = game.getAssetManager().get("textures/exit_arrow.png", Texture.class);
+        spikesTexture = game.getAssetManager().get("textures/spikes.png", Texture.class);
+        turretTexture = game.getAssetManager().get("textures/turret.png", Texture.class);
+        gunTexture = game.getAssetManager().get("textures/gun.png", Texture.class);
+        objectsTexture = game.getAssetManager().get("textures/objects.png", Texture.class);
 
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
@@ -254,7 +258,7 @@ public class GameScreen implements Screen {
                 e.update(delta, mazeMap, player);
 
             if (!(e instanceof SuiciderEnemy) && player.getBoundingBox().overlaps(e.getBoundingBox())) {
-                if(player.getShieldTimer() <= 0) {
+                if(player.canTakeDamage()) {
                     player.damage(1, -1, -1);
                     player.playSoundEffect("enemy-sound.mp3");
                 }
@@ -534,6 +538,7 @@ public class GameScreen implements Screen {
     @Override public void show() {}
     @Override public void hide() {}
     @Override public void dispose() {
+        // Textures are now managed by AssetManager, so we don't dispose them here
         if (hud != null) hud.dispose();
         if (font != null) font.dispose();
     }

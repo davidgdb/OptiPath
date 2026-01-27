@@ -6,6 +6,7 @@ import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -62,14 +63,30 @@ public class MazeRunnerGame extends Game {
         assetManager = new AssetManager();
 
         // Queue Assets
-        assetManager.load("basictiles.png", Texture.class);
-        assetManager.load("mobs.png", Texture.class);
-        assetManager.load("character.png", Texture.class);
-        assetManager.load("exit_arrow.png", Texture.class);
-        assetManager.load("spikes.png", Texture.class);
-        assetManager.load("turret.png", Texture.class);
-        assetManager.load("gun.png", Texture.class);
-        assetManager.load("objects.png", Texture.class);
+        assetManager.load("textures/basictiles.png", Texture.class);
+        assetManager.load("textures/mobs.png", Texture.class);
+        assetManager.load("textures/character.png", Texture.class);
+        assetManager.load("textures/exit_arrow.png", Texture.class);
+        assetManager.load("textures/spikes.png", Texture.class);
+        assetManager.load("textures/turret.png", Texture.class);
+        assetManager.load("textures/gun.png", Texture.class);
+        assetManager.load("textures/objects.png", Texture.class);
+
+        // Queue Audio
+        assetManager.load("audio/background.mp3", Music.class);
+        assetManager.load("audio/spawn-sound.mp3", Sound.class);
+        assetManager.load("audio/key-collection-sound.mp3", Sound.class);
+        assetManager.load("audio/trap-encounter-sound.mp3", Sound.class);
+        assetManager.load("audio/spike-trap-sound.mp3", Sound.class);
+        assetManager.load("audio/life-sound.mp3", Sound.class);
+        assetManager.load("audio/speed-sound.mp3", Sound.class);
+        assetManager.load("audio/shield-sound.mp3", Sound.class);
+        assetManager.load("audio/gun-pickup-sound.mp3", Sound.class);
+        assetManager.load("audio/enemy-sound.mp3", Sound.class);
+        assetManager.load("audio/game-over-sound.mp3", Sound.class);
+        assetManager.load("audio/victory-sound.mp3", Sound.class);
+        assetManager.load("audio/clock-pickup.mp3", Sound.class);
+        assetManager.load("audio/explosion-sound.mp3", Sound.class);
 
         assetManager.finishLoading();
 
@@ -183,7 +200,7 @@ public class MazeRunnerGame extends Game {
     }
 
     private void loadCharacterAnimation() {
-        characterTexture = assetManager.get("character.png", Texture.class);
+        characterTexture = assetManager.get("textures/character.png", Texture.class);
         TextureRegion walk1 = new TextureRegion(characterTexture, 0, 0, 16, 32);
         TextureRegion walk2 = new TextureRegion(characterTexture, 16, 0, 16, 32);
         TextureRegion walk3 = new TextureRegion(characterTexture, 32, 0, 16, 32);
@@ -194,9 +211,11 @@ public class MazeRunnerGame extends Game {
     public void playMusic(String filePath) {
         if (backgroundMusic != null) {
             backgroundMusic.stop();
-            backgroundMusic.dispose();
+            // We don't dispose here because AssetManager owns it
         }
-        backgroundMusic = Gdx.audio.newMusic(Gdx.files.internal(filePath));
+        // filePath is just the filename, e.g. "background.mp3"
+        // We need to prepend "audio/" to match the key in AssetManager
+        backgroundMusic = assetManager.get("audio/" + filePath, Music.class);
         backgroundMusic.setLooping(true);
         backgroundMusic.setVolume(0.1f);
         backgroundMusic.play();
@@ -218,7 +237,7 @@ public class MazeRunnerGame extends Game {
 
         spriteBatch.dispose();
         skin.dispose();
-        if (backgroundMusic != null) backgroundMusic.dispose();
+        // backgroundMusic is managed by AssetManager
         if (assetManager != null) assetManager.dispose();
     }
 }
