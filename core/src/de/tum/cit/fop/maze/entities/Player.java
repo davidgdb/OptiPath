@@ -31,14 +31,16 @@ public class Player extends Character {
     private float shieldTimer = 0f;
     private final float MAX_SHIELD_TIME = 5.0f;
     public boolean collectedHeart = false;
+    private Texture characterSheet;
 
-    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
+    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager, Texture characterSheet) {
         super(startX, startY, texture);
         this.lives = 3;
         this.speed = 120f;
         this.inputManager = inputManager;
         this.animationTimer = 0f;
         this.isMoving = false;
+        this.characterSheet = characterSheet;
 
         loadAnimations();
     }
@@ -340,8 +342,8 @@ public class Player extends Character {
     }
 
     private void loadAnimations(){
-        Texture playerSprite = new Texture(Gdx.files.internal("character.png"));
-        TextureRegion[][] split = TextureRegion.split(playerSprite, 16, 32);
+        // Use the passed texture instead of loading a new one
+        TextureRegion[][] split = TextureRegion.split(characterSheet, 16, 32);
         TextureRegion[] walkDownFrames = new TextureRegion[4];
         TextureRegion[] walkUpFrames = new TextureRegion[4];
         TextureRegion[] walkLeftFrames = new TextureRegion[4];

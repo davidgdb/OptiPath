@@ -79,7 +79,7 @@ public class GameScreen implements Screen {
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         Vector2 spawn = mazeMap.getEntryPoint();
-        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager());
+        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager(), game.getAssetManager().get("character.png", Texture.class));
 
         spawnEnemies();
         spawnTurrets();
@@ -103,7 +103,7 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager());
+        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager(), game.getAssetManager().get("character.png", Texture.class));
         player.setLives(state.getLives());
         player.setHasKey(state.isHasKey());
 
@@ -113,7 +113,7 @@ public class GameScreen implements Screen {
 
         for (GameState.EnemyState enemyState : state.getEnemies()) {
             // Currently only one enemy type supported, but structure allows for more
-            enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion));
+            enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion, mobsTexture));
         }
 
         // Remove key from map if player already has it and replace with floor
@@ -125,13 +125,13 @@ public class GameScreen implements Screen {
     }
 
     private void loadAssetTextures() {
-        tileset = new Texture(Gdx.files.internal("basictiles.png"));
-        mobsTexture = new Texture(Gdx.files.internal("mobs.png"));
-        arrowTexture = new Texture(Gdx.files.internal("exit_arrow.png"));
-        spikesTexture = new Texture(Gdx.files.internal("spikes.png"));
-        turretTexture = new Texture(Gdx.files.internal("turret.png"));
-        gunTexture = new Texture(Gdx.files.internal("gun.png"));
-        objectsTexture = new Texture(Gdx.files.internal("objects.png"));
+        tileset = game.getAssetManager().get("basictiles.png", Texture.class);
+        mobsTexture = game.getAssetManager().get("mobs.png", Texture.class);
+        arrowTexture = game.getAssetManager().get("exit_arrow.png", Texture.class);
+        spikesTexture = game.getAssetManager().get("spikes.png", Texture.class);
+        turretTexture = game.getAssetManager().get("turret.png", Texture.class);
+        gunTexture = game.getAssetManager().get("gun.png", Texture.class);
+        objectsTexture = game.getAssetManager().get("objects.png", Texture.class);
 
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
@@ -161,12 +161,12 @@ public class GameScreen implements Screen {
         for (int x = 0; x < w; x++) {
             for (int y = 0; y < h; y++) {
                 if (mazeMap.getType(x, y) == MazeMap.ENEMY) {
-                    enemies.add(new Enemy(x * 16, y * 16, enemyRegion));
+                    enemies.add(new Enemy(x * 16, y * 16, enemyRegion, mobsTexture));
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
                     enemiesSpawned++;
                 }
                 if(mazeMap.getType(x, y) == MazeMap.SUICIDER){
-                    enemies.add(new SuiciderEnemy(x * 16, y * 16, suiciderRegion));
+                    enemies.add(new SuiciderEnemy(x * 16, y * 16, suiciderRegion, mobsTexture));
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
                     enemiesSpawned++;
                 }
@@ -534,14 +534,7 @@ public class GameScreen implements Screen {
     @Override public void show() {}
     @Override public void hide() {}
     @Override public void dispose() {
-        if (tileset != null) tileset.dispose();
-        if (mobsTexture != null) mobsTexture.dispose();
-        if (arrowTexture != null) arrowTexture.dispose();
         if (hud != null) hud.dispose();
-        if (spikesTexture != null) spikesTexture.dispose();
-        if (turretTexture != null) turretTexture.dispose();
-        if (gunTexture != null) gunTexture.dispose();
-        if (objectsTexture != null) objectsTexture.dispose();
         if (font != null) font.dispose();
     }
 }

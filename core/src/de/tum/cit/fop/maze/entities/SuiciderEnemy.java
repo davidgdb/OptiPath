@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze.entities;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import de.tum.cit.fop.maze.Direction;
@@ -12,8 +13,8 @@ public class SuiciderEnemy extends Enemy {
     private float fuseTimer = 0.4f;
     private boolean fuseLit = false;
 
-    public SuiciderEnemy(float x, float y, TextureRegion texture) {
-        super(x, y, texture);
+    public SuiciderEnemy(float x, float y, TextureRegion texture, Texture mobsSheet) {
+        super(x, y, texture, mobsSheet);
         this.state = EnemyState.CHASE;
         this.speed = 10f;
         this.lives = 3;

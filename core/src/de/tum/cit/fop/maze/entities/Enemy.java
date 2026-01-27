@@ -21,10 +21,10 @@ public class Enemy extends Character {
     public Sprite sprite;
     public Rectangle boundingBox;
     protected Direction currentDirection;
-    protected Texture mobsSprite = new Texture(Gdx.files.internal("mobs.png"));
-    protected TextureRegion[][] split = TextureRegion.split(mobsSprite, 16, 16);
+    protected Texture mobsSprite;
+    protected TextureRegion[][] split;
 
-    public Enemy(float x, float y, TextureRegion texture) {
+    public Enemy(float x, float y, TextureRegion texture, Texture mobsSheet) {
         super(x, y, texture);
         this.lives = 2;
         this.speed = 50f; // slower than player
@@ -36,6 +36,8 @@ public class Enemy extends Character {
         this.animationTimer = 0f;
         this.isMoving = false;
         this.currentDirection = Direction.DOWN;
+        this.mobsSprite = mobsSheet;
+        this.split = TextureRegion.split(mobsSprite, 16, 16);
 
         loadAnimations();
     }

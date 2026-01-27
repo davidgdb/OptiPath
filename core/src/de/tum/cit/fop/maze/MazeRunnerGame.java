@@ -4,6 +4,7 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -20,7 +21,7 @@ import de.tum.cit.fop.maze.screens.*;
  */
 public class MazeRunnerGame extends Game {
     private static final String PREF_FULLSCREEN = "fullscreen_enabled";
-    
+
     private SpriteBatch spriteBatch;
     private Skin skin;
     private Animation<TextureRegion> characterDownAnimation;
@@ -29,6 +30,7 @@ public class MazeRunnerGame extends Game {
     private SaveManager saveManager;
     private InputManager inputManager;
     private AchievementManager achievementManager;
+    private AssetManager assetManager;
 
     // cache the main menu
     private MenuScreen menuScreen;
@@ -39,7 +41,7 @@ public class MazeRunnerGame extends Game {
         // Restore display mode from preferences
         Preferences prefs = Gdx.app.getPreferences("maze_runner_settings");
         boolean fullscreen = prefs.getBoolean(PREF_FULLSCREEN, true);
-        
+
         if (fullscreen) {
             if (!Gdx.graphics.isFullscreen()) {
                 Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode(Gdx.graphics.getMonitor()));
@@ -57,6 +59,19 @@ public class MazeRunnerGame extends Game {
         saveManager = new SaveManager();
         inputManager = new InputManager();
         achievementManager = new AchievementManager();
+        assetManager = new AssetManager();
+
+        // Queue Assets
+        assetManager.load("basictiles.png", Texture.class);
+        assetManager.load("mobs.png", Texture.class);
+        assetManager.load("character.png", Texture.class);
+        assetManager.load("exit_arrow.png", Texture.class);
+        assetManager.load("spikes.png", Texture.class);
+        assetManager.load("turret.png", Texture.class);
+        assetManager.load("gun.png", Texture.class);
+        assetManager.load("objects.png", Texture.class);
+
+        assetManager.finishLoading();
 
         Json json = new Json();
         @SuppressWarnings("unchecked")
@@ -168,7 +183,7 @@ public class MazeRunnerGame extends Game {
     }
 
     private void loadCharacterAnimation() {
-        characterTexture = new Texture(Gdx.files.internal("character.png"));
+        characterTexture = assetManager.get("character.png", Texture.class);
         TextureRegion walk1 = new TextureRegion(characterTexture, 0, 0, 16, 32);
         TextureRegion walk2 = new TextureRegion(characterTexture, 16, 0, 16, 32);
         TextureRegion walk3 = new TextureRegion(characterTexture, 32, 0, 16, 32);
@@ -193,6 +208,7 @@ public class MazeRunnerGame extends Game {
     public SaveManager getSaveManager() { return saveManager; }
     public InputManager getInputManager() { return inputManager; }
     public AchievementManager getAchievementManager() { return achievementManager; }
+    public AssetManager getAssetManager() { return assetManager; }
 
     @Override
     public void dispose() {
@@ -203,6 +219,6 @@ public class MazeRunnerGame extends Game {
         spriteBatch.dispose();
         skin.dispose();
         if (backgroundMusic != null) backgroundMusic.dispose();
-        if (characterTexture != null) characterTexture.dispose();
+        if (assetManager != null) assetManager.dispose();
     }
 }
