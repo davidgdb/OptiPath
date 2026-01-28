@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.utils;
 
 /**
  * Enum of logical actions in the game.
@@ -16,5 +16,6 @@ public enum GameAction {
     SHOOT_UP,
     SHOOT_LEFT,
     SHOOT_DOWN,
-    SHOOT_RIGHT
+    SHOOT_RIGHT,
+    TOGGLE_CONSOLE
 }

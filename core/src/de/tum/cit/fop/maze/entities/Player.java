@@ -1,12 +1,18 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.entities;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.graphics.Color;
+import de.tum.cit.fop.maze.*;
+import de.tum.cit.fop.maze.managers.BulletManager;
+import de.tum.cit.fop.maze.managers.InputManager;
+import de.tum.cit.fop.maze.utils.Direction;
+import de.tum.cit.fop.maze.utils.GameAction;
 
 public class Player extends Character {
     private boolean hasKey = false;
@@ -19,7 +25,7 @@ public class Player extends Character {
     private float stuckTimeRemaining;
     private boolean stuckActive = false;
     private final InputManager inputManager;
-    private Sound soundEffect;
+    private final AssetManager assetManager;
     private float trapCycleTimer = 0f;
     private final float CYCLE_MAX = 5.0f; // The total length of one full loop
     public float trapHeight = 0f;
@@ -30,14 +36,22 @@ public class Player extends Character {
     private float shieldTimer = 0f;
     private final float MAX_SHIELD_TIME = 5.0f;
     public boolean collectedHeart = false;
+    private Texture characterSheet;
 
-    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager) {
+    private boolean godMode = false;
+    private boolean noclip = false;
+    private float baseSpeed = 120f;
+
+    public Player(float startX, float startY, TextureRegion texture, InputManager inputManager, AssetManager assetManager, Texture characterSheet) {
         super(startX, startY, texture);
         this.lives = 3;
         this.speed = 120f;
+        this.baseSpeed = 120f;
         this.inputManager = inputManager;
+        this.assetManager = assetManager;
         this.animationTimer = 0f;
         this.isMoving = false;
+        this.characterSheet = characterSheet;
 
         loadAnimations();
     }
@@ -131,32 +145,20 @@ public class Player extends Character {
                 isMoving = true;
             }
 
-            if(isMoving)
-                animationTimer += delta;
-            else
-                animationTimer = 0f;
-
-            frame = switch (direction){
-                case UP -> walkUp.getKeyFrame(animationTimer,  true);
-                case DOWN -> walkDown.getKeyFrame(animationTimer,  true);
-                case LEFT -> walkLeft.getKeyFrame(animationTimer,  true);
-                case RIGHT -> walkRight.getKeyFrame(animationTimer,  true);
-            };
-
-            sprite.setRegion(frame);
+            updateAnimation(delta);
 
             float frictionFactor = 0.6f; // 60% speed when rubbing against walls
 
             // Pre-check collisions for both axes
-            boolean collidedX = checkCollision(newX, position.y, map);
-            boolean collidedY = checkCollision(position.x, newY, map);
+            boolean collidedX = isColliding(newX, position.y, map);
+            boolean collidedY = isColliding(position.x, newY, map);
 
             // Horizontal Movement Logic (with friction from Y-walls)
             if (!collidedX) {
                 if (collidedY) {
                     // We are hitting a ceiling/floor, apply friction to horizontal slide
                     float frictionX = (newX - position.x) * frictionFactor;
-                    if (!checkCollision(position.x + frictionX, position.y, map)) {
+                    if (!isColliding(position.x + frictionX, position.y, map)) {
                         position.x += frictionX;
                     }
                 } else {
@@ -169,7 +171,7 @@ public class Player extends Character {
                 if (collidedX) {
                     // We are hitting a side wall, apply friction to vertical slide
                     float frictionY = (newY - position.y) * frictionFactor;
-                    if (!checkCollision(position.x, position.y + frictionY, map)) {
+                    if (!isColliding(position.x, position.y + frictionY, map)) {
                         position.y += frictionY;
                     }
                 } else {
@@ -189,7 +191,7 @@ public class Player extends Character {
         handleInteractions(delta, map);
         super.update(delta, map);
 
-        sprite.setPosition(position.x, position.y);
+        // sprite.setPosition(position.x, position.y); // Removed because super.update() does this now
 
         if (damageCooldown > 0.8f) {
             sprite.setColor(Color.RED);
@@ -225,24 +227,22 @@ public class Player extends Character {
             else if (inputManager.isPressed(GameAction.MOVE_LEFT)) pushSourceX -= 10;
             if (inputManager.isPressed(GameAction.MOVE_UP)) pushSourceY += 10;
             else if (inputManager.isPressed(GameAction.MOVE_DOWN)) pushSourceY -= 10;
-            if(shieldTimer <= 0) {
+            if(canTakeDamage()) {
                 damage(1, pushSourceX, pushSourceY);
                 playSoundEffect(type == MazeMap.FIRE ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3");
             }
         }
 
         // 2. Handle the slow trap separately (keep this logic)
-        if (type == MazeMap.SLOW) {
-            speed = 45f;
-        } else {
-            speed = 120f;
-        }
+        if (type == MazeMap.SLOW && !godMode && !noclip)
+            speed = baseSpeed * 0.4f;
+        else
+            speed = baseSpeed;
 
-        if (speedBoostTimer > 0) {
+        if (speedBoostTimer > 0)
             speed *= 1.8f; // Boost the current speed (works on floor or slow traps)
-        }
 
-        if(type == MazeMap.STUCK && !stuckActive && !stuckCooldown){
+        if(type == MazeMap.STUCK && !stuckActive && !stuckCooldown && !godMode && !noclip){
             stuckActive = true;
             stuckTimer = 0f;
         }
@@ -294,53 +294,32 @@ public class Player extends Character {
         bulletManager.add(new Bullet(getX() + 8, getY() + 8, dx, dy,true));
     }
 
-    private boolean checkCollision(float x, float y, MazeMap map) {
-        float hitX = x + 2;
-        float hitY = y + 2;
-        float size = 12;
-
-        if (isSolid(hitX, hitY, map)) return true;
-        if (isSolid(hitX + size, hitY, map)) return true;
-        if (isSolid(hitX, hitY + size, map)) return true;
-        if (isSolid(hitX + size, hitY + size, map)) return true;
-
-        return false;
-    }
-
-    private boolean isSolid(float x, float y, MazeMap map) {
-        int tileX = (int) Math.floor(x / 16);
-        int tileY = (int) Math.floor(y / 16);
-        int type = map.getType(tileX, tileY);
-
-        if (type == MazeMap.WALL)
+    @Override
+    protected boolean isSolid(int tileType) {
+        if (noclip) return false;
+        if (tileType == MazeMap.WALL)
             return true;
 
         // exit acts as wall if no key
-        return type == MazeMap.EXIT && !hasKey;
+        return tileType == MazeMap.EXIT && !hasKey;
     }
 
-    public void playSoundEffect(String filePath) {
-        if (soundEffect != null) {
-            soundEffect.dispose();
-        }
-        
-        // Check if sounds exists before loading
-        if (Gdx.files.internal(filePath).exists()) {
-            try {
-                soundEffect = Gdx.audio.newSound(Gdx.files.internal(filePath));
-                long sound = soundEffect.play();
-                soundEffect.setVolume(sound, 1f);
-            } catch (Exception e) {
-                Gdx.app.error("Player", "Failed to play sound: " + filePath, e);
-            }
+    public void playSoundEffect(String fileName) {
+        // Use AssetManager to get the sound
+        // fileName is expected to be just the name, e.g. "jump.mp3"
+        // We prepend "audio/" to match the key in AssetManager
+        String path = "audio/" + fileName;
+        if (assetManager.isLoaded(path)) {
+            Sound sound = assetManager.get(path, Sound.class);
+            sound.play(1f);
         } else {
-            Gdx.app.error("Player", "Sound file not found: " + filePath);
+            Gdx.app.error("Player", "Sound not loaded: " + path);
         }
     }
 
     private void loadAnimations(){
-        Texture playerSprite = new Texture(Gdx.files.internal("character.png"));
-        TextureRegion[][] split = TextureRegion.split(playerSprite, 16, 32);
+        // Use the passed texture instead of loading a new one
+        TextureRegion[][] split = TextureRegion.split(characterSheet, 16, 32);
         TextureRegion[] walkDownFrames = new TextureRegion[4];
         TextureRegion[] walkUpFrames = new TextureRegion[4];
         TextureRegion[] walkLeftFrames = new TextureRegion[4];
@@ -361,6 +340,7 @@ public class Player extends Character {
 
     @Override
     public void damage(int amount, float trapX, float trapY) {
+        if (godMode) return;
         if (shieldTimer > 0) return; // Invincible!
         super.damage(amount, trapX, trapY);
     }
@@ -380,4 +360,16 @@ public class Player extends Character {
     public float getShieldTimer() {
         return shieldTimer;
     }
+    public boolean canTakeDamage() {
+        return damageCooldown <= 0 && shieldTimer <= 0;
+    }
+
+    public boolean isGodMode() { return godMode; }
+    public void setGodMode(boolean godMode) { this.godMode = godMode; }
+
+    public boolean isNoclip() { return noclip; }
+    public void setNoclip(boolean noclip) { this.noclip = noclip; }
+
+    @Override
+    public void setSpeed(float speed) { this.baseSpeed = speed; }
 }

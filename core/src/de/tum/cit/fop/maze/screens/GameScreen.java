@@ -1,19 +1,29 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.screens;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import de.tum.cit.fop.maze.*;
+import de.tum.cit.fop.maze.data.GameState;
+import de.tum.cit.fop.maze.entities.Enemy;
+import de.tum.cit.fop.maze.entities.Player;
+import de.tum.cit.fop.maze.entities.SuiciderEnemy;
+import de.tum.cit.fop.maze.entities.Turret;
+import de.tum.cit.fop.maze.managers.BulletManager;
+import de.tum.cit.fop.maze.ui.DeveloperConsole;
+import de.tum.cit.fop.maze.ui.HUD;
+import de.tum.cit.fop.maze.utils.GameAction;
+import de.tum.cit.fop.maze.utils.GameEventType;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,6 +61,8 @@ public class GameScreen implements Screen {
     private StringBuilder uiStringBuilder = new StringBuilder();
 
     private ArrayList<Turret> turrets = new ArrayList<>();
+    private DeveloperConsole console;
+    private Stage stage;
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
@@ -76,10 +88,19 @@ public class GameScreen implements Screen {
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         Vector2 spawn = mazeMap.getEntryPoint();
-        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager());
+        
+        // Pass AssetManager and correct texture key
+        player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager(), game.getAssetManager(), game.getAssetManager().get("textures/character.png", Texture.class));
 
         spawnEnemies();
         spawnTurrets();
+        
+        // Setup Stage for Console
+        stage = new Stage(new ExtendViewport(1280, 720));
+        console = new DeveloperConsole(game.getSkin(), this, player);
+        console.setSize(600, 300); // Set a reasonable size for the console
+        console.setPosition(0, 720 - 300); // Top left corner
+        stage.addActor(console);
     }
 
     public GameScreen(MazeRunnerGame game, GameState state) {
@@ -100,7 +121,8 @@ public class GameScreen implements Screen {
         loadAssetTextures();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager());
+        // Pass AssetManager and correct texture key
+        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager(), game.getAssetManager(), game.getAssetManager().get("textures/character.png", Texture.class));
         player.setLives(state.getLives());
         player.setHasKey(state.isHasKey());
 
@@ -110,7 +132,7 @@ public class GameScreen implements Screen {
 
         for (GameState.EnemyState enemyState : state.getEnemies()) {
             // Currently only one enemy type supported, but structure allows for more
-            enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion));
+            enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion, mobsTexture));
         }
 
         // Remove key from map if player already has it and replace with floor
@@ -119,16 +141,24 @@ public class GameScreen implements Screen {
                 for (int y = 0; y < mazeMap.getHeight(); y++)
                     if (mazeMap.getType(x, y) == MazeMap.KEY)
                         mazeMap.updateTile(x, y, MazeMap.FLOOR);
+                        
+        // Setup Stage for Console
+        stage = new Stage(new ExtendViewport(1280, 720));
+        console = new DeveloperConsole(game.getSkin(), this, player);
+        console.setSize(600, 300);
+        console.setPosition(0, 720 - 300);
+        stage.addActor(console);
     }
 
     private void loadAssetTextures() {
-        tileset = new Texture(Gdx.files.internal("basictiles.png"));
-        mobsTexture = new Texture(Gdx.files.internal("mobs.png"));
-        arrowTexture = new Texture(Gdx.files.internal("exit_arrow.png"));
-        spikesTexture = new Texture(Gdx.files.internal("spikes.png"));
-        turretTexture = new Texture(Gdx.files.internal("turret.png"));
-        gunTexture = new Texture(Gdx.files.internal("gun.png"));
-        objectsTexture = new Texture(Gdx.files.internal("objects.png"));
+        // Retrieve textures from AssetManager using correct "textures/" paths
+        tileset = game.getAssetManager().get("textures/basictiles.png", Texture.class);
+        mobsTexture = game.getAssetManager().get("textures/mobs.png", Texture.class);
+        arrowTexture = game.getAssetManager().get("textures/exit_arrow.png", Texture.class);
+        spikesTexture = game.getAssetManager().get("textures/spikes.png", Texture.class);
+        turretTexture = game.getAssetManager().get("textures/turret.png", Texture.class);
+        gunTexture = game.getAssetManager().get("textures/gun.png", Texture.class);
+        objectsTexture = game.getAssetManager().get("textures/objects.png", Texture.class);
 
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
@@ -158,12 +188,12 @@ public class GameScreen implements Screen {
         for (int x = 0; x < w; x++) {
             for (int y = 0; y < h; y++) {
                 if (mazeMap.getType(x, y) == MazeMap.ENEMY) {
-                    enemies.add(new Enemy(x * 16, y * 16, enemyRegion));
+                    enemies.add(new Enemy(x * 16, y * 16, enemyRegion, mobsTexture));
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
                     enemiesSpawned++;
                 }
                 if(mazeMap.getType(x, y) == MazeMap.SUICIDER){
-                    enemies.add(new SuiciderEnemy(x * 16, y * 16, suiciderRegion));
+                    enemies.add(new SuiciderEnemy(x * 16, y * 16, suiciderRegion, mobsTexture));
                     mazeMap.updateTile(x, y, MazeMap.FLOOR);
                     enemiesSpawned++;
                 }
@@ -179,6 +209,10 @@ public class GameScreen implements Screen {
                 }
             }
         }
+    }
+    
+    public void killAllEnemies() {
+        enemies.clear();
     }
 
     public void saveGame() {
@@ -209,6 +243,40 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
+        // Console Toggle
+        if (game.getInputManager().isJustPressed(GameAction.TOGGLE_CONSOLE)) {
+            console.toggle();
+            if (console.isVisible()) {
+                com.badlogic.gdx.Gdx.input.setInputProcessor(stage);
+            } else {
+                com.badlogic.gdx.Gdx.input.setInputProcessor(game.getInputManager());
+            }
+        }
+
+        if (console.isVisible()) {
+            // Only render game, don't update logic if console is open (optional, but good for pausing)
+            // But requirement says "Input Blocking: In update(), check if (console.isVisible()) return;"
+            // Since update logic is inside render(), we do it here.
+            
+            // We still need to clear screen and draw current state
+            ScreenUtils.clear(0, 0, 0, 1);
+            
+            updateCameraPosition();
+            camera.update();
+            game.getSpriteBatch().setProjectionMatrix(camera.combined);
+            
+            game.getSpriteBatch().begin();
+            drawMap();
+            drawEntities();
+            game.getSpriteBatch().end();
+            
+            hud.render(delta); // Draw HUD
+            
+            stage.act(delta);
+            stage.draw();
+            return;
+        }
+
         if (game.getInputManager().isJustPressed(GameAction.PAUSE)) {
             game.goToPause(this);
             return; // Prevent rendering after switching screen
@@ -251,7 +319,7 @@ public class GameScreen implements Screen {
                 e.update(delta, mazeMap, player);
 
             if (!(e instanceof SuiciderEnemy) && player.getBoundingBox().overlaps(e.getBoundingBox())) {
-                if(player.getShieldTimer() <= 0) {
+                if(player.canTakeDamage()) {
                     player.damage(1, -1, -1);
                     player.playSoundEffect("enemy-sound.mp3");
                 }
@@ -300,9 +368,9 @@ public class GameScreen implements Screen {
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_30S);
             if(timeSpent <= 60f)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_60S);
-            if(player.lives == maxLives)
+            if(player.getLives() == maxLives)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_NO_DAMAGE);
-            if(player.lives == 1)
+            if(player.getLives() == 1)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_1_LIFE);
             player.playSoundEffect("victory-sound.mp3");
             return; // Prevent rendering after disposal
@@ -315,8 +383,18 @@ public class GameScreen implements Screen {
         ScreenUtils.clear(0, 0, 0, 1);
 
         game.getSpriteBatch().begin();
+        drawMap();
+        drawEntities();
+        renderCompass(delta);
+        game.getSpriteBatch().end();
 
-        // draw map
+        hud.render(delta);
+        
+        // Draw console on top if needed (though logic above handles it, this is for when it's closing/animating if we added that)
+        // But since we return early if visible, this part is only reached if not visible.
+    }
+    
+    private void drawMap() {
         float tileSize = 16f;
         int width = mazeMap.getWidth();
         int height = mazeMap.getHeight();
@@ -374,13 +452,15 @@ public class GameScreen implements Screen {
                 else if (type == MazeMap.CLOCK) game.getSpriteBatch().draw(clockRegion, x * tileSize, y * tileSize, tileSize, tileSize);
             }
         }
-
+    }
+    
+    private void drawEntities() {
         // draw enemies
         for (Enemy enemy : enemies)
-            enemy.sprite.draw(game.getSpriteBatch());
+            enemy.getSprite().draw(game.getSpriteBatch());
 
         // draw player
-        player.sprite.draw(game.getSpriteBatch());
+        player.getSprite().draw(game.getSpriteBatch());
 
         // draw bullets
         bulletManager.render(game.getSpriteBatch());
@@ -410,12 +490,6 @@ public class GameScreen implements Screen {
             font.draw(game.getSpriteBatch(), uiStringBuilder, player.getX(), player.getY() + 60);
             font.setColor(Color.WHITE); // Reset color
         }
-
-        renderCompass(delta);
-
-        game.getSpriteBatch().end();
-
-        hud.render(delta);
     }
 
     private int calculateScore(float timeSpent, int livesRemaining, int enemiesKilled, int totalEnemies){
@@ -525,20 +599,19 @@ public class GameScreen implements Screen {
     @Override public void resize(int width, int height) {
         viewport.update(width, height, false);
         hud.resize(width, height);
+        stage.getViewport().update(width, height, true);
     }
     @Override public void pause() {}
     @Override public void resume() {}
-    @Override public void show() {}
+    @Override public void show() {
+        // Ensure input processor is set correctly when screen is shown
+        com.badlogic.gdx.Gdx.input.setInputProcessor(game.getInputManager());
+    }
     @Override public void hide() {}
     @Override public void dispose() {
-        if (tileset != null) tileset.dispose();
-        if (mobsTexture != null) mobsTexture.dispose();
-        if (arrowTexture != null) arrowTexture.dispose();
+        // Textures are now managed by AssetManager, so we don't dispose them here
         if (hud != null) hud.dispose();
-        if (spikesTexture != null) spikesTexture.dispose();
-        if (turretTexture != null) turretTexture.dispose();
-        if (gunTexture != null) gunTexture.dispose();
-        if (objectsTexture != null) objectsTexture.dispose();
         if (font != null) font.dispose();
+        if (stage != null) stage.dispose();
     }
 }

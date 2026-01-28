@@ -1,8 +1,10 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.managers;
 
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Json;
+import de.tum.cit.fop.maze.data.Achievement;
+import de.tum.cit.fop.maze.utils.GameEventType;
 
 public class AchievementManager {
     private Array<Achievement> achievements =  new Array<>();

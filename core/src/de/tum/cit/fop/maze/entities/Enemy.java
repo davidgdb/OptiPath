@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.entities;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
@@ -7,6 +7,11 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import de.tum.cit.fop.maze.AStarPathfinder;
+import de.tum.cit.fop.maze.PathNode;
+import de.tum.cit.fop.maze.utils.Direction;
+import de.tum.cit.fop.maze.utils.EnemyState;
+import de.tum.cit.fop.maze.MazeMap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,30 +19,33 @@ import java.util.Random;
 
 public class Enemy extends Character {
     private float moveTimer = 0f;
-    private int direction = 0; // 0=stop, 1=up, 2=down, 3=left, 4=right
+    private int moveDirection = 0; // 0=stop, 1=up, 2=down, 3=left, 4=right
     private Random random;
     public EnemyState state;
-    public Sprite sprite;
-    public Rectangle boundingBox;
-    protected Direction currentDirection;
     protected Texture mobsSprite = new Texture(Gdx.files.internal("mobs.png"));
     protected TextureRegion[][] split = TextureRegion.split(mobsSprite, 16, 16);
     private List<PathNode> path =  new ArrayList<>();
     private int pathIndex = 0;
     private float pathTimer = 0f;
 
-    public Enemy(float x, float y, TextureRegion texture) {
+    public Enemy(float x, float y, TextureRegion texture, Texture mobsSheet) {
         super(x, y, texture);
         this.lives = 2;
         this.speed = 50f; // slower than player
         this.random = new Random();
         this.state = EnemyState.PATROL;
-        this.sprite = new Sprite(texture);
         this.sprite.setPosition(x, y);
-        boundingBox = new Rectangle(x, y, sprite.getWidth(), sprite.getHeight());
+
+        // Adjust bounding box to match sprite size minus 1 pixel, to preserve original collision behavior
+        // Original code used x + width - 1 for collision checks.
+        this.boundsOffset.set(0, 0);
+        this.boundingBox.set(x, y, sprite.getWidth() - 1, sprite.getHeight() - 1);
+
         this.animationTimer = 0f;
         this.isMoving = false;
-        this.currentDirection = Direction.DOWN;
+        this.direction = Direction.DOWN;
+        this.mobsSprite = mobsSheet;
+        this.split = TextureRegion.split(mobsSprite, 16, 16);
 
         loadAnimations();
     }
@@ -62,22 +70,9 @@ public class Enemy extends Character {
                 break;
         }
 
-        if(isMoving)
-            animationTimer += delta;
-        else
-            animationTimer = 0f;
+        updateAnimation(delta);
 
-        frame = switch (currentDirection){
-            case UP -> walkUp.getKeyFrame(animationTimer,  true);
-            case DOWN -> walkDown.getKeyFrame(animationTimer,  true);
-            case LEFT -> walkLeft.getKeyFrame(animationTimer,  true);
-            case RIGHT -> walkRight.getKeyFrame(animationTimer,  true);
-        };
-
-        sprite.setRegion(frame);
-
-        sprite.setPosition(position.x, position.y);
-        boundingBox.setPosition(sprite.getX(), sprite.getY());
+        // Bounding box and sprite update is handled in super.update()
         super.update(delta, map);
     }
 
@@ -87,26 +82,26 @@ public class Enemy extends Character {
         // change direction every 3s
         if (moveTimer <= 0) {
             moveTimer = 3f;
-            direction = random.nextInt(5);
+            moveDirection = random.nextInt(5);
         }
 
         float newX = position.x;
         float newY = position.y;
         float moveAmount = speed * delta;
 
-        switch(direction){
-            case 1: newY += moveAmount; currentDirection = Direction.UP; isMoving = true;  break;
-            case 2: newY -= moveAmount; currentDirection = Direction.DOWN; isMoving = true; break;
-            case 3: newX -= moveAmount; currentDirection = Direction.LEFT; isMoving = true; break;
-            case 4: newX += moveAmount; currentDirection = Direction.RIGHT; isMoving = true; break;
+        switch(moveDirection){
+            case 1: newY += moveAmount; direction = Direction.UP; isMoving = true;  break;
+            case 2: newY -= moveAmount; direction = Direction.DOWN; isMoving = true; break;
+            case 3: newX -= moveAmount; direction = Direction.LEFT; isMoving = true; break;
+            case 4: newX += moveAmount; direction = Direction.RIGHT; isMoving = true; break;
         }
 
-        if(!isWall(newX, newY, map)){
+        if(!isColliding(newX, newY, map)){
             position.x = newX;
             position.y = newY;
         }
         else
-            direction = random.nextInt(5);
+            moveDirection = random.nextInt(5);
     }
 
     public void patrol(float delta, MazeMap map) {
@@ -147,31 +142,15 @@ public class Enemy extends Character {
         isMoving = true;
 
         if(Math.abs(dir.x) > Math.abs(dir.y))
-            currentDirection = dir.x > 0 ? Direction.RIGHT : Direction.LEFT;
+            direction = dir.x > 0 ? Direction.RIGHT : Direction.LEFT;
         else
-            currentDirection = dir.y > 0 ? Direction.UP : Direction.DOWN;
+            direction = dir.y > 0 ? Direction.UP : Direction.DOWN;
     }
 
     private boolean playerInRange(Player player, float radius) {
         float dx = player.getX() - position.x;
         float dy = player.getY() - position.y;
         return dx * dx + dy * dy <= radius * radius;
-    }
-
-    private boolean isWall(float x, float y, MazeMap map) {
-        float width = boundingBox.getWidth();
-        float height = boundingBox.getHeight();
-
-        int tileX1 = (int) (x / 16);
-        int tileY1 = (int) (y / 16);
-
-        int tileX2 = (int) ((x + width - 1) / 16);
-        int tileY2 = (int) ((y + height - 1) / 16);
-
-        return map.getType(tileX1, tileY1) == MazeMap.WALL ||
-                map.getType(tileX2, tileY2) == MazeMap.WALL ||
-                map.getType(tileX1, tileY2) == MazeMap.WALL ||
-                map.getType(tileX2, tileY1) == MazeMap.WALL;
     }
 
     protected void loadAnimations(){

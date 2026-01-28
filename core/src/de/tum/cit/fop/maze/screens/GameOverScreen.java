@@ -1,8 +1,10 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -10,48 +12,57 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import de.tum.cit.fop.maze.MazeRunnerGame;
 
-public class LevelSelectionScreen implements Screen {
+public class GameOverScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
+    private int score;
+    private BitmapFont font;
 
-    public LevelSelectionScreen(MazeRunnerGame game) {
+    public GameOverScreen(MazeRunnerGame game, boolean victory, int score) {
         this.game = game;
+        this.score = score;
         this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
+        // Input processor is set in show()
 
         Table table = new Table();
         table.setFillParent(true);
         stage.addActor(table);
 
-        table.add(new Label("SELECT LEVEL", game.getSkin(), "title")).padBottom(50).row();
+        String titleText = victory ? "VICTORY!" : "GAME OVER";
+        Label title = new Label(titleText, game.getSkin(), "title");
 
-        // Create buttons for Levels 1-5
-        for (int i = 1; i <= 5; i++) {
-            final int level = i;
-            TextButton levelBtn = new TextButton("Level " + i, game.getSkin());
-            levelBtn.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    game.goToGame("maps/level-" + level + ".properties");
-                }
-            });
-            table.add(levelBtn).width(300).padBottom(10).row();
+        // Green for win, Red for loss
+        if (victory) {
+            title.setColor(Color.GREEN);
+        } else {
+            title.setColor(Color.RED);
         }
 
-        TextButton backBtn = new TextButton("Back", game.getSkin());
-        backBtn.addListener(new ChangeListener() {
+        table.add(title).padBottom(50).row();
+
+        Label scoreLabel = new Label("SCORE: " + score, game.getSkin());
+        scoreLabel.setColor(Color.GOLD);
+        scoreLabel.setFontScale(1.5f);
+        table.add(scoreLabel).padBottom(50).row();
+
+        TextButton menuBtn = new TextButton("Back to Menu", game.getSkin());
+        menuBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu();
             }
         });
-        table.add(backBtn).width(300).padTop(20).row();
+        table.add(menuBtn).width(300).row();
     }
 
     @Override
     public void render(float delta) {
+        // Clear with black background
+        Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        stage.act(Math.min(Gdx.graphics.getDeltaTime(), 1 / 30f));
+        stage.act();
         stage.draw();
     }
 

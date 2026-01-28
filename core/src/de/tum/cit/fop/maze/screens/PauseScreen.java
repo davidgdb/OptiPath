@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -10,6 +10,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import de.tum.cit.fop.maze.utils.GameAction;
+import de.tum.cit.fop.maze.MazeRunnerGame;
 
 public class PauseScreen implements Screen {
     private final MazeRunnerGame game;
@@ -41,7 +43,7 @@ public class PauseScreen implements Screen {
         achievementsBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.setScreen(new AchievementsScreen(game));
+                game.goToAchievements();
             }
         });
         table.add(achievementsBtn).width(300).padBottom(20).row();

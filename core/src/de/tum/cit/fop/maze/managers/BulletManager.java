@@ -1,10 +1,15 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.managers;
 
-import com.badlogic.gdx.Game;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import de.tum.cit.fop.maze.utils.GameEventType;
+import de.tum.cit.fop.maze.MazeMap;
+import de.tum.cit.fop.maze.MazeRunnerGame;
+import de.tum.cit.fop.maze.entities.Bullet;
+import de.tum.cit.fop.maze.entities.Enemy;
+import de.tum.cit.fop.maze.entities.Player;
+import de.tum.cit.fop.maze.screens.GameScreen;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 
@@ -57,7 +62,7 @@ public class BulletManager {
                 boolean hit = false;
                 for(int j = enemies.size() - 1; j >= 0; j--){
                     Enemy e = enemies.get(j);
-                    if(e.boundingBox.overlaps(b.boundingBox)){
+                    if(e.getBoundingBox().overlaps(b.boundingBox)){
                         if(e.isDead()) {
                             enemies.remove(j);
                             game.getAchievementManager().onEvent(GameEventType.ENEMY_KILLED);

@@ -1,4 +1,4 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
@@ -9,13 +9,17 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import de.tum.cit.fop.maze.data.Achievement;
+import de.tum.cit.fop.maze.MazeRunnerGame;
 
 public class AchievementsScreen implements Screen {
     private MazeRunnerGame game;
     private Stage stage;
+    private Screen previousScreen;
 
-    public AchievementsScreen(MazeRunnerGame game) {
+    public AchievementsScreen(MazeRunnerGame game, Screen previousScreen) {
         this.game = game;
+        this.previousScreen = previousScreen;
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(stage);
 
@@ -58,7 +62,12 @@ public class AchievementsScreen implements Screen {
         backBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToMenu();
+                if (previousScreen != null) {
+                    game.setScreen(previousScreen);
+                    dispose();
+                } else {
+                    game.goToMenu();
+                }
             }
         });
         mainTable.add(backBtn).colspan(3).padTop(20f);

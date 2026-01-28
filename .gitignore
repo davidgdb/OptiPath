@@ -203,6 +203,7 @@ $RECYCLE.BIN/
 
 # json files that store user specific content
 save.json
+achievements.json
 
 # git diff files
 *.patch

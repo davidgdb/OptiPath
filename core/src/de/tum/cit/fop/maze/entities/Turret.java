@@ -1,8 +1,6 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.entities;
 
-import com.badlogic.gdx.Game;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import de.tum.cit.fop.maze.managers.BulletManager;
 
 public class Turret {
     private float x, y;

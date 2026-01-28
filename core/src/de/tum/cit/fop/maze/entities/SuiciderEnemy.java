@@ -1,7 +1,11 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.entities;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import de.tum.cit.fop.maze.utils.Direction;
+import de.tum.cit.fop.maze.utils.EnemyState;
+import de.tum.cit.fop.maze.MazeMap;
 
 public class SuiciderEnemy extends Enemy {
     private boolean exploded = false;
@@ -9,13 +13,13 @@ public class SuiciderEnemy extends Enemy {
     private float fuseTimer = 0.4f;
     private boolean fuseLit = false;
 
-    public SuiciderEnemy(float x, float y, TextureRegion texture) {
-        super(x, y, texture);
+    public SuiciderEnemy(float x, float y, TextureRegion texture, Texture mobsSheet) {
+        super(x, y, texture, mobsSheet);
         this.state = EnemyState.CHASE;
         this.speed = 30f;
         this.lives = 3;
         this.isMoving = false;
-        this.currentDirection = Direction.DOWN;
+        this.direction = Direction.DOWN;
 
         loadAnimations();
     }
@@ -23,6 +27,23 @@ public class SuiciderEnemy extends Enemy {
     @Override
     public void update(float delta, MazeMap map, Player player) {
         if (exploded) return;// Stop if already done
+
+        // We call super.update() to handle basic movement/animation if needed,
+        // but Suicider has custom chase logic below.
+        // However, super.update() calls chase() which modifies position.
+        // The original code called super.update() first, then did its own movement logic which OVERWROTE position if fuse not lit.
+        // To preserve behavior, we should let super update animation but maybe override chase?
+        // Actually, the original code called super.update() then did its own movement logic.
+        // Let's stick to the original flow: call super, then do custom logic.
+        
+        // NOTE: super.update() in Enemy calls chase() if state is CHASE.
+        // Suicider sets state to CHASE in constructor.
+        // So super.update() will move the enemy.
+        // The original SuiciderEnemy.java had:
+        // super.update(delta, map, player);
+        // ... then custom movement logic that updated position.x/y again.
+        // This means it moved TWICE per frame or overwrote it.
+        // Given the "Constraints: Preserve Behavior", I will keep the structure but use the new isColliding.
 
         super.update(delta, map, player);
 
@@ -64,9 +85,9 @@ public class SuiciderEnemy extends Enemy {
             float movedY = position.y - oldY;
 
             if (Math.abs(movedX) > Math.abs(movedY)) {
-                currentDirection = movedX > 0 ? Direction.RIGHT : Direction.LEFT;
+                direction = movedX > 0 ? Direction.RIGHT : Direction.LEFT;
             } else if (Math.abs(movedY) > 0) {
-                currentDirection = movedY > 0 ? Direction.UP : Direction.DOWN;
+                direction = movedY > 0 ? Direction.UP : Direction.DOWN;
             }
             isMoving = (Math.abs(movedX) > 0.01f || Math.abs(movedY) > 0.01f);
 
