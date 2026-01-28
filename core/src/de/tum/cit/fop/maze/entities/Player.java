@@ -38,10 +38,15 @@ public class Player extends Character {
     public boolean collectedHeart = false;
     private Texture characterSheet;
 
+    private boolean godMode = false;
+    private boolean noclip = false;
+    private float baseSpeed = 120f;
+
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager, AssetManager assetManager, Texture characterSheet) {
         super(startX, startY, texture);
         this.lives = 3;
         this.speed = 120f;
+        this.baseSpeed = 120f;
         this.inputManager = inputManager;
         this.assetManager = assetManager;
         this.animationTimer = 0f;
@@ -229,15 +234,15 @@ public class Player extends Character {
         }
 
         // 2. Handle the slow trap separately (keep this logic)
-        if (type == MazeMap.SLOW)
-            speed = 45f;
+        if (type == MazeMap.SLOW && !godMode && !noclip)
+            speed = baseSpeed * 0.4f;
         else
-            speed = 120f;
+            speed = baseSpeed;
 
         if (speedBoostTimer > 0)
             speed *= 1.8f; // Boost the current speed (works on floor or slow traps)
 
-        if(type == MazeMap.STUCK && !stuckActive && !stuckCooldown){
+        if(type == MazeMap.STUCK && !stuckActive && !stuckCooldown && !godMode && !noclip){
             stuckActive = true;
             stuckTimer = 0f;
         }
@@ -291,6 +296,7 @@ public class Player extends Character {
 
     @Override
     protected boolean isSolid(int tileType) {
+        if (noclip) return false;
         if (tileType == MazeMap.WALL)
             return true;
 
@@ -334,6 +340,7 @@ public class Player extends Character {
 
     @Override
     public void damage(int amount, float trapX, float trapY) {
+        if (godMode) return;
         if (shieldTimer > 0) return; // Invincible!
         super.damage(amount, trapX, trapY);
     }
@@ -356,4 +363,13 @@ public class Player extends Character {
     public boolean canTakeDamage() {
         return damageCooldown <= 0 && shieldTimer <= 0;
     }
+
+    public boolean isGodMode() { return godMode; }
+    public void setGodMode(boolean godMode) { this.godMode = godMode; }
+
+    public boolean isNoclip() { return noclip; }
+    public void setNoclip(boolean noclip) { this.noclip = noclip; }
+
+    @Override
+    public void setSpeed(float speed) { this.baseSpeed = speed; }
 }

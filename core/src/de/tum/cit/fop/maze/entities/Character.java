@@ -132,4 +132,5 @@ public class Character {
         return this.sprite;
     };
     public int getLives() { return lives; }
+    public void setSpeed(float speed) { this.speed = speed; }
 }

@@ -16,5 +16,6 @@ public enum GameAction {
     SHOOT_UP,
     SHOOT_LEFT,
     SHOOT_DOWN,
-    SHOOT_RIGHT
+    SHOOT_RIGHT,
+    TOGGLE_CONSOLE
 }
