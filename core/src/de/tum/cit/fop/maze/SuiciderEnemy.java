@@ -12,7 +12,7 @@ public class SuiciderEnemy extends Enemy {
     public SuiciderEnemy(float x, float y, TextureRegion texture) {
         super(x, y, texture);
         this.state = EnemyState.CHASE;
-        this.speed = 10f;
+        this.speed = 30f;
         this.lives = 3;
         this.isMoving = false;
         this.currentDirection = Direction.DOWN;

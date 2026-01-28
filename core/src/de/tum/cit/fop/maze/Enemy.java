@@ -8,6 +8,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class Enemy extends Character {
@@ -20,6 +22,9 @@ public class Enemy extends Character {
     protected Direction currentDirection;
     protected Texture mobsSprite = new Texture(Gdx.files.internal("mobs.png"));
     protected TextureRegion[][] split = TextureRegion.split(mobsSprite, 16, 16);
+    private List<PathNode> path =  new ArrayList<>();
+    private int pathIndex = 0;
+    private float pathTimer = 0f;
 
     public Enemy(float x, float y, TextureRegion texture) {
         super(x, y, texture);
@@ -109,40 +114,42 @@ public class Enemy extends Character {
     }
 
     public void chase(float delta, MazeMap map, Player player) {
-        Vector2 direction = player.getPosition().cpy().sub(position).nor();
+        pathTimer -= delta;
 
-        float moveX = direction.x * speed * delta;
-        float moveY = direction.y * speed * delta;
+        int enemyTileX = (int)(position.x / 16);
+        int enemyTileY = (int)(position.y / 16);
+        int playerTileX = (int)(player.getX() / 16);
+        int playerTileY = (int)(player.getY() / 16);
 
-        boolean canMoveX = !isWall(position.x + moveX, position.y, map);
-        boolean canMoveY = !isWall(position.x, position.y + moveY, map);
-
-        if(Math.abs(moveX) > Math.abs(moveY)){
-            if(moveX > 0)
-                currentDirection = Direction.RIGHT;
-            else if(moveX < 0)
-                currentDirection = Direction.LEFT;
-        }
-        else{
-            if(moveY > 0)
-                currentDirection = Direction.UP;
-            else if(moveY < 0)
-                currentDirection = Direction.DOWN;
+        if(pathTimer <= 0f || path.isEmpty()) {
+            pathTimer = 2f;
+            path = AStarPathfinder.findPath(map, enemyTileX, enemyTileY, playerTileX, playerTileY);
+            pathIndex = 0;
         }
 
-        if(canMoveX && canMoveY){
-            position.x += moveX;
-            position.y += moveY;
-            isMoving = true;
+        if(path.size() < 2 || pathIndex >= path.size() - 1) return;
+
+        PathNode next = path.get(pathIndex + 1);
+
+        float nextX = next.x * 16 + 8;
+        float nextY = next.y * 16 + 8;
+
+        Vector2 dir = new Vector2(nextX - position.x, nextY - position.y);
+
+        if(dir.len() < 1.5f){
+            pathIndex++;
+            return;
         }
-        else if(canMoveX) {
-            position.x += moveX;
-            isMoving = true;
-        }
-        else if(canMoveY) {
-            position.y += moveY;
-            isMoving = true;
-        }
+
+        dir.nor();
+        position.x += dir.x * speed * delta;
+        position.y += dir.y * speed * delta;
+        isMoving = true;
+
+        if(Math.abs(dir.x) > Math.abs(dir.y))
+            currentDirection = dir.x > 0 ? Direction.RIGHT : Direction.LEFT;
+        else
+            currentDirection = dir.y > 0 ? Direction.UP : Direction.DOWN;
     }
 
     private boolean playerInRange(Player player, float radius) {
