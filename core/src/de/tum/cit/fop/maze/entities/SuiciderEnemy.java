@@ -20,6 +20,7 @@ public class SuiciderEnemy extends Enemy {
         this.lives = 3;
         this.isMoving = false;
         this.direction = Direction.DOWN;
+        this.pathTimer = 0.3f;
 
         loadAnimations();
     }
@@ -47,57 +48,11 @@ public class SuiciderEnemy extends Enemy {
 
         super.update(delta, map, player);
 
-        float oldX = position.x;
-        float oldY = position.y;
-
         if (!fuseLit) {
-            // Axis-Separate Movement for sliding along walls
-            float targetX = player.getX();
-            float targetY = player.getY();
-            float moveAmount = speed * delta;
-
-            // X-Axis Movement
-            float nextX = position.x;
-            if (Math.abs(targetX - position.x) > 1f) {
-                if (targetX > position.x) nextX += moveAmount;
-                else nextX -= moveAmount;
-            }
-            
-            if (!isColliding(nextX, position.y, map)) {
-                position.x = nextX;
-            }
-
-            // Y-Axis Movement
-            float nextY = position.y;
-            if (Math.abs(targetY - position.y) > 1f) {
-                if (targetY > position.y) nextY += moveAmount;
-                else nextY -= moveAmount;
-            }
-
-            if (!isColliding(position.x, nextY, map)) {
-                position.y = nextY;
-            }
-
-            sprite.setPosition(position.x, position.y);
-
-            // Update Direction and Movement State for Animation
-            float movedX = position.x - oldX;
-            float movedY = position.y - oldY;
-
-            if (Math.abs(movedX) > Math.abs(movedY)) {
-                direction = movedX > 0 ? Direction.RIGHT : Direction.LEFT;
-            } else if (Math.abs(movedY) > 0) {
-                direction = movedY > 0 ? Direction.UP : Direction.DOWN;
-            }
-            isMoving = (Math.abs(movedX) > 0.01f || Math.abs(movedY) > 0.01f);
-
             float dx = (player.getX() + 8) - (this.getX() + 8);
             float dy = (player.getY() + 8) - (this.getY() + 8);
-
-            // Check if player is within blast range
-            if (dx*dx + dy*dy <= explosionRadius * explosionRadius) {
-                fuseLit = true; // Start the countdown
-            }
+            if (dx*dx + dy*dy <= explosionRadius * explosionRadius)
+                fuseLit = true;
         } else {
             // The "Explosion Animation" phase
             fuseTimer -= delta;
@@ -116,13 +71,7 @@ public class SuiciderEnemy extends Enemy {
 
             if (fuseTimer <= 0) {
                 exploded = true; // Signal GameScreen to remove the enemy
-
-                // Check distance again to deal damage (gives player chance to escape)
-                float dx = (player.getX() + 8) - (this.getX() + 8);
-                float dy = (player.getY() + 8) - (this.getY() + 8);
-                if (dx*dx + dy*dy <= explosionRadius * explosionRadius) {
-                    player.damage(2, -1, -1);
-                }
+                player.damage(2, -1, -1);
                 player.playSoundEffect("explosion-sound.mp3");
             }
         }

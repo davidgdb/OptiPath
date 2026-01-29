@@ -1,5 +1,7 @@
 package de.tum.cit.fop.maze;
 
+import java.util.Objects;
+
 public class PathNode {
     public int x, y;
     public float gCost;
@@ -20,6 +22,11 @@ public class PathNode {
         if(!(o instanceof PathNode)) return false;
         PathNode p = (PathNode) o;
         return this.x == p.x && this.y == p.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);
     }
 
 }

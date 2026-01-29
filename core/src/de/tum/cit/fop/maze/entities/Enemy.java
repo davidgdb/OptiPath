@@ -22,11 +22,11 @@ public class Enemy extends Character {
     private int moveDirection = 0; // 0=stop, 1=up, 2=down, 3=left, 4=right
     private Random random;
     public EnemyState state;
-    protected Texture mobsSprite = new Texture(Gdx.files.internal("mobs.png"));
+    protected Texture mobsSprite = new Texture(Gdx.files.internal("textures/mobs.png"));
     protected TextureRegion[][] split = TextureRegion.split(mobsSprite, 16, 16);
     private List<PathNode> path =  new ArrayList<>();
     private int pathIndex = 0;
-    private float pathTimer = 0f;
+    protected float pathTimer = 0f;
 
     public Enemy(float x, float y, TextureRegion texture, Texture mobsSheet) {
         super(x, y, texture);
@@ -117,7 +117,7 @@ public class Enemy extends Character {
         int playerTileY = (int)(player.getY() / 16);
 
         if(pathTimer <= 0f || path.isEmpty()) {
-            pathTimer = 2f;
+            pathTimer = 0.4f;
             path = AStarPathfinder.findPath(map, enemyTileX, enemyTileY, playerTileX, playerTileY);
             pathIndex = 0;
         }
