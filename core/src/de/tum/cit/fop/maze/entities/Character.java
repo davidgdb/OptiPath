@@ -5,12 +5,13 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import de.tum.cit.fop.maze.Direction;
+import de.tum.cit.fop.maze.utils.Direction;
 import de.tum.cit.fop.maze.MazeMap;
 
 public class Character {
     protected Vector2 position;
     protected Rectangle boundingBox;
+    protected Vector2 boundsOffset;
     protected TextureRegion texture;
     protected float speed = 100f;
     protected Sprite sprite;
@@ -30,8 +31,10 @@ public class Character {
     public Character(float startX, float startY, TextureRegion texture) {
         this.position = new Vector2(startX, startY);
         this.texture = texture;
-        this.boundingBox = new Rectangle(startX + 2, startY + 2, 12, 12);
+        this.boundsOffset = new Vector2(2, 2);
+        this.boundingBox = new Rectangle(startX + boundsOffset.x, startY + boundsOffset.y, 12, 12);
         this.sprite = new Sprite(texture);
+        this.sprite.setPosition(startX, startY);
         this.sprite.setOrigin(sprite.getWidth() / 2, sprite.getHeight() / 2);
     }
 
@@ -57,7 +60,8 @@ public class Character {
 
             knockbackVelocity.scl(0.85f); // Friction
         }
-        boundingBox.setPosition(position.x + 2, position.y + 2);
+        boundingBox.setPosition(position.x + boundsOffset.x, position.y + boundsOffset.y);
+        sprite.setPosition(position.x, position.y);
     }
 
     public void damage(int amount, float trapX, float trapY) {
@@ -79,18 +83,41 @@ public class Character {
     }
 
    protected boolean isColliding(float x, float y, MazeMap map) {
-        float off = 2f;
-        float size = 12f;
-        return isWall(x + off, y + off, map) ||
-                isWall(x + off + size, y + off, map) ||
-                isWall(x + off, y + off + size, map) ||
-                isWall(x + off + size, y + off + size, map);
+        float offX = boundsOffset.x;
+        float offY = boundsOffset.y;
+        float w = boundingBox.width;
+        float h = boundingBox.height;
+        
+        int x1 = (int) ((x + offX) / 16);
+        int x2 = (int) ((x + offX + w) / 16);
+        int y1 = (int) ((y + offY) / 16);
+        int y2 = (int) ((y + offY + h) / 16);
+
+        return isSolid(map.getType(x1, y1)) ||
+               isSolid(map.getType(x2, y1)) ||
+               isSolid(map.getType(x1, y2)) ||
+               isSolid(map.getType(x2, y2));
     }
 
-    private boolean isWall(float x, float y, MazeMap map) {
-        int tx = (int) Math.floor(x / 16);
-        int ty = (int) Math.floor(y / 16);
-        return map.getType(tx, ty) == MazeMap.WALL;
+    protected boolean isSolid(int tileType) {
+        return tileType == MazeMap.WALL;
+    }
+
+    protected void updateAnimation(float delta) {
+        if(isMoving)
+            animationTimer += delta;
+        else
+            animationTimer = 0f;
+
+        if (walkUp != null && walkDown != null && walkLeft != null && walkRight != null) {
+             frame = switch (direction){
+                case UP -> walkUp.getKeyFrame(animationTimer,  true);
+                case DOWN -> walkDown.getKeyFrame(animationTimer,  true);
+                case LEFT -> walkLeft.getKeyFrame(animationTimer,  true);
+                case RIGHT -> walkRight.getKeyFrame(animationTimer,  true);
+            };
+            sprite.setRegion(frame);
+        }
     }
 
     public boolean isDead(){
@@ -105,4 +132,5 @@ public class Character {
         return this.sprite;
     };
     public int getLives() { return lives; }
+    public void setSpeed(float speed) { this.speed = speed; }
 }

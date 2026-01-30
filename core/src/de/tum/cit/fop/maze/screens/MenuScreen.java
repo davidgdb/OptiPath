@@ -12,7 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import de.tum.cit.fop.maze.GameState;
+import de.tum.cit.fop.maze.data.GameState;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
 public class MenuScreen implements Screen {

@@ -1,4 +1,6 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.data;
+
+import de.tum.cit.fop.maze.utils.GameEventType;
 
 public class Achievement {
     public String id;

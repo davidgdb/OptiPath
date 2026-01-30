@@ -1,8 +1,9 @@
-package de.tum.cit.fop.maze;
+package de.tum.cit.fop.maze.managers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
+import de.tum.cit.fop.maze.data.GameState;
 
 /**
  * Manages saving and loading of the game state.

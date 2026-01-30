@@ -1,10 +1,15 @@
 package de.tum.cit.fop.maze;
 
+import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import de.tum.cit.fop.maze.entities.Bullet;
 import de.tum.cit.fop.maze.entities.Enemy;
 import de.tum.cit.fop.maze.entities.Player;
 import de.tum.cit.fop.maze.screens.GameScreen;
+import de.tum.cit.fop.maze.utils.GameEventType;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -55,12 +60,11 @@ public class BulletManager {
             }
 
             // enemies hit by player
-            if (b.hitFromPlayer) {
+            if(b.hitFromPlayer) {
                 boolean hit = false;
-                // Iterate BACKWARDS to avoid the modification crash
-                for (int j = enemies.size() - 1; j >= 0; j--) {
+                for(int j = enemies.size() - 1; j >= 0; j--){
                     Enemy e = enemies.get(j);
-                    if (e.boundingBox.overlaps(b.boundingBox)) {
+                    if (e.getBoundingBox().overlaps(b.boundingBox)) {
 
                         e.damage(1, -1, -1); // Deal damage first
 
@@ -73,11 +77,11 @@ public class BulletManager {
                         }
 
                         hit = true;
-                        break; // Exit the loop since the bullet hit something
+                        break;
                     }
                 }
                 if (hit) {
-                    iterator.remove(); // Remove the bullet
+                    iterator.remove();
                 }
             }
         }

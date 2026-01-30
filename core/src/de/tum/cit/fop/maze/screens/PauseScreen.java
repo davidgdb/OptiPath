@@ -10,7 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import de.tum.cit.fop.maze.GameAction;
+import de.tum.cit.fop.maze.utils.GameAction;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
 public class PauseScreen implements Screen {

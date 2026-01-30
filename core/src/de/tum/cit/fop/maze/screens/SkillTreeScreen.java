@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import de.tum.cit.fop.maze.GameState;
+import de.tum.cit.fop.maze.data.GameState;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
 public class SkillTreeScreen implements Screen {
