@@ -77,6 +77,9 @@ public class MazeRunnerGame extends Game {
         assetManager.load("textures/turret.png", Texture.class);
         assetManager.load("textures/gun.png", Texture.class);
         assetManager.load("textures/objects.png", Texture.class);
+        assetManager.load("textures/mortar.png", Texture.class);
+        assetManager.load("textures/projectile.png", Texture.class);
+        assetManager.load("textures/target.png", Texture.class);
 
         // Queue Audio
         assetManager.load("audio/background.mp3", Music.class);
