@@ -14,10 +14,7 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import de.tum.cit.fop.maze.*;
 import de.tum.cit.fop.maze.data.GameState;
-import de.tum.cit.fop.maze.entities.Enemy;
-import de.tum.cit.fop.maze.entities.Player;
-import de.tum.cit.fop.maze.entities.SuiciderEnemy;
-import de.tum.cit.fop.maze.entities.Turret;
+import de.tum.cit.fop.maze.entities.*;
 import de.tum.cit.fop.maze.managers.BulletManager;
 import de.tum.cit.fop.maze.ui.DeveloperConsole;
 import de.tum.cit.fop.maze.ui.HUD;
@@ -43,7 +40,10 @@ public class GameScreen implements Screen {
     private Texture arrowTexture;
     private Texture spikesTexture;
     private Texture turretTexture;
+    private Texture mortarTexture;
     private Texture gunTexture;
+    public Texture projectileTexture;
+    private Texture targetTexture;
     private TextureRegion fullHeart, emptyHeart, collectableHeart, speedBoost;
     private Texture objectsTexture; // To load objects.png
     private final float LEVEl_MAX_TIME = 150f;
@@ -53,7 +53,7 @@ public class GameScreen implements Screen {
     private boolean timeUp = false;
     private int enemiesSpawned = 0;
 
-    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, gunRegion, shieldRegion, clockRegion;
+    private TextureRegion wallRegion, floorRegion, entryRegion, exitRegion, fireRegion, enemyRegion, suiciderRegion, keyRegion, spikesRegion, slowRegion, stuckRegion, turretRegion, mortarRegion, gunRegion, shieldRegion, clockRegion;
     private Player player;
     private List<Enemy> enemies;
     private String mapPath;
@@ -61,6 +61,8 @@ public class GameScreen implements Screen {
     private StringBuilder uiStringBuilder = new StringBuilder();
 
     private ArrayList<Turret> turrets = new ArrayList<>();
+    private ArrayList<Mortar> mortars = new ArrayList<>();
+    private ArrayList<MortarProjectile> projectiles = new ArrayList<>();
     private DeveloperConsole console;
     private Stage stage;
 
@@ -93,7 +95,7 @@ public class GameScreen implements Screen {
         player = new Player(spawn.x, spawn.y, playerSprite, game.getInputManager(), game.getAssetManager(), game.getAssetManager().get("textures/character.png", Texture.class));
 
         spawnEnemies();
-        spawnTurrets();
+        spawnTurretsAndMortars();
         
         // Setup Stage for Console
         stage = new Stage(new ExtendViewport(1280, 720));
@@ -159,6 +161,9 @@ public class GameScreen implements Screen {
         turretTexture = game.getAssetManager().get("textures/turret.png", Texture.class);
         gunTexture = game.getAssetManager().get("textures/gun.png", Texture.class);
         objectsTexture = game.getAssetManager().get("textures/objects.png", Texture.class);
+        mortarTexture = game.getAssetManager().get("textures/mortar.png", Texture.class);
+        projectileTexture = game.getAssetManager().get("textures/projectile.png", Texture.class);
+        targetTexture = game.getAssetManager().get("textures/target.png", Texture.class);
 
         wallRegion = new TextureRegion(tileset, 0, 0, 16, 16);
         floorRegion = new TextureRegion(tileset, 16, 0, 16, 16);
@@ -172,6 +177,7 @@ public class GameScreen implements Screen {
         slowRegion = new TextureRegion(tileset, 80, 16, 16, 16);
         stuckRegion = new TextureRegion(tileset, 48, 0, 16, 16);
         turretRegion = new TextureRegion(turretTexture);
+        mortarRegion = new TextureRegion(mortarTexture);
         gunRegion = new TextureRegion(gunTexture);
         fullHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
         emptyHeart = new TextureRegion(objectsTexture, 64, 0, 16, 16);
@@ -201,12 +207,13 @@ public class GameScreen implements Screen {
         }
     }
 
-    private void spawnTurrets() {
+    private void spawnTurretsAndMortars() {
         for(int x = 0; x < mazeMap.getWidth(); x++){
             for(int y = 0; y < mazeMap.getHeight(); y++){
-                if (mazeMap.getType(x, y) == MazeMap.TURRET) {
+                if (mazeMap.getType(x, y) == MazeMap.TURRET)
                     turrets.add(new Turret(x, y));
-                }
+                if (mazeMap.getType(x, y) == MazeMap.MORTAR)
+                    mortars.add(new Mortar(x, y, this));
             }
         }
     }
@@ -302,6 +309,17 @@ public class GameScreen implements Screen {
             t.update(delta, bulletManager);
 
         bulletManager.update(delta, mazeMap, player, (ArrayList<Enemy>) enemies);
+
+        for(Mortar m : mortars)
+            m.update(delta, player, projectiles);
+
+        for(int i = projectiles.size() - 1; i >= 0; i--) {
+            MortarProjectile p = projectiles.get(i);
+            p.update(delta, player);
+
+            if(p.isExploded())
+                projectiles.remove(i);
+        }
 
         //update enemies
         for(int i = enemies.size() - 1; i >= 0; i--) {
@@ -445,6 +463,7 @@ public class GameScreen implements Screen {
                 else if(type == MazeMap.SLOW) game.getSpriteBatch().draw(slowRegion, x * tileSize, y * tileSize);
                 else if(type == MazeMap.STUCK) game.getSpriteBatch().draw(stuckRegion, x * tileSize, y * tileSize);
                 else if(type == MazeMap.TURRET) game.getSpriteBatch().draw(turretRegion, x * tileSize, y * tileSize, tileSize, tileSize);
+                else if(type == MazeMap.MORTAR) game.getSpriteBatch().draw(mortarRegion, x * tileSize, y * tileSize, tileSize, tileSize);
                 else if(type == MazeMap.GUN) game.getSpriteBatch().draw(gunRegion, x * tileSize, y * tileSize, tileSize,  tileSize);
                 else if (type == MazeMap.LIFE_ITEM) game.getSpriteBatch().draw(collectableHeart, x * tileSize, y * tileSize, tileSize, tileSize);
                 else if (type == MazeMap.SPEED) game.getSpriteBatch().draw(speedBoost, x * tileSize, y * tileSize, tileSize, tileSize);
@@ -464,6 +483,13 @@ public class GameScreen implements Screen {
 
         // draw bullets
         bulletManager.render(game.getSpriteBatch());
+
+        for(MortarProjectile p : projectiles)
+            p.drawTarget(game.getSpriteBatch(), targetTexture);
+
+        // draw mortar projectiles
+        for(MortarProjectile p : projectiles)
+            p.draw(game.getSpriteBatch());
 
         if (player.getSpeedBoostTimer() > 0) {
             uiStringBuilder.setLength(0);
