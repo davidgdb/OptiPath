@@ -92,17 +92,25 @@ public class SettingsScreen implements Screen {
                     @Override
                     protected void result(Object object) {
                         if(Boolean.TRUE.equals(object)) {
-                            game.getAchievementManager().resetAchievements(); // reset achievements
+                            // 1. Reset Achievements (Wipes your medals/progress)
+                            game.getAchievementManager().resetAchievements();
 
+                            // 2. Reset GameState (Wipes XP, Skill Points, and Levels)
+                            // Creating a 'new GameState()' sets all levels and points back to 0
+                            de.tum.cit.fop.maze.data.GameState newState = new de.tum.cit.fop.maze.data.GameState();
+                            game.getSaveManager().saveGame(newState);
+
+                            // 3. Show the confirmation message
                             Dialog doneDialog = new Dialog("", game.getSkin()){
                                 @Override
                                 protected void result(Object object) {
+                                    // Refresh the screen
                                     game.setScreen(new SettingsScreen(game, previousScreen));
                                 }
                             };
-                            doneDialog.text("Progress has been reset");
+                            doneDialog.text("All progress, levels, and achievements reset!");
+                            doneDialog.button("OK");
                             doneDialog.show(stage);
-                            doneDialog.addAction(Actions.sequence(Actions.delay(1.75f), Actions.removeActor()));
                         }
                     }
                 };

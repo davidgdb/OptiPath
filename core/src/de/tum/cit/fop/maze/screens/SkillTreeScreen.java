@@ -21,68 +21,85 @@ public class SkillTreeScreen implements Screen {
     public SkillTreeScreen(MazeRunnerGame game) {
         this.game = game;
         this.stage = new Stage(new ScreenViewport());
-        // Load current state to get XP and Points
         this.state = game.getSaveManager().loadGame();
 
         Table mainTable = new Table();
         mainTable.setFillParent(true);
         stage.addActor(mainTable);
 
-        // Title
         mainTable.add(new Label("SKILL TREE", game.getSkin(), "title")).padBottom(20).row();
 
-        // Display Points Available
-        pointsLabel = new Label("Skill Points: " + state.getSkillPoints(), game.getSkin());
+        pointsLabel = new Label("Skill Points Available: " + state.getSkillPoints(), game.getSkin());
         pointsLabel.setColor(Color.YELLOW);
         mainTable.add(pointsLabel).padBottom(40).row();
 
-        // Container for Skill Rows
         Table skillTable = new Table();
         skillTable.defaults().pad(10);
 
-        // Add Skill Rows: Name | Level | Button
         addSkillRow(skillTable, "Vitality (+1 Life)", state.getHealthLevel(), "health");
         addSkillRow(skillTable, "Agility (+Speed)", state.getSpeedLevel(), "speed");
         addSkillRow(skillTable, "Fortitude (Damage Red.)", state.getDefenseLevel(), "defense");
 
         mainTable.add(skillTable).row();
 
-        // Back Button
+        // --- NEW RESET BUTTON ---
+        TextButton resetSkillsBtn = new TextButton("Reset Skill Points", game.getSkin());
+        resetSkillsBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                // Return spent points to the pool
+                int spentPoints = state.getHealthLevel() + state.getSpeedLevel() + state.getDefenseLevel();
+                state.setSkillPoints(state.getSkillPoints() + spentPoints);
+
+                // Reset levels to 0
+                state.setHealthLevel(0);
+                state.setSpeedLevel(0);
+                state.setDefenseLevel(0);
+
+                game.getSaveManager().saveGame(state);
+                game.setScreen(new SkillTreeScreen(game)); // Refresh
+            }
+        });
+        mainTable.add(resetSkillsBtn).padTop(30).width(300).row();
+
         TextButton backBtn = new TextButton("Back to Menu", game.getSkin());
         backBtn.addListener(new ChangeListener() {
             @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                game.goToMenu();
-            }
+            public void changed(ChangeEvent event, Actor actor) { game.goToMenu(); }
         });
-        mainTable.add(backBtn).padTop(50).width(300);
+        mainTable.add(backBtn).padTop(10).width(300);
     }
 
     private void addSkillRow(Table table, String skillName, int currentLevel, final String type) {
-        // Left-aligned skill name with enough width to prevent overlapping levels
-        Label nameLabel = new Label(skillName, game.getSkin());
-        table.add(nameLabel).left().width(450).padLeft(20);
+        table.add(new Label(skillName, game.getSkin())).left().width(450).padLeft(20);
 
-        // Level indicator with its own padding
-        Label levelLabel = new Label("Lvl: " + currentLevel, game.getSkin());
+        // Color level red if maxed out
+        Label levelLabel = new Label("Lvl: " + currentLevel + "/5", game.getSkin());
+        if (currentLevel >= 5) levelLabel.setColor(Color.RED);
         table.add(levelLabel).width(150).padLeft(20);
 
-        // Upgrade button
         TextButton upgradeBtn = new TextButton("Upgrade (1pt)", game.getSkin());
 
-        // Disable logic if no points available
-        if (state.getSkillPoints() <= 0) {
+        // --- CAP LOGIC (5) ---
+        if (state.getSkillPoints() <= 0 || currentLevel >= 5) {
             upgradeBtn.setDisabled(true);
             upgradeBtn.setColor(Color.GRAY);
+            if (currentLevel >= 5) upgradeBtn.setText("MAXED");
         }
 
         upgradeBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 if (state.getSkillPoints() > 0) {
-                    if (type.equals("health")) state.setHealthLevel(state.getHealthLevel() + 1);
-                    else if (type.equals("speed")) state.setSpeedLevel(state.getSpeedLevel() + 1);
-                    else if (type.equals("defense")) state.setDefenseLevel(state.getDefenseLevel() + 1);
+                    if (type.equals("health") && state.getHealthLevel() < 5) {
+                        state.setHealthLevel(state.getHealthLevel() + 1);
+                    } else if (type.equals("speed") && state.getSpeedLevel() < 5) {
+                        state.setSpeedLevel(state.getSpeedLevel() + 1);
+                    } else if (type.equals("defense") && state.getDefenseLevel() < 5) {
+                        state.setDefenseLevel(state.getDefenseLevel() + 1);
+                    } else {
+                        return; // Exit if already at cap
+                    }
 
                     state.setSkillPoints(state.getSkillPoints() - 1);
                     game.getSaveManager().saveGame(state);
@@ -90,7 +107,6 @@ public class SkillTreeScreen implements Screen {
                 }
             }
         });
-
         table.add(upgradeBtn).width(250).padLeft(40).padBottom(10).row();
     }
 
