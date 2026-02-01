@@ -8,6 +8,7 @@ import java.util.Properties;
 import java.util.Stack;
 import java.util.Collections;
 import java.util.Arrays;
+import java.util.Random;
 import com.badlogic.gdx.math.MathUtils;
 
 public class MazeMap {
@@ -16,6 +17,7 @@ public class MazeMap {
     private int height;
     private final Vector2 entryPoint = new Vector2();
     private final Vector2 exitPoint = new Vector2();
+    private Random random;
 
     // constants
     public static final int FLOOR = -1;
@@ -41,11 +43,12 @@ public class MazeMap {
         loadMap(mapFile);
     }
 
-    // New Constructor for Procedural Generation
-    public MazeMap(int width, int height) {
+    // New Constructor for Procedural Generation with Seed
+    public MazeMap(int width, int height, long seed) {
         this.width = width;
         this.height = height;
         this.mapArray = new int[width][height];
+        this.random = new Random(seed);
         generateMaze();
     }
 
@@ -146,8 +149,14 @@ public class MazeMap {
             int cx = current[0];
             int cy = current[1];
 
-            // Shuffle directions for randomness
-            Collections.shuffle(Arrays.asList(dirs));
+            // Shuffle directions for randomness using seeded random
+            for (int i = dirs.length - 1; i > 0; i--) {
+                int index = random.nextInt(i + 1);
+                int[] a = dirs[index];
+                dirs[index] = dirs[i];
+                dirs[i] = a;
+            }
+            
             boolean found = false;
 
             for (int[] dir : dirs) {
@@ -210,7 +219,7 @@ public class MazeMap {
         int itemCount = area / 200; // Roughly 1 item per 200 tiles
 
         for (int i = 0; i < itemCount; i++) {
-            int type = MathUtils.random(0, 4);
+            int type = random.nextInt(5);
             switch (type) {
                 case 0: placeItem(LIFE_ITEM, 1); break;
                 case 1: placeItem(SPEED, 1); break;
@@ -224,8 +233,8 @@ public class MazeMap {
     private void placeItem(int type, int count) {
         int placed = 0;
         while (placed < count) {
-            int x = MathUtils.random(1, width - 2);
-            int y = MathUtils.random(1, height - 2);
+            int x = random.nextInt(width - 2) + 1;
+            int y = random.nextInt(height - 2) + 1;
 
             // Ensure tile is floor and not entry/exit
             if (mapArray[x][y] == FLOOR) {

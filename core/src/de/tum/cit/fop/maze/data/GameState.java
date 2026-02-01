@@ -16,6 +16,7 @@ public class GameState {
     private float zoom = 0.5f;
     private boolean levelFinished;
     private int currentFloor = 0; // 0 = Campaign, 1+ = Endless
+    private long seed; // Seed for procedural generation
     private List<EnemyState> enemies = new ArrayList<>();
     private List<int[]> collectedItems = new ArrayList<>();
     private int totalXP;
@@ -27,7 +28,7 @@ public class GameState {
 
     public GameState() {}
 
-    public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, boolean hasWeapon, List<EnemyState> enemies, boolean levelFinished, int currentFloor) {
+    public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, boolean hasWeapon, List<EnemyState> enemies, boolean levelFinished, int currentFloor, long seed) {
         this.levelPath = levelPath;
         this.playerX = playerX;
         this.playerY = playerY;
@@ -37,6 +38,7 @@ public class GameState {
         this.enemies = enemies != null ? enemies : new ArrayList<>();
         this.levelFinished = levelFinished;
         this.currentFloor = currentFloor;
+        this.seed = seed;
         this.totalXP = 0;
         this.skillPoints = 0;
         this.speedLevel = 0;
@@ -54,6 +56,7 @@ public class GameState {
     public float getZoom() { return zoom; }
     public boolean isLevelFinished() { return levelFinished; }
     public int getCurrentFloor() { return currentFloor; }
+    public long getSeed() { return seed; }
     public int getScore() { return score; }
     
     public List<EnemyState> getEnemies() { 
@@ -85,6 +88,7 @@ public class GameState {
     public void setZoom(float zoom) { this.zoom = zoom; }
     public void setLevelFinished(boolean levelFinished) { this.levelFinished = levelFinished; }
     public void setCurrentFloor(int currentFloor) { this.currentFloor = currentFloor; }
+    public void setSeed(long seed) { this.seed = seed; }
     public void setEnemies(List<EnemyState> enemies) { this.enemies = enemies; }
     public void setCollectedItems(List<int[]> collectedItems) { this.collectedItems = collectedItems; }
     public void setTotalXP(int totalXP) { this.totalXP = totalXP; }

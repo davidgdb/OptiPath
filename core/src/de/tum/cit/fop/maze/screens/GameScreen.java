@@ -23,6 +23,7 @@ import de.tum.cit.fop.maze.utils.GameEventType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class GameScreen implements Screen {
 
@@ -68,6 +69,8 @@ public class GameScreen implements Screen {
     private List<int[]> collectedItems = new ArrayList<>();
     private boolean isEndless = false;
     private int accumulatedScore = 0;
+    private long currentSeed = 0;
+    private int currentFloor = 0;
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
@@ -112,12 +115,14 @@ public class GameScreen implements Screen {
         this.mapPath = state.getLevelPath();
         this.isEndless = state.getCurrentFloor() > 0;
         this.accumulatedScore = state.getScore();
+        this.currentFloor = state.getCurrentFloor();
+        this.currentSeed = state.getSeed();
 
         if (isEndless) {
             // Procedural Generation
-            int floor = state.getCurrentFloor();
-            int size = 31 + (floor * 2);
-            this.mazeMap = new MazeMap(size, size);
+            int size = 31 + (currentFloor * 2);
+            // Use saved seed to regenerate the same map
+            this.mazeMap = new MazeMap(size, size, currentSeed);
         } else {
             this.mazeMap = new MazeMap(state.getLevelPath());
         }
@@ -157,7 +162,7 @@ public class GameScreen implements Screen {
 
         // If loading a saved endless state, restore enemies. If new floor, spawn fresh.
         if (state.getEnemies().isEmpty() && isEndless) {
-             spawnProceduralEnemies(state.getCurrentFloor(), mazeMap.getWidth(), mazeMap.getHeight());
+             spawnProceduralEnemies(currentFloor, mazeMap.getWidth(), mazeMap.getHeight());
         } else {
             for (GameState.EnemyState enemyState : state.getEnemies()) {
                 if ("SUICIDER".equals(enemyState.getType())) {
@@ -226,14 +231,14 @@ public class GameScreen implements Screen {
     }
 
     public void nextLevel() {
-        int currentFloor = game.getSaveManager().loadGame().getCurrentFloor() + 1;
+        int nextFloor = currentFloor + 1;
         
         // Calculate score for this floor
         int floorScore = calculateScore(timeSpent, player.getLives(), enemiesSpawned - enemies.size(), enemiesSpawned);
         accumulatedScore += floorScore;
 
         GameState state = game.getSaveManager().loadGame();
-        state.setCurrentFloor(currentFloor);
+        state.setCurrentFloor(nextFloor);
         state.setLevelFinished(false);
         state.setEnemies(new ArrayList<>()); // Clear saved enemies
         state.setCollectedItems(new ArrayList<>()); // Clear collected items for new map
@@ -241,6 +246,7 @@ public class GameScreen implements Screen {
         state.setPlayerY(0);
         state.setHasKey(false); // Reset key for new level
         state.setScore(accumulatedScore); // Save accumulated score
+        state.setSeed(new Random().nextLong()); // Generate new seed for next level
         
         // Keep player stats
         state.setLives(player.getLives());
@@ -336,8 +342,9 @@ public class GameScreen implements Screen {
             enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), type));
         }
 
-        int floor = isEndless ? persistentState.getCurrentFloor() : 0;
-        if (isEndless && floor == 0) floor = 1; // Ensure floor 1 if starting
+        // Use local currentFloor and currentSeed to ensure we save the active state
+        int floor = isEndless ? this.currentFloor : 0;
+        long seed = isEndless ? this.currentSeed : 0;
 
         GameState newState = new GameState(
             mapPath,
@@ -348,7 +355,8 @@ public class GameScreen implements Screen {
             player.hasWeapon,
             enemyStates,
             levelFinished,
-            floor
+            floor,
+            seed
         );
 
         newState.setCollectedItems(collectedItems);

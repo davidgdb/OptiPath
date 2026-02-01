@@ -60,14 +60,14 @@ public class SkillTreeScreen implements Screen {
                 game.setScreen(new SkillTreeScreen(game)); // Refresh
             }
         });
-        mainTable.add(resetSkillsBtn).padTop(30).width(300).row();
+        mainTable.add(resetSkillsBtn).padTop(30).width(350).row();
 
         TextButton backBtn = new TextButton("Back to Menu", game.getSkin());
         backBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) { game.goToMenu(); }
         });
-        mainTable.add(backBtn).padTop(10).width(300);
+        mainTable.add(backBtn).padTop(10).width(350);
     }
 
     private void addSkillRow(Table table, String skillName, int currentLevel, final String type) {
@@ -107,7 +107,7 @@ public class SkillTreeScreen implements Screen {
                 }
             }
         });
-        table.add(upgradeBtn).width(250).padLeft(40).padBottom(10).row();
+        table.add(upgradeBtn).width(275).padLeft(40).padBottom(10).row();
     }
 
     @Override

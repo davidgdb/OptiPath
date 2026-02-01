@@ -11,6 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.tum.cit.fop.maze.MazeRunnerGame;
+import de.tum.cit.fop.maze.data.GameState;
+import java.util.Random;
 
 public class LevelSelectionScreen implements Screen {
     private final MazeRunnerGame game;
@@ -38,6 +40,22 @@ public class LevelSelectionScreen implements Screen {
             });
             table.add(levelBtn).width(300).padBottom(10).row();
         }
+
+        // Endless Mode Button
+        TextButton endlessBtn = new TextButton("Endless Mode", game.getSkin());
+        endlessBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                // Initialize Endless Mode
+                GameState endlessState = new GameState();
+                endlessState.setCurrentFloor(1);
+                endlessState.setLevelPath("PROCEDURAL");
+                endlessState.setLives(3); // Start with 3 lives
+                endlessState.setSeed(new Random().nextLong()); // Generate initial seed
+                game.goToGame(endlessState);
+            }
+        });
+        table.add(endlessBtn).width(300).padBottom(10).row();
 
         TextButton backBtn = new TextButton("Back", game.getSkin());
         backBtn.addListener(new ChangeListener() {
