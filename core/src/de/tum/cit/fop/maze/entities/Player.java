@@ -258,18 +258,18 @@ public class Player extends Character {
         }
         if (type == MazeMap.LIFE_ITEM) {
                 this.lives++;
-                map.updateTile(tileX, tileY, MazeMap.FLOOR);
+                // map.updateTile(tileX, tileY, MazeMap.FLOOR); // Handled by GameScreen
                 playSoundEffect("life-sound.mp3");
                 collectedHeart = true;
         }
         if (type == MazeMap.SPEED) {
             speedBoostTimer = MAX_BOOST_TIME;
-            map.updateTile(tileX, tileY, MazeMap.FLOOR);
+            // map.updateTile(tileX, tileY, MazeMap.FLOOR); // Handled by GameScreen
             playSoundEffect("speed-sound.mp3");
         }
         if (type == MazeMap.SHIELD) {
             shieldTimer = MAX_SHIELD_TIME;
-            map.updateTile(tileX, tileY, MazeMap.FLOOR);
+            // map.updateTile(tileX, tileY, MazeMap.FLOOR); // Handled by GameScreen
             playSoundEffect("shield-sound.mp3");
         }
     }
@@ -281,7 +281,7 @@ public class Player extends Character {
 
         if(mazeMap.getType(vX, vY) == MazeMap.GUN){
             hasWeapon = true;
-            mazeMap.updateTile(vX, vY, MazeMap.FLOOR);
+            // mazeMap.updateTile(vX, vY, MazeMap.FLOOR); // Handled by GameScreen
             playSoundEffect("gun-pickup-sound.mp3");
         }
     }

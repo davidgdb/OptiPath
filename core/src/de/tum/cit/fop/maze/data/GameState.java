@@ -1,5 +1,6 @@
 package de.tum.cit.fop.maze.data;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,25 +12,33 @@ public class GameState {
     private float playerY;
     private int lives;
     private boolean hasKey;
+    private boolean hasWeapon;
     private float zoom = 0.5f;
     private boolean levelFinished;
-    private List<EnemyState> enemies;
-    private int totalXP = 0;
-    private int skillPoints = 0;
-    private int speedLevel = 0;
-    private int healthLevel = 0;
-    private int defenseLevel = 0;
+    private List<EnemyState> enemies = new ArrayList<>();
+    private List<int[]> collectedItems = new ArrayList<>();
+    private int totalXP;
+    private int skillPoints;
+    private int speedLevel;
+    private int healthLevel;
+    private int defenseLevel;
 
     public GameState() {}
 
-    public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, List<EnemyState> enemies, boolean levelFinished) {
+    public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, boolean hasWeapon, List<EnemyState> enemies, boolean levelFinished) {
         this.levelPath = levelPath;
         this.playerX = playerX;
         this.playerY = playerY;
         this.lives = lives;
         this.hasKey = hasKey;
-        this.enemies = enemies;
+        this.hasWeapon = hasWeapon;
+        this.enemies = enemies != null ? enemies : new ArrayList<>();
         this.levelFinished = levelFinished;
+        this.totalXP = 0;
+        this.skillPoints = 0;
+        this.speedLevel = 0;
+        this.healthLevel = 0;
+        this.defenseLevel = 0;
     }
 
     public String getLevelPath() { return levelPath; }
@@ -37,9 +46,24 @@ public class GameState {
     public float getPlayerY() { return playerY; }
     public int getLives() { return lives; }
     public boolean isHasKey() { return hasKey; }
+    public boolean hasWeapon() { return hasWeapon; }
     public float getZoom() { return zoom; }
     public boolean isLevelFinished() { return levelFinished; }
-    public List<EnemyState> getEnemies() { return enemies; }
+    
+    public List<EnemyState> getEnemies() { 
+        if (enemies == null) {
+            enemies = new ArrayList<>();
+        }
+        return enemies; 
+    }
+
+    public List<int[]> getCollectedItems() {
+        if (collectedItems == null) {
+            collectedItems = new ArrayList<>();
+        }
+        return collectedItems;
+    }
+    
     public int getTotalXP() { return totalXP; }
     public int getSkillPoints() { return skillPoints; }
     public int getSpeedLevel() { return speedLevel; }
@@ -51,9 +75,11 @@ public class GameState {
     public void setPlayerY(float playerY) { this.playerY = playerY; }
     public void setLives(int lives) { this.lives = lives; }
     public void setHasKey(boolean hasKey) { this.hasKey = hasKey; }
+    public void setHasWeapon(boolean hasWeapon) { this.hasWeapon = hasWeapon; }
     public void setZoom(float zoom) { this.zoom = zoom; }
     public void setLevelFinished(boolean levelFinished) { this.levelFinished = levelFinished; }
     public void setEnemies(List<EnemyState> enemies) { this.enemies = enemies; }
+    public void setCollectedItems(List<int[]> collectedItems) { this.collectedItems = collectedItems; }
     public void setTotalXP(int totalXP) { this.totalXP = totalXP; }
     public void setSkillPoints(int skillPoints) { this.skillPoints = skillPoints; }
     public void setSpeedLevel(int speedLevel) { this.speedLevel = speedLevel; }

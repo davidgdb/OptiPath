@@ -65,6 +65,7 @@ public class GameScreen implements Screen {
     private ArrayList<MortarProjectile> projectiles = new ArrayList<>();
     private DeveloperConsole console;
     private Stage stage;
+    private List<int[]> collectedItems = new ArrayList<>();
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
@@ -80,10 +81,8 @@ public class GameScreen implements Screen {
         viewport = new ExtendViewport(1280, 720, camera);
         camera.zoom = 0.5f;
 
-        // IMPORTANT: Load textures BEFORE creating the HUD
         loadAssetTextures();
 
-        // Now pass the regions we just loaded into the HUD
         this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost, shieldRegion);
 
         bulletManager = new BulletManager(this, game);
@@ -110,32 +109,55 @@ public class GameScreen implements Screen {
         this.game = game;
         this.mapPath = state.getLevelPath();
         this.mazeMap = new MazeMap(state.getLevelPath());
+        
+        loadAssetTextures();
+
         this.hud = new HUD(game.getSpriteBatch(), game.getSkin(), fullHeart, emptyHeart, speedBoost, shieldRegion);
         this.enemies = new ArrayList<>();
+        
+        bulletManager = new BulletManager(this, game);
+
+        font = new BitmapFont();
+        font.getData().setScale(0.65f);
+        font.setColor(Color.WHITE);
 
         camera = new OrthographicCamera();
-        // Use ExtendViewport to handle resizing
         viewport = new ExtendViewport(1280, 720, camera);
         
-        // Restore zoom from state
         camera.zoom = state.getZoom();
         camera.update();
-
-        loadAssetTextures();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager(), state, game.getAssetManager(), game.getAssetManager().get("textures/character.png", Texture.class));
         player.setLives(state.getLives());
         player.setHasKey(state.isHasKey());
-
-        // Clear default enemies spawned by map loading if any were added (though MazeMap doesn't spawn them, spawnEnemies does)
-        // But we need to make sure we don't call spawnEnemies() here.
-        // Instead, we reconstruct from state.
+        player.hasWeapon = state.hasWeapon();
 
         for (GameState.EnemyState enemyState : state.getEnemies()) {
-            // Currently only one enemy type supported, but structure allows for more
-            enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion, mobsTexture));
+            if ("SUICIDER".equals(enemyState.getType())) {
+                enemies.add(new SuiciderEnemy(enemyState.getX(), enemyState.getY(), suiciderRegion, mobsTexture));
+            } else {
+                enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion, mobsTexture));
+            }
         }
+        
+        for (int x = 0; x < mazeMap.getWidth(); x++) {
+            for (int y = 0; y < mazeMap.getHeight(); y++) {
+                int type = mazeMap.getType(x, y);
+                if (type == MazeMap.ENEMY || type == MazeMap.SUICIDER) {
+                    enemiesSpawned++;
+                    mazeMap.updateTile(x, y, MazeMap.FLOOR);
+                }
+            }
+        }
+
+        // Restore collected items
+        this.collectedItems = state.getCollectedItems();
+        for (int[] item : collectedItems) {
+            mazeMap.updateTile(item[0], item[1], MazeMap.FLOOR);
+        }
+
+        spawnTurretsAndMortars();
 
         // Remove key from map if player already has it and replace with floor
         if (player.hasKey())
@@ -144,7 +166,6 @@ public class GameScreen implements Screen {
                     if (mazeMap.getType(x, y) == MazeMap.KEY)
                         mazeMap.updateTile(x, y, MazeMap.FLOOR);
 
-        // Setup Stage for Console
         stage = new Stage(new ExtendViewport(1280, 720));
         console = new DeveloperConsole(game.getSkin(), this, player);
         console.setSize(600, 300);
@@ -231,7 +252,11 @@ public class GameScreen implements Screen {
         if (persistentState == null) persistentState = new GameState();
         List<GameState.EnemyState> enemyStates = new ArrayList<>();
         for (Enemy enemy : enemies) {
-            enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), "DEFAULT"));
+            String type = "DEFAULT";
+            if (enemy instanceof SuiciderEnemy) {
+                type = "SUICIDER";
+            }
+            enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), type));
         }
 
         GameState newState = new GameState(
@@ -240,10 +265,12 @@ public class GameScreen implements Screen {
             player.getY(),
             player.getLives(),
             player.hasKey(),
+            player.hasWeapon,
             enemyStates,
             levelFinished
         );
 
+        newState.setCollectedItems(collectedItems);
         newState.setTotalXP(persistentState.getTotalXP());
         newState.setSkillPoints(persistentState.getSkillPoints());
         newState.setHealthLevel(persistentState.getHealthLevel());
@@ -368,11 +395,31 @@ public class GameScreen implements Screen {
 
         int currentTileX = (int) Math.floor((player.getX() + 8) / 16);
         int currentTileY = (int) Math.floor((player.getY() + 8) / 16);
-        if (mazeMap.getType(currentTileX, currentTileY) == MazeMap.CLOCK) {
+        int tileType = mazeMap.getType(currentTileX, currentTileY);
+
+        if (tileType == MazeMap.CLOCK) {
             levelTimeRemaining += 20f;
             hud.showTimeBonus(20);
             mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
             player.playSoundEffect("clock-pickup.mp3");
+            collectedItems.add(new int[]{currentTileX, currentTileY});
+        }
+        else if (tileType == MazeMap.LIFE_ITEM) {
+            collectedItems.add(new int[]{currentTileX, currentTileY});
+            mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
+        }
+        else if (tileType == MazeMap.SPEED) {
+            collectedItems.add(new int[]{currentTileX, currentTileY});
+            mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
+        }
+        else if (tileType == MazeMap.SHIELD) {
+            collectedItems.add(new int[]{currentTileX, currentTileY});
+            mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
+        }
+        else if (tileType == MazeMap.GUN) {
+            collectedItems.add(new int[]{currentTileX, currentTileY});
+            mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
+            player.hasWeapon = true;
         }
 
         int score = calculateScore(timeSpent, player.getLives(),enemiesSpawned - enemies.size(), enemiesSpawned);
@@ -391,6 +438,7 @@ public class GameScreen implements Screen {
         int pX = (int) Math.floor((player.getX()+8)/16);
         int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
+            saveGame(true); // Save game as finished
             game.getAchievementManager().addExperience(50);
             game.goToGameOver(true, score);
             game.getAchievementManager().onEvent(GameEventType.RUNS_COMPLETED);

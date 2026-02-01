@@ -44,7 +44,7 @@ public class InputManager implements InputProcessor {
         loadBinding(GameAction.SHOOT_LEFT, Input.Keys.A);
         loadBinding(GameAction.SHOOT_DOWN, Input.Keys.S);
         loadBinding(GameAction.SHOOT_RIGHT, Input.Keys.D);
-        loadBinding(GameAction.TOGGLE_CONSOLE, Input.Keys.C);
+        loadBinding(GameAction.TOGGLE_CONSOLE, Input.Keys.Z);
     }
 
     public void resetToDefaults() {
