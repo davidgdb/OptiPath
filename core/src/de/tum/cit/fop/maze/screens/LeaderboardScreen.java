@@ -1,6 +1,7 @@
 package de.tum.cit.fop.maze.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -24,21 +25,41 @@ public class LeaderboardScreen implements Screen {
         table.setFillParent(true);
         stage.addActor(table);
 
-        table.add(new Label("HIGH SCORES", game.getSkin(), "title")).padBottom(50).row();
+        table.add(new Label("HIGH SCORES", game.getSkin(), "title")).colspan(2).padBottom(50).row();
 
-        // Mock Data
-        table.add(new Label("1. Alice: 5000", game.getSkin())).padBottom(10).row();
-        table.add(new Label("2. Bob: 4000", game.getSkin())).padBottom(10).row();
-        table.add(new Label("3. Charlie: 3000", game.getSkin())).padBottom(30).row();
+        Preferences prefs = Gdx.app.getPreferences("TopScores");
 
-        TextButton backBtn = new TextButton("Back", game.getSkin());
+        String row1 = "1. " + prefs.getString("n1", "---") + " : " + prefs.getInteger("s1", 0);
+        table.add(new Label(row1, game.getSkin())).colspan(2).padBottom(10).row();
+
+        String row2 = "2. " + prefs.getString("n2", "---") + " : " + prefs.getInteger("s2", 0);
+        table.add(new Label(row2, game.getSkin())).colspan(2).padBottom(10).row();
+
+        String row3 = "3. " + prefs.getString("n3", "---") + " : " + prefs.getInteger("s3", 0);
+        table.add(new Label(row3, game.getSkin())).colspan(2).padBottom(30).row();
+
+        TextButton resetBtn =  new TextButton("Reset HighScores", game.getSkin());
+        resetBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                Preferences prefs = Gdx.app.getPreferences("TopScores");
+                prefs.clear();
+                prefs.flush();
+
+                game.setScreen(new LeaderboardScreen(game));
+            }
+        });
+
+        TextButton backBtn = new TextButton("Back to menu", game.getSkin());
         backBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 game.goToMenu();
             }
         });
-        table.add(backBtn).width(300).row();
+
+        table.add(resetBtn).width(400).padTop(10);
+        table.add(backBtn).width(400).padTop(10);
     }
 
     @Override

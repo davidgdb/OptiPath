@@ -245,6 +245,31 @@ public class MazeRunnerGame extends Game {
         backgroundMusic.play();
     }
 
+    public void updateHighScores(String playerName, int newScore){
+        Preferences prefs = Gdx.app.getPreferences("TopScores");
+
+        int s1 = prefs.getInteger("s1", 0);
+        int s2 = prefs.getInteger("s2", 0);
+        int s3 = prefs.getInteger("s3", 0);
+
+        String n1 = prefs.getString("n1", "---");
+        String n2 = prefs.getString("n2", "---");
+        String n3 = prefs.getString("n3", "---");
+
+        if (newScore > s1) {
+            prefs.putInteger("s3", s2); prefs.putString("n3", n2);
+            prefs.putInteger("s2", s1); prefs.putString("n2", n1);
+            prefs.putInteger("s1", newScore); prefs.putString("n1", playerName);
+        } else if (newScore > s2) {
+            prefs.putInteger("s3", s2); prefs.putString("n3", n2);
+            prefs.putInteger("s2", newScore); prefs.putString("n2", playerName);
+        } else if (newScore > s3) {
+            prefs.putInteger("s3", newScore); prefs.putString("n3", playerName);
+        }
+
+        prefs.flush();
+    }
+
     public Skin getSkin() { return skin; }
     public SpriteBatch getSpriteBatch() { return spriteBatch; }
     public Animation<TextureRegion> getCharacterDownAnimation() { return characterDownAnimation; }

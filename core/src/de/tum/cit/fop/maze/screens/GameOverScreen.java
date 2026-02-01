@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.tum.cit.fop.maze.MazeRunnerGame;
@@ -47,14 +48,38 @@ public class GameOverScreen implements Screen {
         scoreLabel.setFontScale(1.5f);
         table.add(scoreLabel).padBottom(50).row();
 
-        TextButton menuBtn = new TextButton("Back to Menu", game.getSkin());
-        menuBtn.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                game.goToMenu();
-            }
-        });
-        table.add(menuBtn).width(300).row();
+        if (victory) {
+            table.add(new Label("ENTER NAME: ", game.getSkin())).padBottom(10).row();
+
+            final TextField nameInput = new TextField("", game.getSkin());
+            table.add(nameInput).width(400).padBottom(30).row();
+
+            TextButton saveAndExitBtn = new TextButton("Save and Exit", game.getSkin());
+            saveAndExitBtn.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    String playerName = nameInput.getText().trim();
+                    if (playerName.isEmpty()) playerName = "Unknown";
+
+                    game.updateHighScores(playerName, score);
+
+                    game.setScreen(new LeaderboardScreen(game));
+                }
+            });
+            table.add(saveAndExitBtn).width(300).row();
+        }
+        else{
+            table.add(new Label("BETTER LUCK NEXT TIME!", game.getSkin())).padBottom(30).row();
+
+            TextButton backBtn = new TextButton("Back to Menu", game.getSkin());
+            backBtn.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    game.goToMenu();
+                }
+            });
+            table.add(backBtn).width(300).row();
+        }
     }
 
     @Override
