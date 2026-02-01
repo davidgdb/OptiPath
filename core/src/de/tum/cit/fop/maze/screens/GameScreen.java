@@ -429,7 +429,7 @@ public class GameScreen implements Screen {
         // check game over
         if (player.isDead() || timeUp) {
             saveGame(true);
-            game.goToGameOver(false, 0);
+            game.goToGameOver(false, 0, console.isConsoleUsed());
             player.playSoundEffect("game-over-sound.mp3");
             return; // Prevent rendering after disposal
         }
@@ -440,7 +440,7 @@ public class GameScreen implements Screen {
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
             saveGame(true); // Save game as finished
             game.getAchievementManager().addExperience(50);
-            game.goToGameOver(true, score);
+            game.goToGameOver(true, score, console.isConsoleUsed());
             game.getAchievementManager().onEvent(GameEventType.RUNS_COMPLETED);
             if(timeSpent <= 30f)
                 game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_30S);

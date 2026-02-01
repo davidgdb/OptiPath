@@ -20,6 +20,7 @@ import de.tum.cit.fop.maze.managers.AchievementManager;
 import de.tum.cit.fop.maze.managers.InputManager;
 import de.tum.cit.fop.maze.managers.SaveManager;
 import de.tum.cit.fop.maze.screens.*;
+import de.tum.cit.fop.maze.ui.DeveloperConsole;
 import de.tum.cit.fop.maze.utils.GameAction;
 
 /**
@@ -179,13 +180,13 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new GameScreen(this, state));
     }
 
-    public void goToGameOver(boolean victory, int score) {
+    public void goToGameOver(boolean victory, int score, boolean consoleUsed) {
         // Dispose current screen if it's not the menu
         Screen current = getScreen();
         if (current != null && current != menuScreen) {
             current.dispose();
         }
-        this.setScreen(new GameOverScreen(this, victory, score));
+        this.setScreen(new GameOverScreen(this, victory, score, consoleUsed));
     }
 
     public void goToSettings() {
@@ -245,9 +246,10 @@ public class MazeRunnerGame extends Game {
         backgroundMusic.play();
     }
 
-    public void updateHighScores(String playerName, int newScore){
-        Preferences prefs = Gdx.app.getPreferences("TopScores");
+    public void updateHighScores(String playerName, int newScore, boolean wasConsoleUsed){
+        if(wasConsoleUsed) return;
 
+        Preferences prefs = Gdx.app.getPreferences("TopScores");
         int s1 = prefs.getInteger("s1", 0);
         int s2 = prefs.getInteger("s2", 0);
         int s3 = prefs.getInteger("s3", 0);
