@@ -42,7 +42,7 @@ public class Player extends Character {
 
     private boolean godMode = false;
     private boolean noclip = false;
-    private float baseSpeed = 120f;
+    private float baseSpeed;
     private boolean leftStart = false;
     private Vector2 startPos;
 
@@ -50,9 +50,9 @@ public class Player extends Character {
         super(startX, startY, texture);
         this.startPos = new Vector2(startX, startY);
         this.lives = 3 + state.getHealthLevel();
-        this.speed = 120f + (state.getSpeedLevel() * 15f);
-        this.baseSpeed = 120f + (state.getSpeedLevel() * 15f);
-        this.defenseLevel = state.getDefenseLevel(); // This fixes the damage method error!
+        this.speed = 80f + (state.getSpeedLevel() * 15f);
+        this.baseSpeed = 80f + (state.getSpeedLevel() * 15f);
+        this.defenseLevel = state.getDefenseLevel();
         this.inputManager = inputManager;
         this.assetManager = assetManager;
         this.animationTimer = 0f;

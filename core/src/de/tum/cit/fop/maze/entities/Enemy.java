@@ -30,7 +30,7 @@ public class Enemy extends Character {
     public Enemy(float x, float y, TextureRegion texture, Texture mobsSheet) {
         super(x, y, texture);
         this.lives = 2;
-        this.speed = 50f; // slower than player
+        this.speed = 35f; // slower than player
         this.random = new Random();
         this.state = EnemyState.PATROL;
         this.sprite.setPosition(x, y);

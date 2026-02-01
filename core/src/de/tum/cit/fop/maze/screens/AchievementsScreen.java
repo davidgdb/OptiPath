@@ -16,6 +16,7 @@ public class AchievementsScreen implements Screen {
     private MazeRunnerGame game;
     private Stage stage;
     private Screen previousScreen;
+    private ScrollPane scrollPane;
 
     public AchievementsScreen(MazeRunnerGame game, Screen previousScreen) {
         this.game = game;
@@ -53,7 +54,7 @@ public class AchievementsScreen implements Screen {
             achievements.add(descriptionLabel).width(375).row();
         }
 
-        ScrollPane scrollPane = new ScrollPane(achievements, game.getSkin());
+        scrollPane = new ScrollPane(achievements, game.getSkin());
         scrollPane.setFadeScrollBars(false);
         scrollPane.setScrollingDisabled(true, false);
         mainTable.add(scrollPane).expand().fill().colspan(3).row();
@@ -75,7 +76,9 @@ public class AchievementsScreen implements Screen {
     }
 
     @Override
-    public void show() {}
+    public void show() {
+        stage.setScrollFocus(scrollPane);
+    }
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);

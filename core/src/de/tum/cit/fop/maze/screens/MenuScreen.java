@@ -62,9 +62,8 @@ public class MenuScreen implements Screen {
                 continueBtn.addListener(new ChangeListener() {
                     @Override
                     public void changed(ChangeEvent event, Actor actor) {
-                        if (state != null) {
+                        if (state != null)
                             game.goToGame(state);
-                        }
                     }
                 });
             }
@@ -84,7 +83,7 @@ public class MenuScreen implements Screen {
         skillTreeBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                game.goToSkillTree(); // We will define this in MazeRunnerGame
+                game.goToSkillTree();
             }
         });
         table.add(skillTreeBtn).width(300).padBottom(10).row();
