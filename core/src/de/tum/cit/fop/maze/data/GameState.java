@@ -10,11 +10,12 @@ public class GameState {
     private String levelPath;
     private float playerX;
     private float playerY;
-    private int lives;
+    private int lives = 3; // Default to 3 lives to prevent instant death if not set
     private boolean hasKey;
     private boolean hasWeapon;
     private float zoom = 0.5f;
     private boolean levelFinished;
+    private int currentFloor = 0; // 0 = Campaign, 1+ = Endless
     private List<EnemyState> enemies = new ArrayList<>();
     private List<int[]> collectedItems = new ArrayList<>();
     private int totalXP;
@@ -22,10 +23,11 @@ public class GameState {
     private int speedLevel;
     private int healthLevel;
     private int defenseLevel;
+    private int score; // New field for accumulating score
 
     public GameState() {}
 
-    public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, boolean hasWeapon, List<EnemyState> enemies, boolean levelFinished) {
+    public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, boolean hasWeapon, List<EnemyState> enemies, boolean levelFinished, int currentFloor) {
         this.levelPath = levelPath;
         this.playerX = playerX;
         this.playerY = playerY;
@@ -34,11 +36,13 @@ public class GameState {
         this.hasWeapon = hasWeapon;
         this.enemies = enemies != null ? enemies : new ArrayList<>();
         this.levelFinished = levelFinished;
+        this.currentFloor = currentFloor;
         this.totalXP = 0;
         this.skillPoints = 0;
         this.speedLevel = 0;
         this.healthLevel = 0;
         this.defenseLevel = 0;
+        this.score = 0;
     }
 
     public String getLevelPath() { return levelPath; }
@@ -49,6 +53,8 @@ public class GameState {
     public boolean hasWeapon() { return hasWeapon; }
     public float getZoom() { return zoom; }
     public boolean isLevelFinished() { return levelFinished; }
+    public int getCurrentFloor() { return currentFloor; }
+    public int getScore() { return score; }
     
     public List<EnemyState> getEnemies() { 
         if (enemies == null) {
@@ -78,6 +84,7 @@ public class GameState {
     public void setHasWeapon(boolean hasWeapon) { this.hasWeapon = hasWeapon; }
     public void setZoom(float zoom) { this.zoom = zoom; }
     public void setLevelFinished(boolean levelFinished) { this.levelFinished = levelFinished; }
+    public void setCurrentFloor(int currentFloor) { this.currentFloor = currentFloor; }
     public void setEnemies(List<EnemyState> enemies) { this.enemies = enemies; }
     public void setCollectedItems(List<int[]> collectedItems) { this.collectedItems = collectedItems; }
     public void setTotalXP(int totalXP) { this.totalXP = totalXP; }
@@ -85,6 +92,7 @@ public class GameState {
     public void setSpeedLevel(int speedLevel) { this.speedLevel = speedLevel; }
     public void setHealthLevel(int healthLevel) { this.healthLevel = healthLevel; }
     public void setDefenseLevel(int defenseLevel) {this.defenseLevel = defenseLevel;}
+    public void setScore(int score) { this.score = score; }
 
     public static class EnemyState {
         private float x;

@@ -32,7 +32,7 @@ public class GameScreen implements Screen {
     private final OrthographicCamera camera;
     private final Viewport viewport;
 
-    private final MazeMap mazeMap;
+    private MazeMap mazeMap;
     private final HUD hud;
     private BulletManager bulletManager;
     public Texture tileset;
@@ -66,6 +66,8 @@ public class GameScreen implements Screen {
     private DeveloperConsole console;
     private Stage stage;
     private List<int[]> collectedItems = new ArrayList<>();
+    private boolean isEndless = false;
+    private int accumulatedScore = 0;
 
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
@@ -108,7 +110,17 @@ public class GameScreen implements Screen {
     public GameScreen(MazeRunnerGame game, GameState state) {
         this.game = game;
         this.mapPath = state.getLevelPath();
-        this.mazeMap = new MazeMap(state.getLevelPath());
+        this.isEndless = state.getCurrentFloor() > 0;
+        this.accumulatedScore = state.getScore();
+
+        if (isEndless) {
+            // Procedural Generation
+            int floor = state.getCurrentFloor();
+            int size = 31 + (floor * 2);
+            this.mazeMap = new MazeMap(size, size);
+        } else {
+            this.mazeMap = new MazeMap(state.getLevelPath());
+        }
         
         loadAssetTextures();
 
@@ -128,27 +140,47 @@ public class GameScreen implements Screen {
         camera.update();
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
-        player = new Player(state.getPlayerX(), state.getPlayerY(), playerSprite, game.getInputManager(), state, game.getAssetManager(), game.getAssetManager().get("textures/character.png", Texture.class));
+        
+        // If starting fresh endless run, use entry point. Else use saved position.
+        float startX = state.getPlayerX();
+        float startY = state.getPlayerY();
+        if (isEndless && startX == 0 && startY == 0) {
+             Vector2 spawn = mazeMap.getEntryPoint();
+             startX = spawn.x;
+             startY = spawn.y;
+        }
+
+        player = new Player(startX, startY, playerSprite, game.getInputManager(), state, game.getAssetManager(), game.getAssetManager().get("textures/character.png", Texture.class));
         player.setLives(state.getLives());
         player.setHasKey(state.isHasKey());
         player.hasWeapon = state.hasWeapon();
 
-        for (GameState.EnemyState enemyState : state.getEnemies()) {
-            if ("SUICIDER".equals(enemyState.getType())) {
-                enemies.add(new SuiciderEnemy(enemyState.getX(), enemyState.getY(), suiciderRegion, mobsTexture));
-            } else {
-                enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion, mobsTexture));
+        // If loading a saved endless state, restore enemies. If new floor, spawn fresh.
+        if (state.getEnemies().isEmpty() && isEndless) {
+             spawnProceduralEnemies(state.getCurrentFloor(), mazeMap.getWidth(), mazeMap.getHeight());
+        } else {
+            for (GameState.EnemyState enemyState : state.getEnemies()) {
+                if ("SUICIDER".equals(enemyState.getType())) {
+                    enemies.add(new SuiciderEnemy(enemyState.getX(), enemyState.getY(), suiciderRegion, mobsTexture));
+                } else {
+                    enemies.add(new Enemy(enemyState.getX(), enemyState.getY(), enemyRegion, mobsTexture));
+                }
             }
         }
         
-        for (int x = 0; x < mazeMap.getWidth(); x++) {
-            for (int y = 0; y < mazeMap.getHeight(); y++) {
-                int type = mazeMap.getType(x, y);
-                if (type == MazeMap.ENEMY || type == MazeMap.SUICIDER) {
-                    enemiesSpawned++;
-                    mazeMap.updateTile(x, y, MazeMap.FLOOR);
+        // Count enemies for score
+        if (!isEndless) {
+            for (int x = 0; x < mazeMap.getWidth(); x++) {
+                for (int y = 0; y < mazeMap.getHeight(); y++) {
+                    int type = mazeMap.getType(x, y);
+                    if (type == MazeMap.ENEMY || type == MazeMap.SUICIDER) {
+                        enemiesSpawned++;
+                        mazeMap.updateTile(x, y, MazeMap.FLOOR);
+                    }
                 }
             }
+        } else {
+            enemiesSpawned = enemies.size();
         }
 
         // Restore collected items
@@ -157,7 +189,7 @@ public class GameScreen implements Screen {
             mazeMap.updateTile(item[0], item[1], MazeMap.FLOOR);
         }
 
-        spawnTurretsAndMortars();
+        if (!isEndless) spawnTurretsAndMortars();
 
         // Remove key from map if player already has it and replace with floor
         if (player.hasKey())
@@ -171,6 +203,51 @@ public class GameScreen implements Screen {
         console.setSize(600, 300);
         console.setPosition(0, 720 - 300);
         stage.addActor(console);
+    }
+
+    private void spawnProceduralEnemies(int floor, int w, int h) {
+        int enemyCount = 5 + (int)(floor * 1.5f);
+        float eliteChance = Math.min(0.4f, floor * 0.05f);
+
+        for (int i = 0; i < enemyCount; i++) {
+            int rx, ry;
+            do {
+                rx = MathUtils.random(1, w - 2);
+                ry = MathUtils.random(1, h - 2);
+            } while (mazeMap.getType(rx, ry) != MazeMap.FLOOR || 
+                     Vector2.dst(rx*16, ry*16, player.getX(), player.getY()) < 100);
+
+            if (MathUtils.random() < eliteChance) {
+                enemies.add(new SuiciderEnemy(rx * 16, ry * 16, suiciderRegion, mobsTexture));
+            } else {
+                enemies.add(new Enemy(rx * 16, ry * 16, enemyRegion, mobsTexture));
+            }
+        }
+    }
+
+    public void nextLevel() {
+        int currentFloor = game.getSaveManager().loadGame().getCurrentFloor() + 1;
+        
+        // Calculate score for this floor
+        int floorScore = calculateScore(timeSpent, player.getLives(), enemiesSpawned - enemies.size(), enemiesSpawned);
+        accumulatedScore += floorScore;
+
+        GameState state = game.getSaveManager().loadGame();
+        state.setCurrentFloor(currentFloor);
+        state.setLevelFinished(false);
+        state.setEnemies(new ArrayList<>()); // Clear saved enemies
+        state.setCollectedItems(new ArrayList<>()); // Clear collected items for new map
+        state.setPlayerX(0); // Reset pos to force spawn point usage
+        state.setPlayerY(0);
+        state.setHasKey(false); // Reset key for new level
+        state.setScore(accumulatedScore); // Save accumulated score
+        
+        // Keep player stats
+        state.setLives(player.getLives());
+        state.setHasWeapon(player.hasWeapon); // Keep weapon? Usually yes in endless.
+        
+        // Reload screen with new state
+        game.setScreen(new GameScreen(game, state));
     }
 
     private void loadAssetTextures() {
@@ -259,6 +336,9 @@ public class GameScreen implements Screen {
             enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), type));
         }
 
+        int floor = isEndless ? persistentState.getCurrentFloor() : 0;
+        if (isEndless && floor == 0) floor = 1; // Ensure floor 1 if starting
+
         GameState newState = new GameState(
             mapPath,
             player.getX(),
@@ -267,7 +347,8 @@ public class GameScreen implements Screen {
             player.hasKey(),
             player.hasWeapon,
             enemyStates,
-            levelFinished
+            levelFinished,
+            floor
         );
 
         newState.setCollectedItems(collectedItems);
@@ -276,6 +357,7 @@ public class GameScreen implements Screen {
         newState.setHealthLevel(persistentState.getHealthLevel());
         newState.setSpeedLevel(persistentState.getSpeedLevel());
         newState.setDefenseLevel(persistentState.getDefenseLevel());
+        newState.setScore(accumulatedScore); // Save score
 
         newState.setZoom(camera.zoom);
         game.getSaveManager().saveGame(newState);
@@ -429,7 +511,14 @@ public class GameScreen implements Screen {
         // check game over
         if (player.isDead() || timeUp) {
             saveGame(true);
-            game.goToGameOver(false, 0, console.isConsoleUsed());
+            if (isEndless) {
+                // In endless mode, death is the end of the run. Show victory screen with total score.
+                // Add current level score to accumulated score before showing
+                accumulatedScore += score;
+                game.goToGameOver(true, accumulatedScore, console.isConsoleUsed());
+            } else {
+                game.goToGameOver(false, 0, console.isConsoleUsed());
+            }
             player.playSoundEffect("game-over-sound.mp3");
             return; // Prevent rendering after disposal
         }
@@ -438,20 +527,26 @@ public class GameScreen implements Screen {
         int pX = (int) Math.floor((player.getX()+8)/16);
         int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
-            saveGame(true); // Save game as finished
-            game.getAchievementManager().addExperience(50);
-            game.goToGameOver(true, score, console.isConsoleUsed());
-            game.getAchievementManager().onEvent(GameEventType.RUNS_COMPLETED);
-            if(timeSpent <= 30f)
-                game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_30S);
-            if(timeSpent <= 60f)
-                game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_60S);
-            if(player.getLives() == maxLives)
-                game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_NO_DAMAGE);
-            if(player.getLives() == 1)
-                game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_1_LIFE);
-            player.playSoundEffect("victory-sound.mp3");
-            return; // Prevent rendering after disposal
+            if (isEndless) {
+                player.playSoundEffect("victory-sound.mp3");
+                nextLevel();
+                return;
+            } else {
+                saveGame(true); // Save game as finished
+                game.getAchievementManager().addExperience(50);
+                game.goToGameOver(true, score, console.isConsoleUsed());
+                game.getAchievementManager().onEvent(GameEventType.RUNS_COMPLETED);
+                if(timeSpent <= 30f)
+                    game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_30S);
+                if(timeSpent <= 60f)
+                    game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_UNDER_60S);
+                if(player.getLives() == maxLives)
+                    game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_NO_DAMAGE);
+                if(player.getLives() == 1)
+                    game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_1_LIFE);
+                player.playSoundEffect("victory-sound.mp3");
+                return; // Prevent rendering after disposal
+            }
         }
 
         updateCameraPosition();

@@ -50,6 +50,21 @@ public class MenuScreen implements Screen {
         });
         table.add(newGameBtn).width(300).padBottom(10).row();
 
+        // Endless Mode Button
+        TextButton endlessBtn = new TextButton("Endless Mode", game.getSkin());
+        endlessBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                // Initialize Endless Mode
+                GameState endlessState = new GameState();
+                endlessState.setCurrentFloor(1);
+                endlessState.setLevelPath("PROCEDURAL");
+                endlessState.setLives(3); // Start with 3 lives
+                game.goToGame(endlessState);
+            }
+        });
+        table.add(endlessBtn).width(300).padBottom(10).row();
+
         // Check for save game
         if (game.getSaveManager().hasSaveGame()) {
             TextButton continueBtn = new TextButton("Continue", game.getSkin());

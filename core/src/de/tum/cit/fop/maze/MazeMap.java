@@ -5,6 +5,10 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.math.Vector2;
 import java.io.IOException;
 import java.util.Properties;
+import java.util.Stack;
+import java.util.Collections;
+import java.util.Arrays;
+import com.badlogic.gdx.math.MathUtils;
 
 public class MazeMap {
     private int[][] mapArray;
@@ -35,6 +39,14 @@ public class MazeMap {
 
     public MazeMap(String mapFile) {
         loadMap(mapFile);
+    }
+
+    // New Constructor for Procedural Generation
+    public MazeMap(int width, int height) {
+        this.width = width;
+        this.height = height;
+        this.mapArray = new int[width][height];
+        generateMaze();
     }
 
     private void loadMap(String mapFile) {
@@ -108,6 +120,122 @@ public class MazeMap {
         }
         this.width = maxX + 1;
         this.height = maxY + 1;
+    }
+
+    private void generateMaze() {
+        // 1. Fill with Walls
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                mapArray[x][y] = WALL;
+            }
+        }
+
+        // 2. Recursive Backtracker
+        Stack<int[]> stack = new Stack<>();
+        int startX = 1;
+        int startY = 1;
+        
+        mapArray[startX][startY] = FLOOR;
+        stack.push(new int[]{startX, startY});
+
+        // Directions: Up, Right, Down, Left (Step size 2)
+        int[][] dirs = {{0, 2}, {2, 0}, {0, -2}, {-2, 0}};
+
+        while (!stack.isEmpty()) {
+            int[] current = stack.peek();
+            int cx = current[0];
+            int cy = current[1];
+
+            // Shuffle directions for randomness
+            Collections.shuffle(Arrays.asList(dirs));
+            boolean found = false;
+
+            for (int[] dir : dirs) {
+                int nx = cx + dir[0];
+                int ny = cy + dir[1];
+
+                // Check bounds (leave 1 tile border)
+                if (nx > 0 && nx < width - 1 && ny > 0 && ny < height - 1) {
+                    if (mapArray[nx][ny] == WALL) {
+                        // Carve path (intermediate wall)
+                        mapArray[cx + dir[0]/2][cy + dir[1]/2] = FLOOR;
+                        // Carve target
+                        mapArray[nx][ny] = FLOOR;
+                        
+                        stack.push(new int[]{nx, ny});
+                        found = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!found) {
+                stack.pop();
+            }
+        }
+
+        // 3. Set Entry and Exit
+        // Entry is always bottom-left (safe zone)
+        entryPoint.set(16, 16); 
+        mapArray[1][1] = ENTRY;
+
+        // Exit is top-right (furthest point roughly)
+        // Find a valid floor tile near top-right
+        boolean exitPlaced = false;
+        for(int x = width - 2; x > 0; x--) {
+            for(int y = height - 2; y > 0; y--) {
+                if(mapArray[x][y] == FLOOR) {
+                    mapArray[x][y] = EXIT;
+                    exitPoint.set(x * 16, y * 16);
+                    exitPlaced = true;
+                    break;
+                }
+            }
+            if (exitPlaced) break;
+        }
+
+        // 4. Place Items
+        placeItems();
+    }
+
+    private void placeItems() {
+        // Place Key (Exactly 1)
+        placeItem(KEY, 1);
+        
+        // Place Gun (Exactly 1)
+        placeItem(GUN, 1);
+
+        // Place other items randomly based on map size
+        int area = width * height;
+        int itemCount = area / 200; // Roughly 1 item per 200 tiles
+
+        for (int i = 0; i < itemCount; i++) {
+            int type = MathUtils.random(0, 4);
+            switch (type) {
+                case 0: placeItem(LIFE_ITEM, 1); break;
+                case 1: placeItem(SPEED, 1); break;
+                case 2: placeItem(SHIELD, 1); break;
+                case 3: placeItem(CLOCK, 1); break;
+                case 4: placeItem(MORTAR, 1); break; // Or Turret? Let's stick to items.
+            }
+        }
+    }
+
+    private void placeItem(int type, int count) {
+        int placed = 0;
+        while (placed < count) {
+            int x = MathUtils.random(1, width - 2);
+            int y = MathUtils.random(1, height - 2);
+
+            // Ensure tile is floor and not entry/exit
+            if (mapArray[x][y] == FLOOR) {
+                // Also check distance from entry to avoid instant pickup
+                if (Vector2.dst(x * 16, y * 16, entryPoint.x, entryPoint.y) > 64) {
+                    mapArray[x][y] = type;
+                    placed++;
+                }
+            }
+        }
     }
 
     public void updateTile(int x, int y, int newType) {
