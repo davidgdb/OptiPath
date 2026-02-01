@@ -16,6 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Represents an enemy character in the game.
+ * Handles AI movement, pathfinding, and state management.
+ */
 public class Enemy extends Character {
     private float moveTimer = 0f;
     private int moveDirection = 0; // 0=stop, 1=up, 2=down, 3=left, 4=right
@@ -27,16 +31,22 @@ public class Enemy extends Character {
     private int pathIndex = 0;
     protected float pathTimer = 0f;
 
+    /**
+     * Constructs a new Enemy.
+     *
+     * @param x         The starting x-coordinate.
+     * @param y         The starting y-coordinate.
+     * @param texture   The texture region for the enemy.
+     * @param mobsSheet The texture sheet for animations.
+     */
     public Enemy(float x, float y, TextureRegion texture, Texture mobsSheet) {
         super(x, y, texture);
         this.lives = 2;
-        this.speed = 35f; // slower than player
+        this.speed = 35f;
         this.random = new Random();
         this.state = EnemyState.PATROL;
         this.sprite.setPosition(x, y);
 
-        // Adjust bounding box to match sprite size minus 1 pixel, to preserve original collision behavior
-        // Original code used x + width - 1 for collision checks.
         this.boundsOffset.set(0, 0);
         this.boundingBox.set(x, y, sprite.getWidth() - 1, sprite.getHeight() - 1);
 
@@ -49,6 +59,13 @@ public class Enemy extends Character {
         loadAnimations();
     }
 
+    /**
+     * Updates the enemy's state and position.
+     *
+     * @param delta  The time elapsed since the last frame.
+     * @param map    The maze map for collision detection.
+     * @param player The player character for targeting.
+     */
     public void update(float delta, MazeMap map, Player player) {
         isMoving = false;
 
@@ -74,14 +91,18 @@ public class Enemy extends Character {
 
         updateAnimation(delta);
 
-        // Bounding box and sprite update is handled in super.update()
         super.update(delta, map);
     }
 
+    /**
+     * Moves the enemy randomly for patrolling.
+     *
+     * @param delta The time elapsed.
+     * @param map   The maze map.
+     */
     private void moveRandom(float delta, MazeMap map) {
         moveTimer -= delta;
 
-        // change direction every 3s
         if (moveTimer <= 0) {
             moveTimer = 3f;
             moveDirection = random.nextInt(5);
@@ -106,10 +127,23 @@ public class Enemy extends Character {
             moveDirection = random.nextInt(5);
     }
 
+    /**
+     * Executes the patrol behavior.
+     *
+     * @param delta The time elapsed.
+     * @param map   The maze map.
+     */
     public void patrol(float delta, MazeMap map) {
         moveRandom(delta, map);
     }
 
+    /**
+     * Executes the chase behavior using A* pathfinding.
+     *
+     * @param delta  The time elapsed.
+     * @param map    The maze map.
+     * @param player The target player.
+     */
     public void chase(float delta, MazeMap map, Player player) {
         pathTimer -= delta;
 
@@ -120,6 +154,7 @@ public class Enemy extends Character {
 
         if(pathTimer <= 0f || path.isEmpty()) {
             pathTimer = 0.4f;
+            path.clear();
             AStarPathfinder.findPath(map, enemyTileX, enemyTileY, playerTileX, playerTileY, path);
             pathIndex = 0;
         }
@@ -128,13 +163,11 @@ public class Enemy extends Character {
 
         PathNode next = path.get(pathIndex + 1);
 
-        // Target center of the next tile
         float nextX = next.x * 16;
         float nextY = next.y * 16;
 
         Vector2 dir = new Vector2(nextX - position.x, nextY - position.y);
 
-        // If close enough to target, move to next node
         if(dir.len() < 2f){
             pathIndex++;
             return;
@@ -151,16 +184,32 @@ public class Enemy extends Character {
             direction = dir.y > 0 ? Direction.UP : Direction.DOWN;
     }
 
+    /**
+     * Calculates the distance to the player.
+     *
+     * @param player The player.
+     * @return The distance.
+     */
     private float getDistanceToPlayer(Player player) {
         float dx = player.getX() - position.x;
         float dy = player.getY() - position.y;
         return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
+    /**
+     * Checks if the player is within a certain radius.
+     *
+     * @param player The player.
+     * @param radius The radius.
+     * @return True if within range.
+     */
     private boolean playerInRange(Player player, float radius) {
         return getDistanceToPlayer(player) <= radius;
     }
 
+    /**
+     * Loads the enemy animations.
+     */
     protected void loadAnimations(){
         TextureRegion[] walkDownFrames = new TextureRegion[3];
         TextureRegion[] walkUpFrames = new TextureRegion[3];

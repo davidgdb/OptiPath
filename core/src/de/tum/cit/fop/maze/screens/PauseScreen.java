@@ -13,11 +13,21 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.tum.cit.fop.maze.utils.GameAction;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
+/**
+ * The screen displayed when the game is paused.
+ * Allows resuming, saving, and accessing settings/achievements.
+ */
 public class PauseScreen implements Screen {
     private final MazeRunnerGame game;
     private final GameScreen parentScreen;
     private final Stage stage;
 
+    /**
+     * Constructs a new PauseScreen.
+     *
+     * @param game         The main game instance.
+     * @param parentScreen The game screen that was paused.
+     */
     public PauseScreen(MazeRunnerGame game, GameScreen parentScreen) {
         this.game = game;
         this.parentScreen = parentScreen;
@@ -70,9 +80,13 @@ public class PauseScreen implements Screen {
         table.add(saveExitBtn).width(300).row();
     }
 
+    /**
+     * Renders the pause screen.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
-        // Clear with dark gray background
         Gdx.gl.glClearColor(0.1f, 0.1f, 0.1f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -91,6 +105,9 @@ public class PauseScreen implements Screen {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * Sets the input processor when the screen is shown.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
@@ -105,6 +122,9 @@ public class PauseScreen implements Screen {
     @Override
     public void resume() {}
 
+    /**
+     * Disposes of resources.
+     */
     @Override
     public void dispose() {
         stage.dispose();

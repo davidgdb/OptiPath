@@ -12,12 +12,20 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import de.tum.cit.fop.maze.data.GameState;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
+/**
+ * The screen for upgrading player skills using skill points.
+ */
 public class SkillTreeScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
     private final GameState state;
     private Label pointsLabel;
 
+    /**
+     * Constructs a new SkillTreeScreen.
+     *
+     * @param game The main game instance.
+     */
     public SkillTreeScreen(MazeRunnerGame game) {
         this.game = game;
         this.stage = new Stage(new ScreenViewport());
@@ -42,22 +50,19 @@ public class SkillTreeScreen implements Screen {
 
         mainTable.add(skillTable).row();
 
-        // --- NEW RESET BUTTON ---
         TextButton resetSkillsBtn = new TextButton("Reset Skill Points", game.getSkin());
         resetSkillsBtn.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                // Return spent points to the pool
                 int spentPoints = state.getHealthLevel() + state.getSpeedLevel() + state.getDefenseLevel();
                 state.setSkillPoints(state.getSkillPoints() + spentPoints);
 
-                // Reset levels to 0
                 state.setHealthLevel(0);
                 state.setSpeedLevel(0);
                 state.setDefenseLevel(0);
 
                 game.getSaveManager().saveGame(state);
-                game.setScreen(new SkillTreeScreen(game)); // Refresh
+                game.setScreen(new SkillTreeScreen(game));
             }
         });
         mainTable.add(resetSkillsBtn).padTop(30).width(350).row();
@@ -70,17 +75,23 @@ public class SkillTreeScreen implements Screen {
         mainTable.add(backBtn).padTop(10).width(350);
     }
 
+    /**
+     * Adds a row for a specific skill to the table.
+     *
+     * @param table        The table to add the row to.
+     * @param skillName    The name of the skill.
+     * @param currentLevel The current level of the skill.
+     * @param type         The type identifier for the skill.
+     */
     private void addSkillRow(Table table, String skillName, int currentLevel, final String type) {
         table.add(new Label(skillName, game.getSkin())).left().width(450).padLeft(20);
 
-        // Color level red if maxed out
         Label levelLabel = new Label("Lvl: " + currentLevel + "/5", game.getSkin());
         if (currentLevel >= 5) levelLabel.setColor(Color.RED);
         table.add(levelLabel).width(150).padLeft(20);
 
         TextButton upgradeBtn = new TextButton("Upgrade (1pt)", game.getSkin());
 
-        // --- CAP LOGIC (5) ---
         if (state.getSkillPoints() <= 0 || currentLevel >= 5) {
             upgradeBtn.setDisabled(true);
             upgradeBtn.setColor(Color.GRAY);
@@ -98,7 +109,7 @@ public class SkillTreeScreen implements Screen {
                     } else if (type.equals("defense") && state.getDefenseLevel() < 5) {
                         state.setDefenseLevel(state.getDefenseLevel() + 1);
                     } else {
-                        return; // Exit if already at cap
+                        return;
                     }
 
                     state.setSkillPoints(state.getSkillPoints() - 1);
@@ -110,9 +121,17 @@ public class SkillTreeScreen implements Screen {
         table.add(upgradeBtn).width(275).padLeft(40).padBottom(10).row();
     }
 
+    /**
+     * Sets the input processor when the screen is shown.
+     */
     @Override
     public void show() { Gdx.input.setInputProcessor(stage); }
 
+    /**
+     * Renders the skill tree screen.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0.1f, 0.1f, 0.1f, 1);
@@ -127,5 +146,9 @@ public class SkillTreeScreen implements Screen {
     @Override public void pause() {}
     @Override public void resume() {}
     @Override public void hide() {}
+
+    /**
+     * Disposes of resources.
+     */
     @Override public void dispose() { stage.dispose(); }
 }

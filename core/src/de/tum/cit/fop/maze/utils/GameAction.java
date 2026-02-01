@@ -1,7 +1,7 @@
 package de.tum.cit.fop.maze.utils;
 
 /**
- * Enum of logical actions in the game.
+ * Enum of logical actions in the game, used for input mapping.
  */
 public enum GameAction {
     MOVE_UP,

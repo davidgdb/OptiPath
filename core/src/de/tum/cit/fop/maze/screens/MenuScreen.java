@@ -15,15 +15,23 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.tum.cit.fop.maze.data.GameState;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
+/**
+ * The main menu screen of the game.
+ * Provides options to start a new game, continue, view leaderboards, etc.
+ */
 public class MenuScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
     private final Table table;
 
+    /**
+     * Constructs a new MenuScreen.
+     *
+     * @param game The main game instance.
+     */
     public MenuScreen(MazeRunnerGame game) {
         this.game = game;
 
-        // Use FitViewport for UI so it scales correctly
         this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
 
         table = new Table();
@@ -31,16 +39,18 @@ public class MenuScreen implements Screen {
         stage.addActor(table);
     }
 
+    /**
+     * Called when this screen becomes the current screen.
+     * Sets up the UI elements and input processor.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
         
-        // Rebuild UI every time the screen is shown to update button states
         table.clear();
 
         table.add(new Label("OPTIPATH", game.getSkin(), "title")).padBottom(50).row();
 
-        // New Game Button
         TextButton newGameBtn = new TextButton("New Game", game.getSkin());
         newGameBtn.addListener(new ChangeListener() {
             @Override
@@ -50,7 +60,6 @@ public class MenuScreen implements Screen {
         });
         table.add(newGameBtn).width(300).padBottom(10).row();
 
-        // Check for save game
         if (game.getSaveManager().hasSaveGame()) {
             TextButton continueBtn = new TextButton("Continue", game.getSkin());
             
@@ -116,6 +125,11 @@ public class MenuScreen implements Screen {
         table.add(exitBtn).width(300).row();
     }
 
+    /**
+     * Renders the menu screen.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);

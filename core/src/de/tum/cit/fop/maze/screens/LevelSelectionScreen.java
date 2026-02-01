@@ -14,10 +14,18 @@ import de.tum.cit.fop.maze.MazeRunnerGame;
 import de.tum.cit.fop.maze.data.GameState;
 import java.util.Random;
 
+/**
+ * The screen for selecting a level to play, including campaign levels and Endless Mode.
+ */
 public class LevelSelectionScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
 
+    /**
+     * Constructs a new LevelSelectionScreen.
+     *
+     * @param game The main game instance.
+     */
     public LevelSelectionScreen(MazeRunnerGame game) {
         this.game = game;
         this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
@@ -67,6 +75,11 @@ public class LevelSelectionScreen implements Screen {
         table.add(backBtn).width(300).padTop(20).row();
     }
 
+    /**
+     * Renders the level selection screen.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -77,6 +90,9 @@ public class LevelSelectionScreen implements Screen {
     @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
     @Override public void dispose() { stage.dispose(); }
     
+    /**
+     * Sets the input processor when the screen is shown.
+     */
     @Override 
     public void show() {
         Gdx.input.setInputProcessor(stage);

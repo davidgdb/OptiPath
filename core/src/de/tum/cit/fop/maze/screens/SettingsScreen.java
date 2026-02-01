@@ -21,6 +21,9 @@ import de.tum.cit.fop.maze.MazeRunnerGame;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The settings screen where players can rebind keys and reset progress.
+ */
 public class SettingsScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
@@ -28,8 +31,9 @@ public class SettingsScreen implements Screen {
     private boolean isListeningForKey = false;
 
     /**
-     * Constructor for SettingsScreen.
-     * @param game The main game class.
+     * Constructs a new SettingsScreen.
+     *
+     * @param game           The main game instance.
      * @param previousScreen The screen to return to when "Back" is pressed.
      */
     public SettingsScreen(MazeRunnerGame game, Screen previousScreen) {
@@ -43,7 +47,6 @@ public class SettingsScreen implements Screen {
         Label title = new Label("CONTROLS", game.getSkin(), "title");
         mainTable.add(title).colspan(3).padTop(20).padBottom(150).row();
 
-        // Define groups
         List<GameAction> movementActions = new ArrayList<>();
         movementActions.add(GameAction.MOVE_UP);
         movementActions.add(GameAction.MOVE_DOWN);
@@ -64,7 +67,6 @@ public class SettingsScreen implements Screen {
             }
         }
 
-        // Create columns
         Table leftCol = new Table();
         Table middleCol = new Table();
         Table rightCol = new Table();
@@ -92,19 +94,14 @@ public class SettingsScreen implements Screen {
                     @Override
                     protected void result(Object object) {
                         if(Boolean.TRUE.equals(object)) {
-                            // 1. Reset Achievements (Wipes your medals/progress)
                             game.getAchievementManager().resetAchievements();
 
-                            // 2. Reset GameState (Wipes XP, Skill Points, and Levels)
-                            // Creating a 'new GameState()' sets all levels and points back to 0
                             de.tum.cit.fop.maze.data.GameState newState = new de.tum.cit.fop.maze.data.GameState();
                             game.getSaveManager().saveGame(newState);
 
-                            // 3. Show the confirmation message
                             Dialog doneDialog = new Dialog("", game.getSkin()){
                                 @Override
                                 protected void result(Object object) {
-                                    // Refresh the screen
                                     game.setScreen(new SettingsScreen(game, previousScreen));
                                 }
                             };
@@ -146,6 +143,12 @@ public class SettingsScreen implements Screen {
         stage.addActor(mainTable);
     }
 
+    /**
+     * Populates a UI column with key binding buttons.
+     *
+     * @param table   The table to populate.
+     * @param actions The list of actions to create buttons for.
+     */
     private void populateColumn(Table table, List<GameAction> actions) {
         for (GameAction action : actions) {
             Label label = new Label(action.name(), game.getSkin());
@@ -157,7 +160,6 @@ public class SettingsScreen implements Screen {
             final TextButton keyBtn = new TextButton(keyName, game.getSkin());
             keyBtn.getLabel().setFontScale(0.8f);
             
-            // Check for conflicts
             boolean conflict = false;
             for (GameAction otherAction : GameAction.values()) {
                 if (otherAction != action && game.getInputManager().getKeyForAction(otherAction) == currentKey) {
@@ -183,7 +185,6 @@ public class SettingsScreen implements Screen {
                             public boolean keyDown(int keycode) {
                                 game.getInputManager().remap(action, keycode);
                                 finishRemap();
-                                // Refresh screen to update conflict colors
                                 game.setScreen(new SettingsScreen(game, previousScreen));
                                 return true;
                             }
@@ -208,11 +209,19 @@ public class SettingsScreen implements Screen {
         }
     }
 
+    /**
+     * Sets the input processor when the screen is shown.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
     }
 
+    /**
+     * Renders the settings screen.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);

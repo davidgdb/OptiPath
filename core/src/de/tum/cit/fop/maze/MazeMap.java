@@ -11,6 +11,9 @@ import java.util.Arrays;
 import java.util.Random;
 import com.badlogic.gdx.math.MathUtils;
 
+/**
+ * Represents the maze map, handling loading from files or procedural generation.
+ */
 public class MazeMap {
     private int[][] mapArray;
     private int width;
@@ -19,7 +22,6 @@ public class MazeMap {
     private final Vector2 exitPoint = new Vector2();
     private Random random;
 
-    // constants
     public static final int FLOOR = -1;
     public static final int WALL = 0;
     public static final int ENTRY = 1;
@@ -39,11 +41,22 @@ public class MazeMap {
     public static final int CLOCK = 15;
     public static final int MORTAR = 16;
 
+    /**
+     * Constructs a MazeMap by loading from a file.
+     *
+     * @param mapFile The path to the map file.
+     */
     public MazeMap(String mapFile) {
         loadMap(mapFile);
     }
 
-    // New Constructor for Procedural Generation with Seed
+    /**
+     * Constructs a MazeMap by procedurally generating it.
+     *
+     * @param width  The width of the maze.
+     * @param height The height of the maze.
+     * @param seed   The seed for random generation.
+     */
     public MazeMap(int width, int height, long seed) {
         this.width = width;
         this.height = height;
@@ -52,13 +65,17 @@ public class MazeMap {
         generateMaze();
     }
 
+    /**
+     * Loads the map from a properties file.
+     *
+     * @param mapFile The path to the map file.
+     */
     private void loadMap(String mapFile) {
         Properties properties = new Properties();
         try {
             FileHandle file = Gdx.files.internal(mapFile);
             properties.load(file.reader());
 
-            // map dimensions
             if (properties.containsKey("Width") && properties.containsKey("Height")) {
                 this.width = Integer.parseInt(properties.getProperty("Width"));
                 this.height = Integer.parseInt(properties.getProperty("Height"));
@@ -68,7 +85,6 @@ public class MazeMap {
 
             mapArray = new int[width][height];
 
-            // fill with floor
             for (int x = 0; x < width; x++)
                 for (int y = 0; y < height; y++)
                     mapArray[x][y] = FLOOR;
@@ -85,7 +101,6 @@ public class MazeMap {
                         int y = Integer.parseInt(parts[1].trim());
                         int type = Integer.parseInt(value.trim());
 
-                        // safety check to prevent crashing
                         if (x >= 0 && x < width && y >= 0 && y < height) {
                             mapArray[x][y] = type;
                             if (type == ENTRY)
@@ -100,11 +115,15 @@ public class MazeMap {
             }
 
         } catch (IOException e) {
-            //TODO add a fallback for map load failure
             e.printStackTrace();
         }
     }
 
+    /**
+     * Calculates the dimensions of the map based on the properties file.
+     *
+     * @param props The properties loaded from the file.
+     */
     private void calculateDimensions(Properties props) {
         int maxX = 0;
         int maxY = 0;
@@ -125,15 +144,16 @@ public class MazeMap {
         this.height = maxY + 1;
     }
 
+    /**
+     * Generates a maze using the Recursive Backtracker algorithm.
+     */
     private void generateMaze() {
-        // 1. Fill with Walls
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 mapArray[x][y] = WALL;
             }
         }
 
-        // 2. Recursive Backtracker
         Stack<int[]> stack = new Stack<>();
         int startX = 1;
         int startY = 1;
@@ -141,7 +161,6 @@ public class MazeMap {
         mapArray[startX][startY] = FLOOR;
         stack.push(new int[]{startX, startY});
 
-        // Directions: Up, Right, Down, Left (Step size 2)
         int[][] dirs = {{0, 2}, {2, 0}, {0, -2}, {-2, 0}};
 
         while (!stack.isEmpty()) {
@@ -149,7 +168,6 @@ public class MazeMap {
             int cx = current[0];
             int cy = current[1];
 
-            // Shuffle directions for randomness using seeded random
             for (int i = dirs.length - 1; i > 0; i--) {
                 int index = random.nextInt(i + 1);
                 int[] a = dirs[index];
@@ -163,12 +181,9 @@ public class MazeMap {
                 int nx = cx + dir[0];
                 int ny = cy + dir[1];
 
-                // Check bounds (leave 1 tile border)
                 if (nx > 0 && nx < width - 1 && ny > 0 && ny < height - 1) {
                     if (mapArray[nx][ny] == WALL) {
-                        // Carve path (intermediate wall)
                         mapArray[cx + dir[0]/2][cy + dir[1]/2] = FLOOR;
-                        // Carve target
                         mapArray[nx][ny] = FLOOR;
                         
                         stack.push(new int[]{nx, ny});
@@ -183,13 +198,9 @@ public class MazeMap {
             }
         }
 
-        // 3. Set Entry and Exit
-        // Entry is always bottom-left (safe zone)
         entryPoint.set(16, 16); 
         mapArray[1][1] = ENTRY;
 
-        // Exit is top-right (furthest point roughly)
-        // Find a valid floor tile near top-right
         boolean exitPlaced = false;
         for(int x = width - 2; x > 0; x--) {
             for(int y = height - 2; y > 0; y--) {
@@ -203,20 +214,18 @@ public class MazeMap {
             if (exitPlaced) break;
         }
 
-        // 4. Place Items
         placeItems();
     }
 
+    /**
+     * Places items randomly in the generated maze.
+     */
     private void placeItems() {
-        // Place Key (Exactly 1)
         placeItem(KEY, 1);
-        
-        // Place Gun (Exactly 1)
         placeItem(GUN, 1);
 
-        // Place other items randomly based on map size
         int area = width * height;
-        int itemCount = area / 200; // Roughly 1 item per 200 tiles
+        int itemCount = area / 200;
 
         for (int i = 0; i < itemCount; i++) {
             int type = random.nextInt(5);
@@ -225,20 +234,24 @@ public class MazeMap {
                 case 1: placeItem(SPEED, 1); break;
                 case 2: placeItem(SHIELD, 1); break;
                 case 3: placeItem(CLOCK, 1); break;
-                case 4: placeItem(MORTAR, 1); break; // Or Turret? Let's stick to items.
+                case 4: placeItem(MORTAR, 1); break;
             }
         }
     }
 
+    /**
+     * Places a specific item type a certain number of times.
+     *
+     * @param type  The item type to place.
+     * @param count The number of items to place.
+     */
     private void placeItem(int type, int count) {
         int placed = 0;
         while (placed < count) {
             int x = random.nextInt(width - 2) + 1;
             int y = random.nextInt(height - 2) + 1;
 
-            // Ensure tile is floor and not entry/exit
             if (mapArray[x][y] == FLOOR) {
-                // Also check distance from entry to avoid instant pickup
                 if (Vector2.dst(x * 16, y * 16, entryPoint.x, entryPoint.y) > 64) {
                     mapArray[x][y] = type;
                     placed++;
@@ -247,19 +260,56 @@ public class MazeMap {
         }
     }
 
+    /**
+     * Updates a tile at a specific coordinate.
+     *
+     * @param x       The x-coordinate.
+     * @param y       The y-coordinate.
+     * @param newType The new tile type.
+     */
     public void updateTile(int x, int y, int newType) {
         if (x >= 0 && x < width && y >= 0 && y < height)
             mapArray[x][y] = newType;
     }
 
+    /**
+     * Gets the tile type at a specific coordinate.
+     *
+     * @param x The x-coordinate.
+     * @param y The y-coordinate.
+     * @return The tile type.
+     */
     public int getType(int x, int y) {
         if (x < 0 || x >= width || y < 0 || y >= height)
             return WALL;
         return mapArray[x][y];
     }
 
+    /**
+     * Gets the width of the maze.
+     *
+     * @return The width.
+     */
     public int getWidth() { return width; }
+
+    /**
+     * Gets the height of the maze.
+     *
+     * @return The height.
+     */
     public int getHeight() { return height; }
+
+    /**
+     * Gets the entry point of the maze.
+     *
+     * @return The entry point vector.
+     */
     public Vector2 getEntryPoint() { return entryPoint; }
+
+    /**
+     * Gets the exit point of the maze.
+     *
+     * @return The exit point vector.
+     */
     public Vector2 getExitPoint() { return exitPoint; }
 }

@@ -10,27 +10,38 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Manages the mapping between logical GameActions and physical LibGDX KeyCodes.
- * Persistent bindings using LibGDX Preferences.
+ * Manages input handling, mapping logical GameActions to physical keys.
+ * Supports persistent key remapping via LibGDX Preferences.
  */
 public class InputManager implements InputProcessor {
     private static final String PREFS_NAME = "key_bindings";
     private final Map<GameAction, Integer> keyBindings;
     private final Preferences prefs;
 
+    /**
+     * Constructs a new InputManager and loads saved key bindings.
+     */
     public InputManager() {
         keyBindings = new HashMap<>();
         prefs = Gdx.app.getPreferences(PREFS_NAME);
         loadBindings();
     }
 
+    /**
+     * Loads a single binding from preferences or uses the default.
+     *
+     * @param action     The game action.
+     * @param defaultKey The default key code.
+     */
     private void loadBinding(GameAction action, int defaultKey) {
         int key = prefs.getInteger(action.name(), defaultKey);
         keyBindings.put(action, key);
     }
 
+    /**
+     * Loads all key bindings from preferences.
+     */
     private void loadBindings() {
-        // Load each action, defaulting to standard keys
         loadBinding(GameAction.MOVE_UP, Input.Keys.UP);
         loadBinding(GameAction.MOVE_DOWN, Input.Keys.DOWN);
         loadBinding(GameAction.MOVE_LEFT, Input.Keys.LEFT);
@@ -47,29 +58,55 @@ public class InputManager implements InputProcessor {
         loadBinding(GameAction.TOGGLE_CONSOLE, Input.Keys.Z);
     }
 
+    /**
+     * Resets all key bindings to their default values.
+     */
     public void resetToDefaults() {
         prefs.clear();
         prefs.flush();
         loadBindings();
     }
 
+    /**
+     * Checks if the key corresponding to the action is currently pressed.
+     *
+     * @param action The game action to check.
+     * @return True if pressed, false otherwise.
+     */
     public boolean isPressed(GameAction action) {
         Integer key = keyBindings.get(action);
         return key != null && Gdx.input.isKeyPressed(key);
     }
 
+    /**
+     * Checks if the key corresponding to the action was just pressed in this frame.
+     *
+     * @param action The game action to check.
+     * @return True if just pressed, false otherwise.
+     */
     public boolean isJustPressed(GameAction action) {
         Integer key = keyBindings.get(action);
         return key != null && Gdx.input.isKeyJustPressed(key);
     }
 
-    // remaps an action to a new key
+    /**
+     * Remaps an action to a new key and saves the preference.
+     *
+     * @param action The action to remap.
+     * @param newKey The new key code.
+     */
     public void remap(GameAction action, int newKey) {
         keyBindings.put(action, newKey);
         prefs.putInteger(action.name(), newKey);
         prefs.flush();
     }
 
+    /**
+     * Gets the current key code bound to an action.
+     *
+     * @param action The game action.
+     * @return The key code.
+     */
     public int getKeyForAction(GameAction action) {
         return keyBindings.getOrDefault(action, Input.Keys.UNKNOWN);
     }

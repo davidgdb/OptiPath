@@ -9,6 +9,9 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.utils.Align;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
+/**
+ * The intro screen displaying the game's backstory with a typewriter effect.
+ */
 public class IntroScreen implements Screen {
     private final MazeRunnerGame game;
     private BitmapFont font;
@@ -38,17 +41,30 @@ public class IntroScreen implements Screen {
     private float cooldown = 0.05f;
     private int charIndex = 0;
 
+    /**
+     * Constructs a new IntroScreen.
+     *
+     * @param game The main game instance.
+     */
     public IntroScreen(MazeRunnerGame game) {
         this.game = game;
         this.font = game.getSkin().getFont("font");
         this.font.getData().setScale(1.1f);
     }
 
+    /**
+     * Called when this screen becomes the current screen.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(null);
     }
 
+    /**
+     * Renders the intro screen with the scrolling text.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);

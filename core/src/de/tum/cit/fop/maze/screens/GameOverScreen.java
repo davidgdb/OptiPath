@@ -16,17 +16,28 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
+/**
+ * The screen displayed when the game ends, either by victory or defeat.
+ * Allows saving high scores if the console was not used.
+ */
 public class GameOverScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
     private int score;
     private BitmapFont font;
 
+    /**
+     * Constructs a new GameOverScreen.
+     *
+     * @param game        The main game instance.
+     * @param victory     True if the player won, false otherwise.
+     * @param score       The final score.
+     * @param consoleUsed True if the developer console was used during the run.
+     */
     public GameOverScreen(MazeRunnerGame game, boolean victory, int score, boolean consoleUsed) {
         this.game = game;
         this.score = score;
         this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
-        // Input processor is set in show()
 
         Table table = new Table();
         table.setFillParent(true);
@@ -35,7 +46,6 @@ public class GameOverScreen implements Screen {
         String titleText = victory ? "VICTORY!" : "GAME OVER";
         Label title = new Label(titleText, game.getSkin(), "title");
 
-        // Green for win, Red for loss
         if (victory) {
             title.setColor(Color.GREEN);
         } else {
@@ -99,9 +109,13 @@ public class GameOverScreen implements Screen {
         }
     }
 
+    /**
+     * Renders the game over screen.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
-        // Clear with black background
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         stage.act();
@@ -111,6 +125,9 @@ public class GameOverScreen implements Screen {
     @Override public void resize(int width, int height) { stage.getViewport().update(width, height, true); }
     @Override public void dispose() { stage.dispose(); }
     
+    /**
+     * Sets the input processor when the screen is shown.
+     */
     @Override 
     public void show() {
         Gdx.input.setInputProcessor(stage);

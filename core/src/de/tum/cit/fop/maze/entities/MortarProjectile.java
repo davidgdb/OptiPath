@@ -6,6 +6,10 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 
+/**
+ * Represents a projectile fired by a Mortar enemy.
+ * It follows a parabolic trajectory to a target location.
+ */
 public class MortarProjectile {
     private float targetX, targetY;
     private Vector2 position;
@@ -16,6 +20,15 @@ public class MortarProjectile {
     private float damageRadius = 16f;
     private Sprite sprite;
 
+    /**
+     * Constructs a new MortarProjectile.
+     *
+     * @param texture The texture of the projectile.
+     * @param startX  The starting x-coordinate.
+     * @param startY  The starting y-coordinate.
+     * @param targetX The target x-coordinate.
+     * @param targetY The target y-coordinate.
+     */
     public MortarProjectile(Texture texture, float startX, float startY, float targetX, float targetY){
         position = new Vector2(startX, startY);
         this.targetX = targetX;
@@ -33,6 +46,12 @@ public class MortarProjectile {
         sprite.setOriginCenter();
     }
 
+    /**
+     * Updates the projectile's position and checks for impact.
+     *
+     * @param delta  The time elapsed.
+     * @param player The player to check for damage upon impact.
+     */
     public void update(float delta, Player player){
         if(exploded) return;
 
@@ -46,6 +65,11 @@ public class MortarProjectile {
             explode(player);
     }
 
+    /**
+     * Explodes the projectile, dealing damage if the player is within radius.
+     *
+     * @param player The player to damage.
+     */
     public void explode(Player player){
         exploded = true;
 
@@ -58,15 +82,31 @@ public class MortarProjectile {
         player.playSoundEffect("mortar_explosion.mp3");
     }
 
+    /**
+     * Checks if the projectile has exploded.
+     *
+     * @return True if exploded, false otherwise.
+     */
     public boolean isExploded(){
         return exploded;
     }
 
+    /**
+     * Draws the projectile sprite.
+     *
+     * @param batch The sprite batch.
+     */
     public void draw(SpriteBatch batch){
         if(!exploded)
             sprite.draw(batch);
     }
 
+    /**
+     * Draws the target indicator on the ground.
+     *
+     * @param batch   The sprite batch.
+     * @param texture The target texture.
+     */
     public void drawTarget(SpriteBatch batch, Texture texture){
         if (exploded) return;
 

@@ -10,13 +10,13 @@ public class GameState {
     private String levelPath;
     private float playerX;
     private float playerY;
-    private int lives = 3; // Default to 3 lives to prevent instant death if not set
+    private int lives = 3;
     private boolean hasKey;
     private boolean hasWeapon;
     private float zoom = 0.5f;
     private boolean levelFinished;
-    private int currentFloor = 0; // 0 = Campaign, 1+ = Endless
-    private long seed; // Seed for procedural generation
+    private int currentFloor = 0;
+    private long seed;
     private List<EnemyState> enemies = new ArrayList<>();
     private List<int[]> collectedItems = new ArrayList<>();
     private int totalXP;
@@ -24,10 +24,27 @@ public class GameState {
     private int speedLevel;
     private int healthLevel;
     private int defenseLevel;
-    private int score; // New field for accumulating score
+    private int score;
 
+    /**
+     * Default constructor for JSON serialization.
+     */
     public GameState() {}
 
+    /**
+     * Constructs a GameState with all fields.
+     *
+     * @param levelPath     The path to the level file or "PROCEDURAL".
+     * @param playerX       The player's x-coordinate.
+     * @param playerY       The player's y-coordinate.
+     * @param lives         The player's remaining lives.
+     * @param hasKey        Whether the player has the key.
+     * @param hasWeapon     Whether the player has the weapon.
+     * @param enemies       The list of enemies.
+     * @param levelFinished Whether the level is finished.
+     * @param currentFloor  The current floor number (0 for campaign).
+     * @param seed          The seed for procedural generation.
+     */
     public GameState(String levelPath, float playerX, float playerY, int lives, boolean hasKey, boolean hasWeapon, List<EnemyState> enemies, boolean levelFinished, int currentFloor, long seed) {
         this.levelPath = levelPath;
         this.playerX = playerX;
@@ -98,6 +115,9 @@ public class GameState {
     public void setDefenseLevel(int defenseLevel) {this.defenseLevel = defenseLevel;}
     public void setScore(int score) { this.score = score; }
 
+    /**
+     * Represents the state of an enemy for serialization.
+     */
     public static class EnemyState {
         private float x;
         private float y;

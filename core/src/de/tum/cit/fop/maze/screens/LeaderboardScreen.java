@@ -13,10 +13,18 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
+/**
+ * The screen displaying the top high scores.
+ */
 public class LeaderboardScreen implements Screen {
     private final MazeRunnerGame game;
     private final Stage stage;
 
+    /**
+     * Constructs a new LeaderboardScreen.
+     *
+     * @param game The main game instance.
+     */
     public LeaderboardScreen(MazeRunnerGame game) {
         this.game = game;
         this.stage = new Stage(new FitViewport(1280, 720), game.getSpriteBatch());
@@ -62,6 +70,11 @@ public class LeaderboardScreen implements Screen {
         table.add(backBtn).width(400).padTop(10);
     }
 
+    /**
+     * Renders the leaderboard screen.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -73,16 +86,27 @@ public class LeaderboardScreen implements Screen {
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
+
+    /**
+     * Sets the input processor when the screen is shown.
+     */
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
     }
+
     @Override
     public void hide() {}
+
     @Override
     public void pause() {}
+
     @Override
     public void resume() {}
+
+    /**
+     * Disposes of resources.
+     */
     @Override
     public void dispose() {
         stage.dispose();

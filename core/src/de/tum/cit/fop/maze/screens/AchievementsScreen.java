@@ -12,12 +12,21 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import de.tum.cit.fop.maze.data.Achievement;
 import de.tum.cit.fop.maze.MazeRunnerGame;
 
+/**
+ * The screen displaying the list of achievements and their status.
+ */
 public class AchievementsScreen implements Screen {
     private MazeRunnerGame game;
     private Stage stage;
     private Screen previousScreen;
     private ScrollPane scrollPane;
 
+    /**
+     * Constructs a new AchievementsScreen.
+     *
+     * @param game           The main game instance.
+     * @param previousScreen The screen to return to when "Back" is pressed.
+     */
     public AchievementsScreen(MazeRunnerGame game, Screen previousScreen) {
         this.game = game;
         this.previousScreen = previousScreen;
@@ -75,10 +84,19 @@ public class AchievementsScreen implements Screen {
         stage.addActor(mainTable);
     }
 
+    /**
+     * Called when this screen becomes the current screen.
+     */
     @Override
     public void show() {
         stage.setScrollFocus(scrollPane);
     }
+
+    /**
+     * Renders the achievements screen.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
@@ -87,6 +105,7 @@ public class AchievementsScreen implements Screen {
         stage.act(delta);
         stage.draw();
     }
+
     @Override
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
@@ -97,6 +116,10 @@ public class AchievementsScreen implements Screen {
     public void resume() {}
     @Override
     public void hide() {}
+
+    /**
+     * Disposes of resources.
+     */
     @Override
     public void dispose() {
         stage.dispose();

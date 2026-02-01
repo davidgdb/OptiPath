@@ -7,12 +7,23 @@ import de.tum.cit.fop.maze.utils.Direction;
 import de.tum.cit.fop.maze.utils.EnemyState;
 import de.tum.cit.fop.maze.MazeMap;
 
+/**
+ * Represents a suicidal enemy that explodes upon reaching the player.
+ */
 public class SuiciderEnemy extends Enemy {
     private boolean exploded = false;
     private float explosionRadius = 16f;
     private float fuseTimer = 0.4f;
     private boolean fuseLit = false;
 
+    /**
+     * Constructs a new SuiciderEnemy.
+     *
+     * @param x         The starting x-coordinate.
+     * @param y         The starting y-coordinate.
+     * @param texture   The texture region for the enemy.
+     * @param mobsSheet The texture sheet for animations.
+     */
     public SuiciderEnemy(float x, float y, TextureRegion texture, Texture mobsSheet) {
         super(x, y, texture, mobsSheet);
         this.state = EnemyState.CHASE;
@@ -25,26 +36,16 @@ public class SuiciderEnemy extends Enemy {
         loadAnimations();
     }
 
+    /**
+     * Updates the enemy's state, handling movement and explosion logic.
+     *
+     * @param delta  The time elapsed.
+     * @param map    The maze map.
+     * @param player The player target.
+     */
     @Override
     public void update(float delta, MazeMap map, Player player) {
-        if (exploded) return;// Stop if already done
-
-        // We call super.update() to handle basic movement/animation if needed,
-        // but Suicider has custom chase logic below.
-        // However, super.update() calls chase() which modifies position.
-        // The original code called super.update() first, then did its own movement logic which OVERWROTE position if fuse not lit.
-        // To preserve behavior, we should let super update animation but maybe override chase?
-        // Actually, the original code called super.update() then did its own movement logic.
-        // Let's stick to the original flow: call super, then do custom logic.
-        
-        // NOTE: super.update() in Enemy calls chase() if state is CHASE.
-        // Suicider sets state to CHASE in constructor.
-        // So super.update() will move the enemy.
-        // The original SuiciderEnemy.java had:
-        // super.update(delta, map, player);
-        // ... then custom movement logic that updated position.x/y again.
-        // This means it moved TWICE per frame or overwrote it.
-        // Given the "Constraints: Preserve Behavior", I will keep the structure but use the new isColliding.
+        if (exploded) return;
 
         super.update(delta, map, player);
 
@@ -54,29 +55,28 @@ public class SuiciderEnemy extends Enemy {
             if (dx*dx + dy*dy <= explosionRadius * explosionRadius)
                 fuseLit = true;
         } else {
-            // The "Explosion Animation" phase
             fuseTimer -= delta;
 
-            // 1. Flash effect: makes the enemy flicker red and white
             float colorPulse = (float) Math.abs(Math.sin(fuseTimer * 20));
             sprite.setColor(1, 1 - colorPulse, 1 - colorPulse, 1);
 
-            // 2. Expansion effect: enemy grows to 2.5x size before vanishing
             float scale = 1.0f + (0.5f - fuseTimer) * 3.0f;
             sprite.setScale(scale);
 
-            // 3. Shake effect: adds vibration for impact
             sprite.setX(this.getX() + (float)(Math.random() - 0.5f) * 4);
             sprite.setY(this.getY() + (float)(Math.random() - 0.5f) * 4);
 
             if (fuseTimer <= 0) {
-                exploded = true; // Signal GameScreen to remove the enemy
+                exploded = true;
                 player.damage(2, -1, -1);
                 player.playSoundEffect("explosion-sound.mp3");
             }
         }
     }
 
+    /**
+     * Loads the specific animations for the suicider enemy.
+     */
     public void loadAnimations(){
         TextureRegion[] walkDownFrames = new TextureRegion[3];
         TextureRegion[] walkUpFrames = new TextureRegion[3];
@@ -98,6 +98,11 @@ public class SuiciderEnemy extends Enemy {
         walkRight = new Animation<>(0.15f, walkRightFrames);
     }
 
+    /**
+     * Checks if the enemy has exploded.
+     *
+     * @return True if exploded, false otherwise.
+     */
     public boolean isExploded() {
         return exploded;
     }

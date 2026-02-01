@@ -1,5 +1,8 @@
 package de.tum.cit.fop.maze.utils;
 
+/**
+ * Enum representing various game events for achievement tracking.
+ */
 public enum GameEventType {
     ENEMY_KILLED,
     LEVEL_COMPLETED_UNDER_30S,

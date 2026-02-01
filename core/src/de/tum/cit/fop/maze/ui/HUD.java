@@ -13,6 +13,10 @@ import de.tum.cit.fop.maze.entities.Player;
 
 import static com.badlogic.gdx.scenes.scene2d.actions.Actions.*;
 
+/**
+ * The Heads-Up Display (HUD) overlay.
+ * Displays player health, key status, timer, and active power-ups.
+ */
 public class HUD {
     public Stage stage;
     private Label keyLabel;
@@ -22,6 +26,16 @@ public class HUD {
     private Table powerupTable;
     private Label timerLabel;
 
+    /**
+     * Constructs a new HUD.
+     *
+     * @param batch      The sprite batch for rendering.
+     * @param skin       The UI skin.
+     * @param full       The texture region for a full heart.
+     * @param empty      The texture region for an empty heart.
+     * @param speedBoost The texture region for the speed boost icon.
+     * @param shield     The texture region for the shield icon.
+     */
     public HUD(SpriteBatch batch, Skin skin, TextureRegion full, TextureRegion empty, TextureRegion speedBoost, TextureRegion shield) {
         this.fullHeart = full;
         this.emptyHeart = empty;
@@ -30,10 +44,10 @@ public class HUD {
 
         stage = new Stage(new ScreenViewport(), batch);
         Table mainTable = new Table();
-        mainTable.top().left(); // Align the whole UI to top-left
+        mainTable.top().left();
         mainTable.setFillParent(true);
 
-        heartTable = new Table(); // This holds the heart images
+        heartTable = new Table();
         keyLabel = new Label("Key: Missing", new Label.LabelStyle(skin.getFont("font"), Color.WHITE));
         powerupTable = new Table();
 
@@ -41,16 +55,20 @@ public class HUD {
         timerLabel.setPosition(20, 20);
         stage.addActor(timerLabel);
 
-        // CRITICAL: Add the heartTable to the mainTable so it renders
-        mainTable.add(heartTable).pad(10).left(); // Add hearts first
-        mainTable.row(); // THIS LINE moves the next item to the next row
-        mainTable.add(powerupTable).padLeft(10).left(); // Power-ups appear under hearts
+        mainTable.add(heartTable).pad(10).left();
+        mainTable.row();
+        mainTable.add(powerupTable).padLeft(10).left();
 
-        // Expand the key to the right across both rows
         mainTable.add(keyLabel).expandX().right().pad(10).top();
         stage.addActor(mainTable);
     }
 
+    /**
+     * Updates the HUD elements based on the player's state.
+     *
+     * @param player             The player entity.
+     * @param levelTimeRemaining The remaining time in the level.
+     */
     public void update(Player player, float levelTimeRemaining) {
         keyLabel.setText("Key: " + (player.hasKey() ? "Obtained" : "Missing"));
 
@@ -64,14 +82,11 @@ public class HUD {
         heartTable.clearChildren();
         int currentLives = player.getLives();
 
-        // We now loop 4 times to show the extra empty slot
         for (int i = 0; i < currentLives; i++) {
             Image heartImg = new Image(fullHeart);
             if (i < currentLives) {
-                // This heart is ACTIVE. It must be full color (White).
                 heartImg.setColor(Color.WHITE);
             } else {
-                // This heart is EMPTY/NOT PICKED UP. It must be shadowy.
                 heartImg.setColor(0.2f, 0.2f, 0.2f, 0.5f);
             }
 
@@ -81,7 +96,6 @@ public class HUD {
         powerupTable.clearChildren();
 
         if (player.getSpeedBoostTimer() > 0) {
-            // Use speedBoostRegion here to match the variable at the top
             Image thunderImg = new Image(speedBoostRegion);
             thunderImg.setColor(Color.YELLOW);
 
@@ -93,9 +107,8 @@ public class HUD {
 
         if (player.getShieldTimer() > 0) {
             Image shieldImg = new Image(shieldRegion);
-            shieldImg.setColor(Color.CYAN); // Gives it a blue "energy" tint
+            shieldImg.setColor(Color.CYAN);
 
-            // Vertical unfilling logic
             float ratio = player.getShieldTimer() / 5.0f;
             shieldImg.setScaleY(ratio);
 
@@ -103,36 +116,52 @@ public class HUD {
         }
     }
 
+    /**
+     * Displays a floating text animation for a time bonus.
+     *
+     * @param amount The amount of time added.
+     */
     public void showTimeBonus(int amount) {
-        // Create label using your existing timer style
         Label bonusLabel = new Label("+" + amount, timerLabel.getStyle());
         bonusLabel.setColor(Color.GREEN);
 
-        // Position it near your timer
         bonusLabel.setPosition(timerLabel.getX() + 30, timerLabel.getY() + 20);
 
         stage.addActor(bonusLabel);
 
-        // Clean, short animation code using static imports
         bonusLabel.addAction(sequence(
                 parallel(
-                        moveBy(0, 40, 1.2f), // Float up 40 pixels
-                        fadeOut(1.2f)        // Fade away
+                        moveBy(0, 40, 1.2f),
+                        fadeOut(1.2f)
                 ),
-                removeActor()           // Delete from memory when done
+                removeActor()
         ));
     }
 
+    /**
+     * Renders the HUD.
+     *
+     * @param delta The time elapsed since the last frame.
+     */
     public void render(float delta) {
         stage.act(delta);
         stage.draw();
         stage.getBatch().setColor(Color.WHITE);
     }
 
+    /**
+     * Resizes the HUD viewport.
+     *
+     * @param width  The new width.
+     * @param height The new height.
+     */
     public void resize(int width, int height) {
         stage.getViewport().update(width, height, true);
     }
 
+    /**
+     * Disposes of the HUD resources.
+     */
     public void dispose() {
         stage.dispose();
     }

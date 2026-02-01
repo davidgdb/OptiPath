@@ -13,6 +13,10 @@ import de.tum.cit.fop.maze.screens.GameScreen;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * A developer console for debugging and cheating.
+ * Provides commands like 'god', 'noclip', 'killall', etc.
+ */
 public class DeveloperConsole extends Table {
     private final GameScreen screen;
     private final Player player;
@@ -28,18 +32,23 @@ public class DeveloperConsole extends Table {
         void execute(String[] args);
     }
 
+    /**
+     * Constructs a new DeveloperConsole.
+     *
+     * @param skin   The UI skin.
+     * @param screen The current game screen.
+     * @param player The player entity.
+     */
     public DeveloperConsole(Skin skin, GameScreen screen, Player player) {
         super(skin);
         this.screen = screen;
         this.player = player;
         this.commandMap = new HashMap<>();
 
-        // Setup UI
         setBackground(skin.newDrawable("white", 0, 0, 0, 0.8f));
         setFillParent(true);
         top().left();
 
-        // Log Area
         logLabel = new Label("Developer Console\nType 'help' for commands.\n", skin);
         logLabel.setAlignment(Align.bottomLeft);
         logLabel.setWrap(true);
@@ -62,15 +71,12 @@ public class DeveloperConsole extends Table {
         scrollPane.setFadeScrollBars(false);
         scrollPane.setScrollingDisabled(true, false);
 
-        // Input Area
         inputField = new TextField("", skin);
         inputField.setMessageText("Enter command...");
 
-        // Layout
         add(scrollPane).expand().fill().pad(10).row();
         add(inputField).fillX().pad(10).height(40);
 
-        // Input Listener
         inputField.setTextFieldListener((textField, c) -> {
             if (c == '\r' || c == '\n') {
                 processCommand(textField.getText());
@@ -78,7 +84,6 @@ public class DeveloperConsole extends Table {
             }
         });
 
-        // Close on Escape
         addListener(new InputListener() {
             @Override
             public boolean keyDown(InputEvent event, int keycode) {
@@ -94,6 +99,9 @@ public class DeveloperConsole extends Table {
         setVisible(false);
     }
 
+    /**
+     * Registers available console commands.
+     */
     private void registerCommands() {
         commandMap.put("god", args -> {
             player.setGodMode(!player.isGodMode());
@@ -135,6 +143,11 @@ public class DeveloperConsole extends Table {
         });
     }
 
+    /**
+     * Processes a command string entered by the user.
+     *
+     * @param command The command string.
+     */
     private void processCommand(String command) {
         if (command.trim().isEmpty()) return;
 
@@ -157,16 +170,23 @@ public class DeveloperConsole extends Table {
         }
     }
 
+    /**
+     * Logs a message to the console output.
+     *
+     * @param message The message to log.
+     */
     private void log(String message) {
         logLabel.setText(logLabel.getText() + "\n" + message);
         
-        // Ensure UI updates on the next frame
         Gdx.app.postRunnable(() -> {
             scrollPane.layout();
-            scrollPane.setScrollPercentY(1f); // Scroll to bottom
+            scrollPane.setScrollPercentY(1f);
         });
     }
 
+    /**
+     * Toggles the visibility of the console.
+     */
     public void toggle() {
         setVisible(!isVisible());
         if (isVisible()) {
@@ -177,6 +197,11 @@ public class DeveloperConsole extends Table {
         }
     }
 
+    /**
+     * Checks if any cheat commands have been used.
+     *
+     * @return True if cheats were used, false otherwise.
+     */
     public boolean isConsoleUsed() {
         return consoleUsed;
     }

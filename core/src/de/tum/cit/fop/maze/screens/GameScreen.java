@@ -25,6 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * The main game screen where the gameplay takes place.
+ */
 public class GameScreen implements Screen {
 
     private static final float COMPASS_RADIUS = 30f;
@@ -46,7 +49,7 @@ public class GameScreen implements Screen {
     public Texture projectileTexture;
     private Texture targetTexture;
     private TextureRegion fullHeart, emptyHeart, collectableHeart, speedBoost;
-    private Texture objectsTexture; // To load objects.png
+    private Texture objectsTexture;
     private final float LEVEl_MAX_TIME = 150f;
     private int maxLives;
     private float levelTimeRemaining = 150f;
@@ -72,6 +75,12 @@ public class GameScreen implements Screen {
     private long currentSeed = 0;
     private int currentFloor = 0;
 
+    /**
+     * Constructs a GameScreen for a new campaign level.
+     *
+     * @param game    The main game class.
+     * @param mapPath The path to the map file.
+     */
     public GameScreen(MazeRunnerGame game, String mapPath) {
         this.game = game;
         this.mapPath = mapPath;
@@ -102,14 +111,19 @@ public class GameScreen implements Screen {
         spawnEnemies();
         spawnTurretsAndMortars();
         
-        // Setup Stage for Console
         stage = new Stage(new ExtendViewport(1280, 720));
         console = new DeveloperConsole(game.getSkin(), this, player);
-        console.setSize(600, 300); // Set a reasonable size for the console
-        console.setPosition(0, 720 - 300); // Top left corner
+        console.setSize(600, 300);
+        console.setPosition(0, 720 - 300);
         stage.addActor(console);
     }
 
+    /**
+     * Constructs a GameScreen from a loaded game state.
+     *
+     * @param game  The main game class.
+     * @param state The loaded game state.
+     */
     public GameScreen(MazeRunnerGame game, GameState state) {
         this.game = game;
         this.mapPath = state.getLevelPath();
@@ -119,9 +133,7 @@ public class GameScreen implements Screen {
         this.currentSeed = state.getSeed();
 
         if (isEndless) {
-            // Procedural Generation
             int size = 31 + (currentFloor * 2);
-            // Use saved seed to regenerate the same map
             this.mazeMap = new MazeMap(size, size, currentSeed);
         } else {
             this.mazeMap = new MazeMap(state.getLevelPath());
@@ -146,7 +158,6 @@ public class GameScreen implements Screen {
 
         TextureRegion playerSprite = game.getCharacterDownAnimation().getKeyFrame(0);
         
-        // If starting fresh endless run, use entry point. Else use saved position.
         float startX = state.getPlayerX();
         float startY = state.getPlayerY();
         if (isEndless && startX == 0 && startY == 0) {
@@ -160,7 +171,6 @@ public class GameScreen implements Screen {
         player.setHasKey(state.isHasKey());
         player.hasWeapon = state.hasWeapon();
 
-        // If loading a saved endless state, restore enemies. If new floor, spawn fresh.
         if (state.getEnemies().isEmpty() && isEndless) {
              spawnProceduralEnemies(currentFloor, mazeMap.getWidth(), mazeMap.getHeight());
         } else {
@@ -173,7 +183,6 @@ public class GameScreen implements Screen {
             }
         }
         
-        // Count enemies for score
         if (!isEndless) {
             for (int x = 0; x < mazeMap.getWidth(); x++) {
                 for (int y = 0; y < mazeMap.getHeight(); y++) {
@@ -188,7 +197,6 @@ public class GameScreen implements Screen {
             enemiesSpawned = enemies.size();
         }
 
-        // Restore collected items
         this.collectedItems = state.getCollectedItems();
         for (int[] item : collectedItems) {
             mazeMap.updateTile(item[0], item[1], MazeMap.FLOOR);
@@ -196,7 +204,6 @@ public class GameScreen implements Screen {
 
         if (!isEndless) spawnTurretsAndMortars();
 
-        // Remove key from map if player already has it and replace with floor
         if (player.hasKey())
             for (int x = 0; x < mazeMap.getWidth(); x++)
                 for (int y = 0; y < mazeMap.getHeight(); y++)
@@ -210,6 +217,13 @@ public class GameScreen implements Screen {
         stage.addActor(console);
     }
 
+    /**
+     * Spawns enemies procedurally for Endless Mode.
+     *
+     * @param floor The current floor number.
+     * @param w     The width of the maze.
+     * @param h     The height of the maze.
+     */
     private void spawnProceduralEnemies(int floor, int w, int h) {
         int enemyCount = 5 + (int)(floor * 1.5f);
         float eliteChance = Math.min(0.4f, floor * 0.05f);
@@ -230,34 +244,36 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Advances to the next level in Endless Mode.
+     */
     public void nextLevel() {
         int nextFloor = currentFloor + 1;
         
-        // Calculate score for this floor
         int floorScore = calculateScore(timeSpent, player.getLives(), enemiesSpawned - enemies.size(), enemiesSpawned);
         accumulatedScore += floorScore;
 
         GameState state = game.getSaveManager().loadGame();
         state.setCurrentFloor(nextFloor);
         state.setLevelFinished(false);
-        state.setEnemies(new ArrayList<>()); // Clear saved enemies
-        state.setCollectedItems(new ArrayList<>()); // Clear collected items for new map
-        state.setPlayerX(0); // Reset pos to force spawn point usage
+        state.setEnemies(new ArrayList<>());
+        state.setCollectedItems(new ArrayList<>());
+        state.setPlayerX(0);
         state.setPlayerY(0);
-        state.setHasKey(false); // Reset key for new level
-        state.setScore(accumulatedScore); // Save accumulated score
-        state.setSeed(new Random().nextLong()); // Generate new seed for next level
+        state.setHasKey(false);
+        state.setScore(accumulatedScore);
+        state.setSeed(new Random().nextLong());
         
-        // Keep player stats
         state.setLives(player.getLives());
-        state.setHasWeapon(player.hasWeapon); // Keep weapon? Usually yes in endless.
+        state.setHasWeapon(player.hasWeapon);
         
-        // Reload screen with new state
         game.setScreen(new GameScreen(game, state));
     }
 
+    /**
+     * Loads all texture assets required for the game screen.
+     */
     private void loadAssetTextures() {
-        // Retrieve textures from AssetManager using correct "textures/" paths
         tileset = game.getAssetManager().get("textures/basictiles.png", Texture.class);
         mobsTexture = game.getAssetManager().get("textures/mobs.png", Texture.class);
         arrowTexture = game.getAssetManager().get("textures/exit_arrow.png", Texture.class);
@@ -291,6 +307,9 @@ public class GameScreen implements Screen {
         clockRegion = new TextureRegion(objectsTexture, 0, 128, 16, 16);
     }
 
+    /**
+     * Spawns enemies based on the map layout for campaign mode.
+     */
     private void spawnEnemies() {
         int w = mazeMap.getWidth();
         int h = mazeMap.getHeight();
@@ -311,6 +330,9 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Spawns turrets and mortars based on the map layout.
+     */
     private void spawnTurretsAndMortars() {
         for(int x = 0; x < mazeMap.getWidth(); x++){
             for(int y = 0; y < mazeMap.getHeight(); y++){
@@ -322,14 +344,25 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Removes all enemies from the game.
+     */
     public void killAllEnemies() {
         enemies.clear();
     }
 
+    /**
+     * Saves the current game state.
+     */
     public void saveGame() {
         saveGame(false);
     }
 
+    /**
+     * Saves the current game state with an optional level finished flag.
+     *
+     * @param levelFinished True if the level is finished.
+     */
     private void saveGame(boolean levelFinished) {
         GameState persistentState = game.getSaveManager().loadGame();
         if (persistentState == null) persistentState = new GameState();
@@ -342,7 +375,6 @@ public class GameScreen implements Screen {
             enemyStates.add(new GameState.EnemyState(enemy.getX(), enemy.getY(), type));
         }
 
-        // Use local currentFloor and currentSeed to ensure we save the active state
         int floor = isEndless ? this.currentFloor : 0;
         long seed = isEndless ? this.currentSeed : 0;
 
@@ -365,15 +397,19 @@ public class GameScreen implements Screen {
         newState.setHealthLevel(persistentState.getHealthLevel());
         newState.setSpeedLevel(persistentState.getSpeedLevel());
         newState.setDefenseLevel(persistentState.getDefenseLevel());
-        newState.setScore(accumulatedScore); // Save score
+        newState.setScore(accumulatedScore);
 
         newState.setZoom(camera.zoom);
         game.getSaveManager().saveGame(newState);
     }
 
+    /**
+     * Renders the game frame.
+     *
+     * @param delta The time in seconds since the last render.
+     */
     @Override
     public void render(float delta) {
-        // Console Toggle
         if (game.getInputManager().isJustPressed(GameAction.TOGGLE_CONSOLE)) {
             console.toggle();
             if (console.isVisible()) {
@@ -384,11 +420,6 @@ public class GameScreen implements Screen {
         }
 
         if (console.isVisible()) {
-            // Only render game, don't update logic if console is open (optional, but good for pausing)
-            // But requirement says "Input Blocking: In update(), check if (console.isVisible()) return;"
-            // Since update logic is inside render(), we do it here.
-
-            // We still need to clear screen and draw current state
             ScreenUtils.clear(0, 0, 0, 1);
 
             updateCameraPosition();
@@ -400,7 +431,7 @@ public class GameScreen implements Screen {
             drawEntities();
             game.getSpriteBatch().end();
 
-            hud.render(delta); // Draw HUD
+            hud.render(delta);
 
             stage.act(delta);
             stage.draw();
@@ -409,10 +440,9 @@ public class GameScreen implements Screen {
 
         if (game.getInputManager().isJustPressed(GameAction.PAUSE)) {
             game.goToPause(this);
-            return; // Prevent rendering after switching screen
+            return;
         }
 
-        // Zoom logic
         if (game.getInputManager().isPressed(GameAction.ZOOM_IN)) {
             camera.zoom = MathUtils.clamp(camera.zoom - delta, 0.2f, 2.0f);
         }
@@ -444,7 +474,6 @@ public class GameScreen implements Screen {
                 projectiles.remove(i);
         }
 
-        //update enemies
         for(int i = enemies.size() - 1; i >= 0; i--) {
             Enemy e = enemies.get(i);
 
@@ -473,7 +502,6 @@ public class GameScreen implements Screen {
             camera.update();
         }
 
-        // update timer
         if(!timeUp){
             levelTimeRemaining -= delta;
             timeSpent = (int) (LEVEl_MAX_TIME - levelTimeRemaining);
@@ -516,22 +544,18 @@ public class GameScreen implements Screen {
 
         hud.update(player, levelTimeRemaining);
 
-        // check game over
         if (player.isDead() || timeUp) {
             saveGame(true);
             if (isEndless) {
-                // In endless mode, death is the end of the run. Show victory screen with total score.
-                // Add current level score to accumulated score before showing
                 accumulatedScore += score;
                 game.goToGameOver(true, accumulatedScore, console.isConsoleUsed());
             } else {
                 game.goToGameOver(false, 0, console.isConsoleUsed());
             }
             player.playSoundEffect("game-over-sound.mp3");
-            return; // Prevent rendering after disposal
+            return;
         }
 
-        // check victory
         int pX = (int) Math.floor((player.getX()+8)/16);
         int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
@@ -540,7 +564,7 @@ public class GameScreen implements Screen {
                 nextLevel();
                 return;
             } else {
-                saveGame(true); // Save game as finished
+                saveGame(true);
                 game.getAchievementManager().addExperience(50);
                 game.goToGameOver(true, score, console.isConsoleUsed());
                 game.getAchievementManager().onEvent(GameEventType.RUNS_COMPLETED);
@@ -553,7 +577,7 @@ public class GameScreen implements Screen {
                 if(player.getLives() == 1)
                     game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_1_LIFE);
                 player.playSoundEffect("victory-sound.mp3");
-                return; // Prevent rendering after disposal
+                return;
             }
         }
 
@@ -570,11 +594,11 @@ public class GameScreen implements Screen {
         game.getSpriteBatch().end();
 
         hud.render(delta);
-
-        // Draw console on top if needed (though logic above handles it, this is for when it's closing/animating if we added that)
-        // But since we return early if visible, this part is only reached if not visible.
     }
 
+    /**
+     * Draws the map tiles.
+     */
     private void drawMap() {
         float tileSize = 16f;
         int width = mazeMap.getWidth();
@@ -602,21 +626,16 @@ public class GameScreen implements Screen {
                     game.getSpriteBatch().draw(exitRegion, x * tileSize, y * tileSize, tileSize / 2f, tileSize / 2f, tileSize, tileSize, 1f, 1f, rotation);
                 }
                 else if (type == MazeMap.FIRE || type == MazeMap.SPIKES) {
-                    // Choose which texture to use
                     TextureRegion region = (type == MazeMap.FIRE) ? fireRegion : spikesRegion;
-
-                    // Get the current height percentage (0.0 to 1.0) from the player
                     float h = player.trapHeight;
 
                     if (h > 0) {
-                        // We draw a "squashed" version of the sprite.
-                        // As 'h' increases, the sprite grows taller from the bottom up.
                         game.getSpriteBatch().draw(
                                 region,
-                                x * tileSize,               // X position
-                                y * tileSize,               // Y position (stays on the floor)
-                                tileSize,                   // Width (stays constant)
-                                tileSize * h                // Height (scales based on trapHeight)
+                                x * tileSize,
+                                y * tileSize,
+                                tileSize,
+                                tileSize * h
                         );
                     }
                 }
@@ -636,22 +655,20 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Draws all entities (player, enemies, bullets, etc.).
+     */
     private void drawEntities() {
-        // draw enemies
         for (Enemy enemy : enemies)
             enemy.getSprite().draw(game.getSpriteBatch());
 
-        // draw player
         player.getSprite().draw(game.getSpriteBatch());
 
-        // draw bullets
         bulletManager.render(game.getSpriteBatch());
 
-        // draw mortar projectiles targets
         for(MortarProjectile p : projectiles)
             p.drawTarget(game.getSpriteBatch(), targetTexture);
 
-        // draw mortar projectiles
         for(MortarProjectile p : projectiles)
             p.draw(game.getSpriteBatch());
 
@@ -659,9 +676,8 @@ public class GameScreen implements Screen {
             uiStringBuilder.setLength(0);
             appendFloat(uiStringBuilder, player.getSpeedBoostTimer(), 1).append("s");
             font.setColor(Color.YELLOW);
-            // Draws the text 45 pixels above the player's current position
             font.draw(game.getSpriteBatch(), uiStringBuilder, player.getX(), player.getY() + 45);
-            font.setColor(Color.WHITE); // Reset for other text like "Blocked"
+            font.setColor(Color.WHITE);
         }
 
         if(player.isStuckActive()) {
@@ -670,18 +686,25 @@ public class GameScreen implements Screen {
             appendFloat(uiStringBuilder, player.getStuckTimeRemaining(), 2).append(" seconds!");
             font.draw(game.getSpriteBatch(), uiStringBuilder, player.getX(), player.getY() + 35);
         }
-        // show stuck time left
 
         if (player.getShieldTimer() > 0) {
             uiStringBuilder.setLength(0);
             appendFloat(uiStringBuilder, player.getShieldTimer(), 1).append("s");
             font.setColor(Color.CYAN);
-            // Positioned at Y + 60 so it sits ABOVE the speed timer (which is at Y + 45)
             font.draw(game.getSpriteBatch(), uiStringBuilder, player.getX(), player.getY() + 60);
-            font.setColor(Color.WHITE); // Reset color
+            font.setColor(Color.WHITE);
         }
     }
 
+    /**
+     * Calculates the score based on performance.
+     *
+     * @param timeSpent      Time spent in the level.
+     * @param livesRemaining Lives remaining.
+     * @param enemiesKilled  Number of enemies killed.
+     * @param totalEnemies   Total number of enemies.
+     * @return The calculated score.
+     */
     private int calculateScore(float timeSpent, int livesRemaining, int enemiesKilled, int totalEnemies){
         final int MAX_TIME_SCORE = 400;
         final int MAX_LIFE_SCORE = 300;
@@ -702,8 +725,10 @@ public class GameScreen implements Screen {
         return timeScore + lifeScore + combatScore;
     }
 
+    /**
+     * Updates the camera position to follow the player within bounds.
+     */
     private void updateCameraPosition() {
-        // Safe zone logic (80% rule)
         float viewportWidth = camera.viewportWidth * camera.zoom;
         float viewportHeight = camera.viewportHeight * camera.zoom;
 
@@ -720,11 +745,9 @@ public class GameScreen implements Screen {
         if (player.getY() < minY) camera.position.y -= (minY - player.getY());
         if (player.getY() > maxY) camera.position.y += (player.getY() - maxY);
 
-        // map boundaries
         float mapWidth = mazeMap.getWidth() * 16f;
         float mapHeight = mazeMap.getHeight() * 16f;
 
-        // Ensure camera doesn't show outside map if map is larger than viewport
         if (mapWidth > viewportWidth) {
             camera.position.x = MathUtils.clamp(camera.position.x, viewportWidth / 2f, mapWidth - viewportWidth / 2f);
         } else {
@@ -740,6 +763,11 @@ public class GameScreen implements Screen {
 
     /**
      * Helper to append a float to StringBuilder without allocation.
+     *
+     * @param builder   The StringBuilder.
+     * @param value     The float value.
+     * @param precision The number of decimal places.
+     * @return The StringBuilder.
      */
     private StringBuilder appendFloat(StringBuilder builder, float value, int precision) {
         int intPart = (int) value;
@@ -752,9 +780,13 @@ public class GameScreen implements Screen {
         return builder;
     }
 
+    /**
+     * Renders the compass pointing to the exit.
+     *
+     * @param delta The time delta.
+     */
     private void renderCompass(float delta) {
         Vector2 exitPoint = mazeMap.getExitPoint();
-        // don't draw if no exit or player gets close to the exit
         if (exitPoint == null) return;
 
         float playerCenterX = player.getX() + 8;
@@ -786,20 +818,34 @@ public class GameScreen implements Screen {
         );
     }
 
+    /**
+     * Resizes the viewport.
+     *
+     * @param width  The new width.
+     * @param height The new height.
+     */
     @Override public void resize(int width, int height) {
         viewport.update(width, height, false);
         hud.resize(width, height);
         stage.getViewport().update(width, height, true);
     }
+
     @Override public void pause() {}
     @Override public void resume() {}
+
+    /**
+     * Sets the input processor when the screen is shown.
+     */
     @Override public void show() {
-        // Ensure input processor is set correctly when screen is shown
         com.badlogic.gdx.Gdx.input.setInputProcessor(game.getInputManager());
     }
+
     @Override public void hide() {}
+
+    /**
+     * Disposes of resources.
+     */
     @Override public void dispose() {
-        // Textures are now managed by AssetManager, so we don't dispose them here
         if (hud != null) hud.dispose();
         if (font != null) font.dispose();
         if (stage != null) stage.dispose();

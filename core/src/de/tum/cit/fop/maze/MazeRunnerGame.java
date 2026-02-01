@@ -20,7 +20,6 @@ import de.tum.cit.fop.maze.managers.AchievementManager;
 import de.tum.cit.fop.maze.managers.InputManager;
 import de.tum.cit.fop.maze.managers.SaveManager;
 import de.tum.cit.fop.maze.screens.*;
-import de.tum.cit.fop.maze.ui.DeveloperConsole;
 import de.tum.cit.fop.maze.utils.GameAction;
 
 /**
@@ -40,13 +39,13 @@ public class MazeRunnerGame extends Game {
     private AchievementManager achievementManager;
     private AssetManager assetManager;
 
-    // cache the main menu
     private MenuScreen menuScreen;
 
-    // LibGDX uses create() instead of constructor
+    /**
+     * Initializes the game, loads resources, and sets the initial screen.
+     */
     @Override
     public void create() {
-        // Restore display mode from preferences
         Preferences prefs = Gdx.app.getPreferences("maze_runner_settings");
         boolean fullscreen = prefs.getBoolean(PREF_FULLSCREEN, true);
 
@@ -69,7 +68,6 @@ public class MazeRunnerGame extends Game {
         achievementManager = new AchievementManager();
         assetManager = new AssetManager();
 
-        // Queue Assets
         assetManager.load("textures/basictiles.png", Texture.class);
         assetManager.load("textures/mobs.png", Texture.class);
         assetManager.load("textures/character.png", Texture.class);
@@ -82,7 +80,6 @@ public class MazeRunnerGame extends Game {
         assetManager.load("textures/projectile.png", Texture.class);
         assetManager.load("textures/target.png", Texture.class);
 
-        // Queue Audio
         assetManager.load("audio/background.mp3", Music.class);
         assetManager.load("audio/spawn-sound.mp3", Sound.class);
         assetManager.load("audio/key-collection-sound.mp3", Sound.class);
@@ -113,6 +110,9 @@ public class MazeRunnerGame extends Game {
         goToIntro();
     }
 
+    /**
+     * Toggles between fullscreen and windowed mode.
+     */
     public void toggleFullscreen() {
         Preferences prefs = Gdx.app.getPreferences("maze_runner_settings");
         if (Gdx.graphics.isFullscreen()) {
@@ -125,24 +125,31 @@ public class MazeRunnerGame extends Game {
         prefs.flush();
     }
 
+    /**
+     * Switches to the intro screen.
+     */
     public void goToIntro(){
         this.setScreen(new IntroScreen(this));
     }
 
+    /**
+     * Switches to the main menu screen.
+     */
     public void goToMenu() {
-        // Dispose current screen if it's not the menu (to avoid memory leaks)
         Screen current = getScreen();
         if (current != null && current != menuScreen) {
             current.dispose();
         }
 
-        // Initialize only if it doesn't exist yet
         if (menuScreen == null) {
             menuScreen = new MenuScreen(this);
         }
         this.setScreen(menuScreen);
     }
 
+    /**
+     * Switches to the level selection screen.
+     */
     public void goToLevelSelection() {
         Screen current = getScreen();
         if (current != null && current != menuScreen) {
@@ -151,37 +158,51 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new LevelSelectionScreen(this));
     }
 
+    /**
+     * Switches to the game screen with a specific map.
+     *
+     * @param mapPath The path to the map file.
+     */
     public void goToGame(String mapPath) {
-        // Dispose current screen if it's not the menu
         Screen current = getScreen();
         if (current != null && current != menuScreen) {
             current.dispose();
         }
-        // We MUST create a new GameScreen to reset the state (lives, position, etc.)
         this.setScreen(new GameScreen(this, mapPath));
     }
 
+    /**
+     * Switches to the skill tree screen.
+     */
     public void goToSkillTree() {
         Screen current = getScreen();
-        // Only dispose if it's not the menu (consistent with your current architecture)
         if (current != null && current != menuScreen) {
             current.dispose();
         }
         this.setScreen(new SkillTreeScreen(this));
     }
 
+    /**
+     * Switches to the game screen with a loaded game state.
+     *
+     * @param state The loaded game state.
+     */
     public void goToGame(GameState state) {
-        // Dispose current screen if it's not the menu
         Screen current = getScreen();
         if (current != null && current != menuScreen) {
             current.dispose();
         }
-        // Load game from state
         this.setScreen(new GameScreen(this, state));
     }
 
+    /**
+     * Switches to the game over screen.
+     *
+     * @param victory     True if the player won, false otherwise.
+     * @param score       The player's score.
+     * @param consoleUsed True if the developer console was used.
+     */
     public void goToGameOver(boolean victory, int score, boolean consoleUsed) {
-        // Dispose current screen if it's not the menu
         Screen current = getScreen();
         if (current != null && current != menuScreen) {
             current.dispose();
@@ -189,11 +210,17 @@ public class MazeRunnerGame extends Game {
         this.setScreen(new GameOverScreen(this, victory, score, consoleUsed));
     }
 
+    /**
+     * Switches to the settings screen.
+     */
     public void goToSettings() {
         Screen current = getScreen();
         this.setScreen(new SettingsScreen(this, current));
     }
 
+    /**
+     * Switches to the leaderboard screen.
+     */
     public void goToLeaderboard() {
         Screen current = getScreen();
         if (current != null && current != menuScreen) {
@@ -203,27 +230,36 @@ public class MazeRunnerGame extends Game {
     }
 
     /**
-     * Switches to the achievements screen, remembering the current screen to return to.
+     * Switches to the achievements screen.
      */
     public void goToAchievements() {
         Screen current = getScreen();
         this.setScreen(new AchievementsScreen(this, current));
     }
 
+    /**
+     * Switches to the pause screen.
+     *
+     * @param parent The game screen that is being paused.
+     */
     public void goToPause(GameScreen parent) {
-        // Do NOT dispose the current screen (GameScreen) as we want to resume it later
         this.setScreen(new PauseScreen(this, parent));
     }
 
+    /**
+     * Renders the game and handles global input.
+     */
     @Override
     public void render() {
-        // Global fullscreen toggle check
         if (inputManager.isJustPressed(GameAction.TOGGLE_FULLSCREEN)) {
             toggleFullscreen();
         }
-        super.render(); // delegates render to the active screen
+        super.render();
     }
 
+    /**
+     * Loads the character animation textures.
+     */
     private void loadCharacterAnimation() {
         characterTexture = assetManager.get("textures/character.png", Texture.class);
         TextureRegion walk1 = new TextureRegion(characterTexture, 0, 0, 16, 32);
@@ -233,23 +269,33 @@ public class MazeRunnerGame extends Game {
         characterDownAnimation = new Animation<>(0.1f, Array.with(walk1, walk2, walk3, walk4));
     }
 
+    /**
+     * Plays background music.
+     *
+     * @param filePath The path to the music file.
+     */
     public void playMusic(String filePath) {
         if (backgroundMusic != null) {
             backgroundMusic.stop();
-            // We don't dispose here because AssetManager owns it
         }
-        // filePath is just the filename, e.g. "background.mp3"
-        // We need to prepend "audio/" to match the key in AssetManager
         backgroundMusic = assetManager.get("audio/" + filePath, Music.class);
         backgroundMusic.setLooping(true);
         backgroundMusic.setVolume(0.1f);
         backgroundMusic.play();
     }
 
+    /**
+     * Updates the high scores in preferences.
+     *
+     * @param playerName     The name of the player.
+     * @param newScore       The score achieved.
+     * @param wasConsoleUsed True if the console was used, preventing score update.
+     */
     public void updateHighScores(String playerName, int newScore, boolean wasConsoleUsed){
         if(wasConsoleUsed) return;
 
         Preferences prefs = Gdx.app.getPreferences("TopScores");
+
         int s1 = prefs.getInteger("s1", 0);
         int s2 = prefs.getInteger("s2", 0);
         int s3 = prefs.getInteger("s3", 0);
@@ -272,23 +318,65 @@ public class MazeRunnerGame extends Game {
         prefs.flush();
     }
 
+    /**
+     * Gets the UI skin.
+     *
+     * @return The UI skin.
+     */
     public Skin getSkin() { return skin; }
+
+    /**
+     * Gets the sprite batch.
+     *
+     * @return The sprite batch.
+     */
     public SpriteBatch getSpriteBatch() { return spriteBatch; }
+
+    /**
+     * Gets the character down animation.
+     *
+     * @return The character down animation.
+     */
     public Animation<TextureRegion> getCharacterDownAnimation() { return characterDownAnimation; }
+
+    /**
+     * Gets the save manager.
+     *
+     * @return The save manager.
+     */
     public SaveManager getSaveManager() { return saveManager; }
+
+    /**
+     * Gets the input manager.
+     *
+     * @return The input manager.
+     */
     public InputManager getInputManager() { return inputManager; }
+
+    /**
+     * Gets the achievement manager.
+     *
+     * @return The achievement manager.
+     */
     public AchievementManager getAchievementManager() { return achievementManager; }
+
+    /**
+     * Gets the asset manager.
+     *
+     * @return The asset manager.
+     */
     public AssetManager getAssetManager() { return assetManager; }
 
+    /**
+     * Disposes of all resources.
+     */
     @Override
     public void dispose() {
-        // dispose screens
         if (menuScreen != null) menuScreen.dispose();
         if (getScreen() != null && getScreen() != menuScreen) getScreen().dispose();
 
         spriteBatch.dispose();
         skin.dispose();
-        // backgroundMusic is managed by AssetManager
         if (assetManager != null) assetManager.dispose();
     }
 }
