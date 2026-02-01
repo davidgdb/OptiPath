@@ -496,6 +496,7 @@ public class GameScreen implements Screen {
         // draw bullets
         bulletManager.render(game.getSpriteBatch());
 
+        // draw mortar projectiles targets
         for(MortarProjectile p : projectiles)
             p.drawTarget(game.getSpriteBatch(), targetTexture);
 

@@ -96,6 +96,7 @@ public class MazeRunnerGame extends Game {
         assetManager.load("audio/victory-sound.mp3", Sound.class);
         assetManager.load("audio/clock-pickup.mp3", Sound.class);
         assetManager.load("audio/explosion-sound.mp3", Sound.class);
+        assetManager.load("audio/mortar_explosion.mp3", Sound.class);
 
         assetManager.finishLoading();
 
@@ -108,7 +109,7 @@ public class MazeRunnerGame extends Game {
         loadCharacterAnimation();
 
         playMusic("background.mp3");
-        goToMenu();
+        goToIntro();
     }
 
     public void toggleFullscreen() {
@@ -121,6 +122,10 @@ public class MazeRunnerGame extends Game {
             prefs.putBoolean(PREF_FULLSCREEN, true);
         }
         prefs.flush();
+    }
+
+    public void goToIntro(){
+        this.setScreen(new IntroScreen(this));
     }
 
     public void goToMenu() {
