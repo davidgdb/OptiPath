@@ -43,9 +43,12 @@ public class Player extends Character {
     private boolean godMode = false;
     private boolean noclip = false;
     private float baseSpeed = 120f;
+    private boolean leftStart = false;
+    private Vector2 startPos;
 
     public Player(float startX, float startY, TextureRegion texture, InputManager inputManager, GameState state, AssetManager assetManager, Texture characterSheet) {
         super(startX, startY, texture);
+        this.startPos = new Vector2(startX, startY);
         this.lives = 3 + state.getHealthLevel();
         this.speed = 120f + (state.getSpeedLevel() * 15f);
         this.baseSpeed = 120f + (state.getSpeedLevel() * 15f);
@@ -62,6 +65,10 @@ public class Player extends Character {
     public void update(float delta, MazeMap map) {
         isMoving = false;
         trapCycleTimer += delta;
+
+        if (!leftStart)
+            if (position.dst(startPos) > 16f)
+                leftStart = true;
 
         if (!initialWarningDone) {
             // --- ONE-TIME INITIAL WARNING WITH SMOOTH FALLS ---
@@ -103,13 +110,13 @@ public class Player extends Character {
 
         if(stuckActive){
             stuckTimer += delta;
-            if(stuckTimer >= 5f) {
+            if(stuckTimer >= 3f) {
                 stuckActive = false;
                 stuckTimer = 0f;
                 stuckCooldown = true;
                 stuckCoolDownTimer = 0f;
             }
-            stuckTimeRemaining = 5 - stuckTimer;
+            stuckTimeRemaining = 3 - stuckTimer;
         }
 
         if(stuckCooldown){
@@ -300,6 +307,9 @@ public class Player extends Character {
         if (noclip) return false;
         if (tileType == MazeMap.WALL)
             return true;
+        
+        // Allow entry
+        if (tileType == MazeMap.ENTRY) return leftStart;
 
         // exit acts as wall if no key
         return tileType == MazeMap.EXIT && !hasKey;

@@ -175,7 +175,7 @@ public class GameScreen implements Screen {
         keyRegion = new TextureRegion(tileset, 48, 128, 16, 16);
         spikesRegion = new TextureRegion(spikesTexture);
         slowRegion = new TextureRegion(tileset, 80, 16, 16, 16);
-        stuckRegion = new TextureRegion(tileset, 48, 0, 16, 16);
+        stuckRegion = new TextureRegion(tileset, 96, 16, 16, 16);
         turretRegion = new TextureRegion(turretTexture);
         mortarRegion = new TextureRegion(mortarTexture);
         gunRegion = new TextureRegion(gunTexture);

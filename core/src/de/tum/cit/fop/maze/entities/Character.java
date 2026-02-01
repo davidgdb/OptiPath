@@ -100,7 +100,7 @@ public class Character {
     }
 
     protected boolean isSolid(int tileType) {
-        return tileType == MazeMap.WALL;
+        return tileType == MazeMap.WALL || tileType == MazeMap.ENTRY || tileType == MazeMap.EXIT;
     }
 
     protected void updateAnimation(float delta) {
