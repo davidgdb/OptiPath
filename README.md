@@ -122,3 +122,8 @@ Press `Z` to open. Commands:
 *   `getkey`: Instantly obtain the key.
 *   `speed [value]`: Set player speed.
 *   *Note: Using the console disables leaderboard submission for that run.*
+
+## 6.UML Diagram(System Architecture)
+The following diagram illustrates the class hierarchy and relationships within the Maze Runner engine, including the core managers and entity inheritance (Character -> Player/Enemy).
+
+![Project Class Diagram](class_diagram.png)
