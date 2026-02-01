@@ -19,6 +19,7 @@ public class DeveloperConsole extends Table {
     private final Label logLabel;
     private final TextField inputField;
     private final ScrollPane scrollPane;
+    private boolean consoleUsed = false;
 
     private final Map<String, ConsoleCommand> commandMap;
 
@@ -142,6 +143,10 @@ public class DeveloperConsole extends Table {
         String cmd = parts[0].toLowerCase();
 
         if (commandMap.containsKey(cmd)) {
+            if (!cmd.equals("help")) {
+                consoleUsed = true;
+            }
+
             try {
                 commandMap.get(cmd).execute(parts);
             } catch (Exception e) {
@@ -170,5 +175,9 @@ public class DeveloperConsole extends Table {
         } else {
             getStage().setKeyboardFocus(null);
         }
+    }
+
+    public boolean isConsoleUsed() {
+        return consoleUsed;
     }
 }
