@@ -1,6 +1,5 @@
 package de.tum.cit.fop.maze.entities;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -22,8 +21,8 @@ public class Enemy extends Character {
     private int moveDirection = 0; // 0=stop, 1=up, 2=down, 3=left, 4=right
     private Random random;
     public EnemyState state;
-    protected Texture mobsSprite = new Texture(Gdx.files.internal("textures/mobs.png"));
-    protected TextureRegion[][] split = TextureRegion.split(mobsSprite, 16, 16);
+    protected Texture mobsSprite;
+    protected TextureRegion[][] split;
     private List<PathNode> path =  new ArrayList<>();
     private int pathIndex = 0;
     protected float pathTimer = 0f;
@@ -53,13 +52,16 @@ public class Enemy extends Character {
     public void update(float delta, MazeMap map, Player player) {
         isMoving = false;
 
-        if(playerInRange(player, 48f))
+        if(this instanceof SuiciderEnemy) {
             state = EnemyState.CHASE;
-        else
-            state = EnemyState.PATROL;
-
-        if(this instanceof SuiciderEnemy)
-            state = EnemyState.CHASE;
+        } else {
+            float dist = getDistanceToPlayer(player);
+            if (state == EnemyState.PATROL) {
+                if (dist < 50f) state = EnemyState.CHASE;
+            } else if (state == EnemyState.CHASE) {
+                if (dist > 70f) state = EnemyState.PATROL;
+            }
+        }
 
         switch (state) {
             case PATROL:
@@ -118,7 +120,7 @@ public class Enemy extends Character {
 
         if(pathTimer <= 0f || path.isEmpty()) {
             pathTimer = 0.4f;
-            path = AStarPathfinder.findPath(map, enemyTileX, enemyTileY, playerTileX, playerTileY);
+            AStarPathfinder.findPath(map, enemyTileX, enemyTileY, playerTileX, playerTileY, path);
             pathIndex = 0;
         }
 
@@ -126,12 +128,14 @@ public class Enemy extends Character {
 
         PathNode next = path.get(pathIndex + 1);
 
-        float nextX = next.x * 16 + 8;
-        float nextY = next.y * 16 + 8;
+        // Target center of the next tile
+        float nextX = next.x * 16;
+        float nextY = next.y * 16;
 
         Vector2 dir = new Vector2(nextX - position.x, nextY - position.y);
 
-        if(dir.len() < 1.5f){
+        // If close enough to target, move to next node
+        if(dir.len() < 2f){
             pathIndex++;
             return;
         }
@@ -147,10 +151,14 @@ public class Enemy extends Character {
             direction = dir.y > 0 ? Direction.UP : Direction.DOWN;
     }
 
-    private boolean playerInRange(Player player, float radius) {
+    private float getDistanceToPlayer(Player player) {
         float dx = player.getX() - position.x;
         float dy = player.getY() - position.y;
-        return dx * dx + dy * dy <= radius * radius;
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    private boolean playerInRange(Player player, float radius) {
+        return getDistanceToPlayer(player) <= radius;
     }
 
     protected void loadAnimations(){

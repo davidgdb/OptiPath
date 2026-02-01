@@ -366,7 +366,7 @@ public class Player extends Character {
         return shieldTimer;
     }
     public boolean canTakeDamage() {
-        return damageCooldown <= 0 && shieldTimer <= 0;
+        return !godMode && damageCooldown <= 0 && shieldTimer <= 0;
     }
 
     public boolean isGodMode() { return godMode; }

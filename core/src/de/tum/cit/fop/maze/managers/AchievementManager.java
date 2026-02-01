@@ -57,16 +57,13 @@ public class AchievementManager {
         int oldXP = state.getTotalXP();
         int newXP = oldXP + amount;
 
-        // 2. Update XP
         state.setTotalXP(newXP);
 
-        // 3. Level Up Logic
         if (newXP / 100 > oldXP / 100) {
             state.setSkillPoints(state.getSkillPoints() + 1);
             System.out.println("LEVEL UP! Skill Point Awarded: " + state.getSkillPoints());
         }
 
-        // 4. FIX: Use SaveManager to save back to save.json
         game.getSaveManager().saveGame(state);
     }
 
