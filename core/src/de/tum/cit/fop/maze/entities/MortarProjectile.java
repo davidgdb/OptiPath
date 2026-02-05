@@ -79,7 +79,7 @@ public class MortarProjectile {
         if(dx * dx + dy * dy <= damageRadius * damageRadius)
             player.damage(2, -1, -1);
 
-        player.playSoundEffect("mortar_explosion.mp3");
+        player.playSoundEffect("mortar_explosion.mp3", 0.1f);
     }
 
     /**

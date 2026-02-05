@@ -69,7 +69,7 @@ public class SuiciderEnemy extends Enemy {
             if (fuseTimer <= 0) {
                 exploded = true;
                 player.damage(2, -1, -1);
-                player.playSoundEffect("explosion-sound.mp3");
+                player.playSoundEffect("explosion-sound.mp3", 1f);
             }
         }
     }

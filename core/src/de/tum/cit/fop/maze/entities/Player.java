@@ -240,7 +240,7 @@ public class Player extends Character {
         if (type == MazeMap.KEY) {
             hasKey = true;
             map.updateTile(tileX, tileY, MazeMap.FLOOR);
-            playSoundEffect("key-collection-sound.mp3");
+            playSoundEffect("key-collection-sound.mp3", 1f);
         }
 
         if ((type == MazeMap.FIRE || type == MazeMap.SPIKES) && trapsLethal) {
@@ -253,7 +253,7 @@ public class Player extends Character {
             else if (inputManager.isPressed(GameAction.MOVE_DOWN)) pushSourceY -= 10;
             if(canTakeDamage()) {
                 damage(1, pushSourceX, pushSourceY);
-                playSoundEffect(type == MazeMap.FIRE ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3");
+                playSoundEffect(type == MazeMap.FIRE ? "trap-encounter-sound.mp3" : "spike-trap-sound.mp3", 1f);
             }
         }
 
@@ -271,16 +271,16 @@ public class Player extends Character {
         }
         if (type == MazeMap.LIFE_ITEM) {
                 this.lives++;
-                playSoundEffect("life-sound.mp3");
+                playSoundEffect("life-sound.mp3", 1f);
                 collectedHeart = true;
         }
         if (type == MazeMap.SPEED) {
             speedBoostTimer = MAX_BOOST_TIME;
-            playSoundEffect("speed-sound.mp3");
+            playSoundEffect("speed-sound.mp3", 1f);
         }
         if (type == MazeMap.SHIELD) {
             shieldTimer = MAX_SHIELD_TIME;
-            playSoundEffect("shield-sound.mp3");
+            playSoundEffect("shield-sound.mp3", 1f);
         }
     }
 
@@ -295,7 +295,7 @@ public class Player extends Character {
 
         if(mazeMap.getType(vX, vY) == MazeMap.GUN){
             hasWeapon = true;
-            playSoundEffect("gun-pickup-sound.mp3");
+            playSoundEffect("gun-pickup-sound.mp3", 1f);
         }
     }
 
@@ -341,11 +341,11 @@ public class Player extends Character {
      *
      * @param fileName The name of the sound file.
      */
-    public void playSoundEffect(String fileName) {
+    public void playSoundEffect(String fileName, float volume) {
         String path = "audio/" + fileName;
         if (assetManager.isLoaded(path)) {
             Sound sound = assetManager.get(path, Sound.class);
-            sound.play(1f);
+            sound.play(volume);
         } else {
             Gdx.app.error("Player", "Sound not loaded: " + path);
         }

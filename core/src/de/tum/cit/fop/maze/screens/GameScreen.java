@@ -491,7 +491,7 @@ public class GameScreen implements Screen {
             if (!(e instanceof SuiciderEnemy) && player.getBoundingBox().overlaps(e.getBoundingBox())) {
                 if(player.canTakeDamage()) {
                     player.damage(1, -1, -1);
-                    player.playSoundEffect("enemy-sound.mp3");
+                    player.playSoundEffect("enemy-sound.mp3", 1f);
                 }
             }
         }
@@ -519,7 +519,7 @@ public class GameScreen implements Screen {
             levelTimeRemaining += 20f;
             hud.showTimeBonus(20);
             mazeMap.updateTile(currentTileX, currentTileY, MazeMap.FLOOR);
-            player.playSoundEffect("clock-pickup.mp3");
+            player.playSoundEffect("clock-pickup.mp3", 1f);
             collectedItems.add(new int[]{currentTileX, currentTileY});
         }
         else if (tileType == MazeMap.LIFE_ITEM) {
@@ -552,7 +552,7 @@ public class GameScreen implements Screen {
             } else {
                 game.goToGameOver(false, 0, console.isConsoleUsed());
             }
-            player.playSoundEffect("game-over-sound.mp3");
+            player.playSoundEffect("game-over-sound.mp3", 1f);
             return;
         }
 
@@ -560,7 +560,7 @@ public class GameScreen implements Screen {
         int pY = (int) Math.floor((player.getY()+8)/16);
         if (mazeMap.getType(pX, pY) == MazeMap.EXIT && player.hasKey()) {
             if (isEndless) {
-                player.playSoundEffect("victory-sound.mp3");
+                player.playSoundEffect("victory-sound.mp3", 1f);
                 nextLevel();
                 return;
             } else {
@@ -576,7 +576,7 @@ public class GameScreen implements Screen {
                     game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_NO_DAMAGE);
                 if(player.getLives() == 1)
                     game.getAchievementManager().onEvent(GameEventType.LEVEL_COMPLETED_1_LIFE);
-                player.playSoundEffect("victory-sound.mp3");
+                player.playSoundEffect("victory-sound.mp3", 1f);
                 return;
             }
         }
