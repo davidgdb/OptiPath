@@ -49,8 +49,8 @@ public class SettingsScreen implements Screen {
 
         List<GameAction> movementActions = new ArrayList<>();
         movementActions.add(GameAction.MOVE_UP);
-        movementActions.add(GameAction.MOVE_DOWN);
         movementActions.add(GameAction.MOVE_LEFT);
+        movementActions.add(GameAction.MOVE_DOWN);
         movementActions.add(GameAction.MOVE_RIGHT);
         movementActions.add(GameAction.SPRINT);
 
